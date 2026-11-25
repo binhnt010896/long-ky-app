@@ -12,6 +12,7 @@ import '../../widgets/lang_toggle.dart';
 import '../../widgets/narration_button.dart';
 import '../../state/narration_controller.dart';
 import '../../widgets/portrait_placeholder.dart';
+import '../../widgets/scroll_chrome.dart';
 import '../streets/street_reverse_chip.dart';
 import '../../widgets/load_error_view.dart';
 import 'character_detail_screen.dart'
@@ -54,47 +55,45 @@ class StandaloneCharacterScreen extends ConsumerWidget {
                 const <HistoryEvent>[])
               if (e.figureIds.contains(figureId)) e,
           ];
-          return Stack(
-            children: <Widget>[
-              ListView(
-                padding: EdgeInsets.zero,
-                children: <Widget>[
-                  _Hero(figure: figure, lang: lang),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        VSSpacing.xl, VSSpacing.lg, VSSpacing.xl, 40),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        if (figure.bio != null)
-                          Text(figure.bio!.resolve(lang),
-                              style: VSType.reading),
-                        if (appearances.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: VSSpacing.xl),
-                          FigureSectionHeader(
-                            label: lang == Lang.vi
-                                ? 'XUẤT HIỆN TRONG'
-                                : 'APPEARS IN',
+          return ScrollChrome(
+            bar: _TopBar(lang: lang, figure: figure),
+            body: ListView(
+              padding: EdgeInsets.zero,
+              children: <Widget>[
+                _Hero(figure: figure, lang: lang),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      VSSpacing.xl, VSSpacing.lg, VSSpacing.xl, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (figure.bio != null)
+                        Text(figure.bio!.resolve(lang),
+                            style: VSType.reading),
+                      if (appearances.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: VSSpacing.xl),
+                        FigureSectionHeader(
+                          label: lang == Lang.vi
+                              ? 'XUẤT HIỆN TRONG'
+                              : 'APPEARS IN',
+                        ),
+                        const SizedBox(height: VSSpacing.md),
+                        for (final e in appearances) ...<Widget>[
+                          FigureAppearanceRow(
+                            event: e,
+                            lang: lang,
+                            onTap: () => context.push('/su-kien/${e.id}'),
                           ),
-                          const SizedBox(height: VSSpacing.md),
-                          for (final e in appearances) ...<Widget>[
-                            FigureAppearanceRow(
-                              event: e,
-                              lang: lang,
-                              onTap: () => context.push('/su-kien/${e.id}'),
-                            ),
-                            const SizedBox(height: VSSpacing.sm),
-                          ],
+                          const SizedBox(height: VSSpacing.sm),
                         ],
-                        StreetReverseChip(
-                            type: StreetTargetType.person, id: figure.id),
                       ],
-                    ),
+                      StreetReverseChip(
+                          type: StreetTargetType.person, id: figure.id),
+                    ],
                   ),
-                ],
-              ),
-              SafeArea(child: _TopBar(lang: lang, figure: figure)),
-            ],
+                ),
+              ],
+            ),
           );
         },
       ),

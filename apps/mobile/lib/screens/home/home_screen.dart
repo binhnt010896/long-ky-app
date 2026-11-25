@@ -483,14 +483,6 @@ class _DynastyChrome extends ConsumerWidget {
   final GlobalKey sealKey;
   final GlobalKey streetsKey;
 
-  /// Clears a chrome button's red "unseen" dot, now and across launches.
-  static void _markSeen(WidgetRef ref, String id) {
-    final seen = ref.read(seenChromeProvider);
-    if (seen.contains(id)) return;
-    ref.read(seenChromeProvider.notifier).state = <String>{...seen, id};
-    ref.read(onboardingStoreProvider).markChromeSeen(id);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = VSColors.fromHex(period.accent);
@@ -511,12 +503,7 @@ class _DynastyChrome extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      period.title.resolve(lang),
-                      style: VSType.title.copyWith(fontSize: 17),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    _DynastyTitle(title: period.title.resolve(lang)),
                     const SizedBox(height: 1),
                     Text(
                       period.yearRange.display.resolve(lang),
@@ -542,7 +529,7 @@ class _DynastyChrome extends ConsumerWidget {
                   showNew: !seen.contains(HomeChromeButton.timeline),
                   newDotKey: const ValueKey<String>('timeline-new-dot'),
                   onTap: () {
-                    _markSeen(ref, HomeChromeButton.timeline);
+                    clearChromeDot(ref, HomeChromeButton.timeline);
                     context.push('/timeline');
                   },
                 ),
@@ -558,7 +545,7 @@ class _DynastyChrome extends ConsumerWidget {
                   showNew: !seen.contains(HomeChromeButton.streets),
                   newDotKey: const ValueKey<String>('streets-new-dot'),
                   onTap: () {
-                    _markSeen(ref, HomeChromeButton.streets);
+                    clearChromeDot(ref, HomeChromeButton.streets);
                     context.push('/duong-pho');
                   },
                 ),
@@ -586,8 +573,14 @@ class _DynastyChrome extends ConsumerWidget {
             padding: const EdgeInsets.only(top: VSSpacing.xxs, right: 5),
             child: Row(
               children: <Widget>[
-                Flexible(child: _ContinueChip(lang: lang)),
-                const Spacer(),
+                // Takes all the room the gift chip leaves, sized to its words.
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _ContinueChip(lang: lang),
+                  ),
+                ),
+                const SizedBox(width: VSSpacing.sm),
                 const GiftChip(),
               ],
             ),
@@ -999,6 +992,38 @@ class _NextPeriodAffordance extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The dynasty's name in the Home header: one line when it fits, otherwise a
+/// little smaller over two, so the name is read in full.
+class _DynastyTitle extends StatelessWidget {
+  const _DynastyTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = VSType.title.copyWith(fontSize: 17);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final line = TextPainter(
+          text: TextSpan(text: title, style: style),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final fits = line.width <= constraints.maxWidth;
+        line.dispose();
+        return Text(
+          title,
+          key: const ValueKey<String>('home-dynasty-title'),
+          style: fits ? style : style.copyWith(fontSize: 14.5, height: 1.16),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        );
+      },
     );
   }
 }

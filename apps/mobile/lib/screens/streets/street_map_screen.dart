@@ -80,6 +80,11 @@ class _StreetMapScreenState extends ConsumerState<StreetMapScreen> {
     super.initState();
     _selected = widget.initialStreetId;
     StreetPerf.instance.beginMapOpen(ref.read(telemetryProvider));
+    // Opening the map from anywhere clears the dot on Home's streets button.
+    // Provider state must not change while the tree is building.
+    Future<void>.microtask(() {
+      if (mounted) clearChromeDot(ref, HomeChromeButton.streets);
+    });
     if (widget.initialStreetId == null) _maybeStartTour();
   }
 

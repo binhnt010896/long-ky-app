@@ -16,6 +16,7 @@ import '../../widgets/lang_toggle.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/narration_button.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/scroll_chrome.dart';
 import '../../state/narration_controller.dart';
 import '../../widgets/tilted_backdrop.dart';
 import '../event/widgets/event_figures.dart';
@@ -58,64 +59,67 @@ class EraHubScreen extends ConsumerWidget {
           allowVideo: true,
           child: SafeArea(
             bottom: false,
-            child: Stack(
-              children: <Widget>[
-                // The whole hub scrolls over the fixed parallax scene: hero band
-                // first, then the era-home facets on a dark reading sheet.
-                ListView(
-                  key: const ValueKey<String>('era-hub-scroll'),
-                  padding: EdgeInsets.zero,
-                  children: <Widget>[
-                    _HubHero(era: era, lang: lang),
-                    _HubBody(era: era, lang: lang),
-                  ],
-                ),
-                // The timeline CTA floats over the scroll so it is seen on the
-                // first screen, not only at the end of the sheet.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: _ExploreDock(
-                    era: era,
-                    lang: lang,
-                    onTap: () => context.push('/era/${era.slug}/timeline'),
-                  ),
-                ),
-                // Pinned chrome over the hero.
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xl)
-                      .add(const EdgeInsets.only(top: VSSpacing.sm)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: ScrollChrome(
+              safeTop: false,
+              body: Stack(
+                children: <Widget>[
+                  // The whole hub scrolls over the fixed parallax scene: hero band
+                  // first, then the era-home facets on a dark reading sheet.
+                  ListView(
+                    key: const ValueKey<String>('era-hub-scroll'),
+                    padding: EdgeInsets.zero,
                     children: <Widget>[
-                      CircleIconButton.back(
-                        // Up-navigate to the era list (Home) when there is
-                        // nothing to pop — e.g. after arriving here via a
-                        // stack-replacing `go` from event detail / timeline.
-                        onTap: () =>
-                            context.canPop() ? context.pop() : context.go('/'),
-                      ),
-                      Row(
-                        children: <Widget>[
-                          NarrationButton(
-                            kind: NarrationKind.era,
-                            id: era.slug,
-                          ),
-                          CircleIconButton(
-                            icon: Icons.map_outlined,
-                            labelVi: 'Bản đồ lãnh thổ thời kỳ này',
-                            labelEn: 'Territory map for this era',
-                            onTap: () => context.push('/map?era=${era.slug}'),
-                          ),
-                          const SizedBox(width: VSSpacing.xxs),
-                          const LangToggle(compact: true),
-                        ],
-                      ),
+                      _HubHero(era: era, lang: lang),
+                      _HubBody(era: era, lang: lang),
                     ],
                   ),
+                  // The timeline CTA floats over the scroll so it is seen on the
+                  // first screen, not only at the end of the sheet.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _ExploreDock(
+                      era: era,
+                      lang: lang,
+                      onTap: () => context.push('/era/${era.slug}/timeline'),
+                    ),
+                  ),
+                ],
+              ),
+              // Pinned chrome over the hero.
+              bar: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xl)
+                    .add(const EdgeInsets.only(top: VSSpacing.sm)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    CircleIconButton.back(
+                      // Up-navigate to the era list (Home) when there is
+                      // nothing to pop — e.g. after arriving here via a
+                      // stack-replacing `go` from event detail / timeline.
+                      onTap: () =>
+                          context.canPop() ? context.pop() : context.go('/'),
+                    ),
+                    Row(
+                      children: <Widget>[
+                        NarrationButton(
+                          kind: NarrationKind.era,
+                          id: era.slug,
+                        ),
+                        CircleIconButton(
+                          icon: Icons.map_outlined,
+                          labelVi: 'Bản đồ lãnh thổ thời kỳ này',
+                          labelEn: 'Territory map for this era',
+                          onTap: () => context.push('/map?era=${era.slug}'),
+                        ),
+                        const SizedBox(width: VSSpacing.xxs),
+                        const LangToggle(compact: true),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -136,62 +140,95 @@ class _HubHero extends StatelessWidget {
     final height = MediaQuery.sizeOf(context).height * 0.62;
     return SizedBox(
       height: height,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xxl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                era.kicker.resolve(lang).toUpperCase(),
-                style: VSType.kicker,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: VSSpacing.lg),
-              Hero(
-                tag: 'era-title-${era.slug}',
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Text(
-                    era.title.resolve(lang),
-                    style: VSType.hub.copyWith(
-                      shadows: const <Shadow>[
-                        Shadow(
-                            color: Color(0x99000000),
-                            blurRadius: 26,
-                            offset: Offset(0, 2)),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          // A soft dark pool, so the words hold up on any part of the art. It
+          // fades out fully before the band's top and bottom edges: cut off
+          // there, it would draw a hard line across the picture.
+          IgnorePointer(
+            child: LayoutBuilder(
+              builder: (context, constraints) => DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius:
+                        constraints.maxHeight / 2 / constraints.biggest.shortestSide,
+                    colors: const <Color>[
+                      Color(0xC7060D0C),
+                      Color(0x99060D0C),
+                      Color(0x00060D0C),
+                    ],
+                    stops: const <double>[0, 0.58, 1],
                   ),
                 ),
               ),
-              const SizedBox(height: VSSpacing.lg),
-              Row(
+            ),
+          ),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xxl),
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Container(width: 24, height: 1, color: VSColors.gold),
-                  const SizedBox(width: VSSpacing.sm + 2),
-                  Text(era.yearRange.display.resolve(lang), style: VSType.label),
-                  const SizedBox(width: VSSpacing.sm + 2),
-                  Container(width: 24, height: 1, color: VSColors.gold),
+                  Text(
+                    era.kicker.resolve(lang).toUpperCase(),
+                    style: VSType.kicker.copyWith(shadows: _heroTextShadow),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: VSSpacing.lg),
+                  Hero(
+                    tag: 'era-title-${era.slug}',
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Text(
+                        era.title.resolve(lang),
+                        style: VSType.hub.copyWith(
+                          shadows: const <Shadow>[
+                            Shadow(
+                                color: Color(0x99000000),
+                                blurRadius: 26,
+                                offset: Offset(0, 2)),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: VSSpacing.lg),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(width: 24, height: 1, color: VSColors.gold),
+                      const SizedBox(width: VSSpacing.sm + 2),
+                      Text(
+                        era.yearRange.display.resolve(lang),
+                        style: VSType.label.copyWith(shadows: _heroTextShadow),
+                      ),
+                      const SizedBox(width: VSSpacing.sm + 2),
+                      Container(width: 24, height: 1, color: VSColors.gold),
+                    ],
+                  ),
+                  const SizedBox(height: VSSpacing.lg),
+                  Text(
+                    era.subtitle.resolve(lang),
+                    style: VSType.subtitleItalic.copyWith(shadows: _heroTextShadow),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: VSSpacing.xl),
+                  const _ScrollCue(),
                 ],
               ),
-              const SizedBox(height: VSSpacing.lg),
-              Text(
-                era.subtitle.resolve(lang),
-                style: VSType.subtitleItalic,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: VSSpacing.xl),
-              const _ScrollCue(),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
+
+const List<Shadow> _heroTextShadow = <Shadow>[
+  Shadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 1)),
+];
 
 /// A faint "scroll for more" affordance seated under the hero.
 class _ScrollCue extends StatelessWidget {

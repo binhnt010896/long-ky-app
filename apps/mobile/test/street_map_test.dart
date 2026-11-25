@@ -437,6 +437,20 @@ void main() {
     expect(find.byKey(const Key('street-open-person-le-loi')), findsNothing);
   });
 
+  testWidgets('opening the map any way clears the dot on Home\'s streets button',
+      (tester) async {
+    // The Sảnh's card and a page's street link both land here, not on Home.
+    for (final location in <String>['/duong-pho', '/duong-pho?street=bach-dang']) {
+      await _pump(tester, location);
+      final container = ProviderScope.containerOf(
+          tester.element(find.byType(StreetMapScreen)));
+      expect(container.read(seenChromeProvider),
+          contains(HomeChromeButton.streets));
+      expect(container.read(seenChromeProvider),
+          isNot(contains(HomeChromeButton.timeline)));
+    }
+  });
+
   testWidgets('map: ?street= opens with the card already up', (tester) async {
     await _pump(tester, '/duong-pho?street=bach-dang');
     expect(find.text('Bạch Đằng'), findsWidgets);

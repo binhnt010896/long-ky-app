@@ -267,8 +267,7 @@ final visitRecorderProvider = Provider<VisitRecorder>((ref) {
         .record(
           key,
           // An in-era event is also where the reader left off.
-          reading:
-              lastReadForUri(router.routerDelegate.currentConfiguration.uri),
+          reading: lastReadForUri(topRouteUri(router)),
         )
         .catchError(
           (Object e, StackTrace s) =>

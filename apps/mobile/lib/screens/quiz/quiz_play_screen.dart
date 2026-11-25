@@ -129,22 +129,72 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
     _logAnswer(q.type, correct);
   }
 
-  void _tapOrderItem(OrderQuestion q, int itemIndex) {
-    if (_answered || _tappedOrder.contains(itemIndex)) return;
+  /// Picks the item next in the order, or takes it back if already picked.
+  void _tapOrderItem(int itemIndex) {
+    if (_answered) return;
     setState(() {
-      _tappedOrder.add(itemIndex);
-      if (_tappedOrder.length == q.items.length) {
-        _answered = true;
-        final correct = _listEquals(_tappedOrder, q.correctOrder);
-        _marks.add(correct);
-        if (correct) {
-          _score++;
-        } else {
-          _missed.add(q);
-        }
-        _logAnswer(q.type, correct);
+      if (!_tappedOrder.remove(itemIndex)) _tappedOrder.add(itemIndex);
+    });
+  }
+
+  /// Locks in the order the reader has settled on.
+  void _checkOrder(OrderQuestion q) {
+    if (_answered || _tappedOrder.length != q.items.length) return;
+    final correct = _listEquals(_tappedOrder, q.correctOrder);
+    setState(() {
+      _answered = true;
+      _marks.add(correct);
+      if (correct) {
+        _score++;
+      } else {
+        _missed.add(q);
       }
     });
+    _logAnswer(q.type, correct);
+  }
+
+  /// A quiz with an answer given: leaving it loses this run.
+  bool get _inProgress =>
+      _questions != null &&
+      !_finished &&
+      (_marks.isNotEmpty || _tappedOrder.isNotEmpty);
+
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go('/sanh/cau-do');
+
+  /// Leaves at once before the first answer; afterwards asks first.
+  Future<void> _requestLeave() async {
+    if (!_inProgress) return _leave();
+    final en = ref.read(langProvider) == Lang.en;
+    final stop = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: VSColors.lacquer,
+        title: Text(
+          en ? 'Stop this quiz?' : 'Dừng câu đố?',
+          style: VSType.cardTitle,
+        ),
+        content: Text(
+          en
+              ? 'Your answers in this run won\'t be saved.'
+              : 'Các câu trả lời của lượt này sẽ không được lưu.',
+          style: VSType.bodySmall,
+        ),
+        actions: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('quiz-leave-stop'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(en ? 'Stop' : 'Dừng'),
+          ),
+          TextButton(
+            key: const ValueKey<String>('quiz-leave-stay'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(en ? 'Keep playing' : 'Chơi tiếp'),
+          ),
+        ],
+      ),
+    );
+    if (stop == true && mounted) _leave();
   }
 
   /// Which question types trip people up — see EXECUTION.md's Cycle F event
@@ -249,43 +299,46 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
     final lang = ref.watch(langProvider);
     final en = lang == Lang.en;
 
-    return Scaffold(
-      backgroundColor: VSColors.lacquer,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: VSSpacing.xl, vertical: VSSpacing.sm),
-              child: Row(
-                children: <Widget>[
-                  CircleIconButton.close(
-                    onTap: () => context.canPop()
-                        ? context.pop()
-                        : context.go('/sanh/cau-do'),
-                  ),
-                  const Spacer(),
-                  if (_questions != null && !_finished)
-                    Text(
-                      en
-                          ? 'Question ${_index + 1}/${_questions!.length}'
-                          : 'Câu ${_index + 1}/${_questions!.length}',
-                      style: VSType.caption.copyWith(color: VSColors.inkMuted),
-                    ),
-                  const Spacer(),
-                  const LangToggle(compact: true),
-                ],
-              ),
-            ),
-            if (_questions != null && !_finished)
+    return PopScope(
+      // The system back gesture asks too, like the close button.
+      canPop: !_inProgress,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestLeave();
+      },
+      child: Scaffold(
+        backgroundColor: VSColors.lacquer,
+        body: SafeArea(
+          child: Column(
+            children: <Widget>[
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xl),
-                child: _ProgressBar(
-                  fraction: (_index + 1) / _questions!.length,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: VSSpacing.xl, vertical: VSSpacing.sm),
+                child: Row(
+                  children: <Widget>[
+                    CircleIconButton.close(onTap: _requestLeave),
+                    const Spacer(),
+                    if (_questions != null && !_finished)
+                      Text(
+                        en
+                            ? 'Question ${_index + 1}/${_questions!.length}'
+                            : 'Câu ${_index + 1}/${_questions!.length}',
+                        style: VSType.caption.copyWith(color: VSColors.inkMuted),
+                      ),
+                    const Spacer(),
+                    const LangToggle(compact: true),
+                  ],
                 ),
               ),
-            Expanded(child: _body(en)),
-          ],
+              if (_questions != null && !_finished)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xl),
+                  child: _ProgressBar(
+                    fraction: (_index + 1) / _questions!.length,
+                  ),
+                ),
+              Expanded(child: _body(en)),
+            ],
+          ),
         ),
       ),
     );
@@ -350,7 +403,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
           tappedOrder: _tappedOrder,
           answered: _answered,
           en: en,
-          onTapItem: (i) => _tapOrderItem(q, i),
+          onTapItem: _tapOrderItem,
+          onCheck: () => _checkOrder(q),
           onNext: _next,
         ),
     };
@@ -384,6 +438,46 @@ class _ProgressBar extends StatelessWidget {
   }
 }
 
+/// A question's wording: large when short, smaller and airier when long, so a
+/// quoted passage doesn't push the answers off the screen.
+TextStyle _promptStyle(String prompt) => prompt.length <= 48
+    ? VSType.headline.copyWith(height: 1.16)
+    : VSType.title.copyWith(fontSize: 22, height: 1.32);
+
+/// A question's scrolling content over its main button, which stays on screen
+/// however long the content runs.
+class _QuestionLayout extends StatelessWidget {
+  const _QuestionLayout({required this.children, this.action});
+
+  final List<Widget> children;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = action;
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+                VSSpacing.xl, VSSpacing.md, VSSpacing.xl, VSSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ),
+        if (button != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                VSSpacing.xl, VSSpacing.xs, VSSpacing.xl, VSSpacing.md),
+            child: button,
+          ),
+      ],
+    );
+  }
+}
+
 class _McqView extends StatelessWidget {
   const _McqView({
     required this.question,
@@ -405,37 +499,32 @@ class _McqView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = en ? Lang.en : Lang.vi;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-          VSSpacing.xl, VSSpacing.md, VSSpacing.xl, VSSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(question.prompt.resolve(lang), style: VSType.headline),
-          const SizedBox(height: VSSpacing.xl),
-          for (var i = 0; i < question.options.length; i++) ...<Widget>[
-            _OptionTile(
-              key: ValueKey<int>(i),
-              label: question.options[i].resolve(lang),
-              state: !answered
-                  ? _OptionState.idle
-                  : i == question.correctIndex
-                      ? _OptionState.correct
-                      : i == selected
-                          ? _OptionState.wrong
-                          : _OptionState.faded,
-              onTap: () => onSelect(i),
-            ),
-            const SizedBox(height: VSSpacing.sm),
-          ],
-          if (answered) ...<Widget>[
-            const SizedBox(height: VSSpacing.md),
-            _FeedbackPanel(source: question.source, en: en),
-            const SizedBox(height: VSSpacing.xl),
-            _NextButton(en: en, onTap: onNext),
-          ],
+    final prompt = question.prompt.resolve(lang);
+    return _QuestionLayout(
+      action: answered ? _NextButton(en: en, onTap: onNext) : null,
+      children: <Widget>[
+        Text(prompt, style: _promptStyle(prompt)),
+        const SizedBox(height: VSSpacing.xl),
+        for (var i = 0; i < question.options.length; i++) ...<Widget>[
+          _OptionTile(
+            key: ValueKey<int>(i),
+            label: question.options[i].resolve(lang),
+            state: !answered
+                ? _OptionState.idle
+                : i == question.correctIndex
+                    ? _OptionState.correct
+                    : i == selected
+                        ? _OptionState.wrong
+                        : _OptionState.faded,
+            onTap: () => onSelect(i),
+          ),
+          const SizedBox(height: VSSpacing.sm),
         ],
-      ),
+        if (answered) ...<Widget>[
+          const SizedBox(height: VSSpacing.md),
+          _FeedbackPanel(source: question.source, en: en),
+        ],
+      ],
     );
   }
 }
@@ -566,9 +655,12 @@ class _FeedbackPanel extends ConsumerWidget {
 }
 
 class _NextButton extends StatelessWidget {
-  const _NextButton({required this.en, required this.onTap});
+  const _NextButton({required this.en, required this.onTap, this.label, super.key});
   final bool en;
   final VoidCallback onTap;
+
+  /// Replaces "Next ›" for another step in the question.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -590,7 +682,7 @@ class _NextButton extends StatelessWidget {
           border: Border.all(color: VSColors.gold.withValues(alpha: 0.6)),
         ),
         child: Text(
-          en ? 'Next ›' : 'Tiếp theo ›',
+          label ?? (en ? 'Next ›' : 'Tiếp theo ›'),
           style: VSType.label.copyWith(color: VSColors.inkPrimary),
         ),
       ),
@@ -605,6 +697,7 @@ class _OrderView extends StatelessWidget {
     required this.answered,
     required this.en,
     required this.onTapItem,
+    required this.onCheck,
     required this.onNext,
     super.key,
   });
@@ -614,6 +707,7 @@ class _OrderView extends StatelessWidget {
   final bool answered;
   final bool en;
   final ValueChanged<int> onTapItem;
+  final VoidCallback onCheck;
   final VoidCallback onNext;
 
   @override
@@ -621,57 +715,61 @@ class _OrderView extends StatelessWidget {
     final lang = en ? Lang.en : Lang.vi;
     final correct =
         answered && _sameOrder(tappedOrder, question.correctOrder);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-          VSSpacing.xl, VSSpacing.md, VSSpacing.xl, VSSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(question.prompt.resolve(lang), style: VSType.headline),
-          const SizedBox(height: VSSpacing.xs),
-          Text(
-            en
-                ? 'Tap them, earliest first.'
-                : 'Chạm theo thứ tự, sự kiện sớm nhất trước.',
-            style: VSType.caption.copyWith(color: VSColors.inkMuted),
+    final prompt = question.prompt.resolve(lang);
+    return _QuestionLayout(
+      action: answered
+          ? _NextButton(en: en, onTap: onNext)
+          : tappedOrder.length == question.items.length
+              ? _NextButton(
+                  key: const ValueKey<String>('quiz-order-check'),
+                  en: en,
+                  label: en ? 'Check' : 'Kiểm tra',
+                  onTap: onCheck,
+                )
+              : null,
+      children: <Widget>[
+        Text(prompt, style: _promptStyle(prompt)),
+        const SizedBox(height: VSSpacing.xs),
+        Text(
+          en
+              ? 'Tap them, earliest first. Tap again to undo.'
+              : 'Chạm theo thứ tự, sự kiện sớm nhất trước. Chạm lại để bỏ chọn.',
+          style: VSType.caption.copyWith(color: VSColors.inkMuted),
+        ),
+        const SizedBox(height: VSSpacing.xl),
+        for (var i = 0; i < question.items.length; i++) ...<Widget>[
+          _OrderTile(
+            key: ValueKey<int>(i),
+            label: question.items[i].title.resolve(lang),
+            rank: tappedOrder.contains(i) ? tappedOrder.indexOf(i) + 1 : null,
+            correctYear: answered ? question.items[i].year : null,
+            answered: answered,
+            onTap: () => onTapItem(i),
           ),
-          const SizedBox(height: VSSpacing.xl),
-          for (var i = 0; i < question.items.length; i++) ...<Widget>[
-            _OrderTile(
-              key: ValueKey<int>(i),
-              label: question.items[i].title.resolve(lang),
-              rank: tappedOrder.contains(i) ? tappedOrder.indexOf(i) + 1 : null,
-              correctYear: answered ? question.items[i].year : null,
-              answered: answered,
-              onTap: () => onTapItem(i),
-            ),
-            const SizedBox(height: VSSpacing.sm),
-          ],
-          if (answered) ...<Widget>[
-            const SizedBox(height: VSSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(VSSpacing.md),
-              decoration: BoxDecoration(
-                color: VSColors.goldWash,
-                borderRadius: VSRadii.citationAll,
-                border: Border.all(color: VSColors.goldBorder),
-              ),
-              child: Text(
-                correct
-                    ? (en ? 'Correct order!' : 'Đúng thứ tự!')
-                    : (en
-                        ? 'Not quite — each event\'s real year is shown '
-                            'above; compare it with the order you tapped.'
-                        : 'Chưa đúng — năm thật của mỗi sự kiện đã hiện ở '
-                            'trên; so với thứ tự bạn vừa chạm.'),
-                style: VSType.bodySmall,
-              ),
-            ),
-            const SizedBox(height: VSSpacing.xl),
-            _NextButton(en: en, onTap: onNext),
-          ],
+          const SizedBox(height: VSSpacing.sm),
         ],
-      ),
+        if (answered) ...<Widget>[
+          const SizedBox(height: VSSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(VSSpacing.md),
+            decoration: BoxDecoration(
+              color: VSColors.goldWash,
+              borderRadius: VSRadii.citationAll,
+              border: Border.all(color: VSColors.goldBorder),
+            ),
+            child: Text(
+              correct
+                  ? (en ? 'Correct order!' : 'Đúng thứ tự!')
+                  : (en
+                      ? 'Not quite — each event\'s real year is shown '
+                          'above; compare it with the order you tapped.'
+                      : 'Chưa đúng — năm thật của mỗi sự kiện đã hiện ở '
+                          'trên; so với thứ tự bạn vừa chạm.'),
+              style: VSType.bodySmall,
+            ),
+          ),
+        ],
+      ],
     );
   }
 

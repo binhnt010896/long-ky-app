@@ -13,6 +13,7 @@ import '../../theme/content_assets.dart';
 import '../../widgets/circle_icon_button.dart';
 import '../../widgets/lang_toggle.dart';
 import '../../widgets/narration_button.dart';
+import '../../widgets/scroll_chrome.dart';
 import '../../state/narration_controller.dart';
 import 'event_detail_screen.dart' show EventBody;
 import '../../widgets/load_error_view.dart';
@@ -59,30 +60,28 @@ class StandaloneEventScreen extends ConsumerWidget {
             for (final id in event.figureIds)
               if (people?[id] != null) people![id]!,
           ];
-          return Stack(
-            children: <Widget>[
-              EventReadingDepth(
-                eventId: event.id,
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: <Widget>[
-                    _StandaloneHero(event: event, lang: lang),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          VSSpacing.xl, VSSpacing.xl, VSSpacing.xl, 40),
-                      child: EventBody(
-                        event: event,
-                        figures: figures,
-                        figureSlug: '',
-                        figureSlugFor: (c) => home?[c.id] ?? '',
-                        lang: lang,
-                      ),
+          return ScrollChrome(
+            bar: _TopBar(lang: lang, event: event),
+            body: EventReadingDepth(
+              eventId: event.id,
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: <Widget>[
+                  _StandaloneHero(event: event, lang: lang),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                        VSSpacing.xl, VSSpacing.xl, VSSpacing.xl, 40),
+                    child: EventBody(
+                      event: event,
+                      figures: figures,
+                      figureSlug: '',
+                      figureSlugFor: (c) => home?[c.id] ?? '',
+                      lang: lang,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              SafeArea(child: _TopBar(lang: lang, event: event)),
-            ],
+            ),
           );
         },
       ),

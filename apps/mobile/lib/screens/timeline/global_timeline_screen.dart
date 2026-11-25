@@ -41,6 +41,16 @@ class _GlobalTimelineScreenState extends ConsumerState<GlobalTimelineScreen> {
   String? _period;
 
   @override
+  void initState() {
+    super.initState();
+    // Opening the timeline from anywhere (the Sảnh's Search or Timeline rows
+    // included) clears the dot on Home's timeline button.
+    Future<void>.microtask(() {
+      if (mounted) clearChromeDot(ref, HomeChromeButton.timeline);
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

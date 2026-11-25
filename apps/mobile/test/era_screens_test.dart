@@ -12,6 +12,7 @@ import 'package:ui_kit/ui_kit.dart';
 import 'package:viet_su/app_router.dart';
 import 'package:viet_su/state/content_sync.dart';
 import 'package:viet_su/state/narration_controller.dart';
+import 'package:viet_su/screens/timeline/global_timeline_screen.dart';
 import 'package:viet_su/state/providers.dart';
 import 'package:viet_su/state/quiz_store.dart';
 import 'package:viet_su/state/reminder_service.dart';
@@ -756,6 +757,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('opening the timeline any way clears the dot on Home\'s button',
+        (tester) async {
+      // The Sảnh's Search and Timeline rows land here without touching Home.
+      await _pumpAt(tester, '/timeline', ExperienceTier.reduced);
+      final container = ProviderScope.containerOf(
+          tester.element(find.byType(GlobalTimelineScreen)));
+      expect(container.read(seenChromeProvider),
+          contains(HomeChromeButton.timeline));
+      expect(container.read(seenChromeProvider),
+          isNot(contains(HomeChromeButton.streets)));
+    });
+
     testWidgets('a flagship era is crowned with a ĐỈNH CAO peak marker',
         (tester) async {
       // On the global timeline, the flagship era carries the peak marker while
@@ -1354,6 +1367,19 @@ void main() {
       expect(opacity, 0);
     });
 
+    testWidgets('scrolling the page dismisses the hint', (tester) async {
+      await _pumpAt(tester, path, ExperienceTier.reduced);
+      await tester.drag(find.byType(PageView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final opacity = tester
+          .widget<AnimatedOpacity>(find.ancestor(
+            of: find.text('Vuốt để chuyển sự kiện'),
+            matching: find.byType(AnimatedOpacity),
+          ))
+          .opacity;
+      expect(opacity, 0);
+    });
+
     testWidgets('swipe left past an era boundary enters the next era',
         (tester) async {
       // Open the LAST event of Hồng Bàng (07/07); swiping left should not
@@ -1673,6 +1699,11 @@ void main() {
           if (find.text('Tiếp theo ›').evaluate().isNotEmpty) break;
         }
         await tester.pumpAndSettle();
+        final check = find.byKey(const ValueKey<String>('quiz-order-check'));
+        if (check.evaluate().isNotEmpty) {
+          await tester.tap(check);
+          await tester.pumpAndSettle();
+        }
         final next = find.text('Tiếp theo ›');
         if (next.evaluate().isNotEmpty) {
           await tester.ensureVisible(next);
@@ -1715,6 +1746,85 @@ void main() {
       expect(lines[2], 'long-ky.com/get');
     });
 
+    testWidgets('the next button stays on screen after answering', (tester) async {
+      tester.view.physicalSize = const Size(375, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpAt(
+          tester, '/sanh/cau-do/choi?mode=daily&seed=3', ExperienceTier.reduced);
+      await tester.tap(find.byKey(const ValueKey<int>(0)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('Tiếp theo ›')).bottom, lessThan(640));
+    });
+
+    testWidgets('leaving a quiz under way asks first', (tester) async {
+      final router = await _pumpAt(
+          tester, '/sanh/cau-do/choi?mode=daily&seed=3', ExperienceTier.reduced);
+      final close = find.byIcon(Icons.close);
+
+      await tester.tap(find.byKey(const ValueKey<int>(0)));
+      await tester.pumpAndSettle();
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.text('Dừng câu đố?'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('quiz-leave-stay')));
+      await tester.pumpAndSettle();
+      expect(path(router), '/sanh/cau-do/choi');
+      expect(find.text('Câu 1/5'), findsOneWidget);
+
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('quiz-leave-stop')));
+      await tester.pumpAndSettle();
+      expect(path(router), isNot('/sanh/cau-do/choi'));
+    });
+
+    testWidgets('a quiz not yet started closes without asking', (tester) async {
+      final router = await _pumpAt(
+          tester, '/sanh/cau-do/choi?mode=daily&seed=3', ExperienceTier.reduced);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.text('Dừng câu đố?'), findsNothing);
+      expect(path(router), isNot('/sanh/cau-do/choi'));
+    });
+
+    testWidgets('an ordering answer can be changed before it is checked',
+        (tester) async {
+      await _pumpAt(tester, '/sanh/cau-do/choi?mode=random&seed=1',
+          ExperienceTier.reduced);
+      const hint = 'Chạm theo thứ tự, sự kiện sớm nhất trước. Chạm lại để bỏ chọn.';
+      for (var q = 0; q < 10 && find.text(hint).evaluate().isEmpty; q++) {
+        await tester.tap(find.byKey(const ValueKey<int>(0)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tiếp theo ›'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(hint), findsOneWidget);
+      final check = find.byKey(const ValueKey<String>('quiz-order-check'));
+
+      await tester.tap(find.byKey(const ValueKey<int>(0)));
+      await tester.pump();
+      expect(find.text('1'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<int>(0)));
+      await tester.pump();
+      expect(find.text('1'), findsNothing);
+
+      var items = 0;
+      while (find.byKey(ValueKey<int>(items)).evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.byKey(ValueKey<int>(items)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey<int>(items)));
+        await tester.pump();
+        items++;
+      }
+      expect(find.text('Tiếp theo ›'), findsNothing);
+      await tester.tap(check);
+      await tester.pumpAndSettle();
+      expect(find.text('Tiếp theo ›'), findsOneWidget);
+      expect(check, findsNothing);
+    });
+
     testWidgets('the share button is not offered after a random quiz',
         (tester) async {
       final store = _MemoryQuizStore();
@@ -1730,6 +1840,11 @@ void main() {
           if (find.text('Tiếp theo ›').evaluate().isNotEmpty) break;
         }
         await tester.pumpAndSettle();
+        final check = find.byKey(const ValueKey<String>('quiz-order-check'));
+        if (check.evaluate().isNotEmpty) {
+          await tester.tap(check);
+          await tester.pumpAndSettle();
+        }
         final next = find.text('Tiếp theo ›');
         if (next.evaluate().isNotEmpty) {
           await tester.ensureVisible(next);

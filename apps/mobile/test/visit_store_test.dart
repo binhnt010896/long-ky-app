@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:core_domain/core_domain.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:viet_su/screens/streets/street_data.dart';
 import 'package:viet_su/state/narration_controller.dart';
 import 'package:viet_su/state/visit_store.dart';
@@ -73,6 +75,51 @@ void main() {
           '/sanh/cau-do/choi?mode=daily&seed=1', '/chao-co', '/map', '/hom-nay', '/era']) {
         expect(k(p), isNull, reason: p);
       }
+    });
+  });
+
+  group('VisitRecorder', () {
+    Future<(GoRouter, List<String>)> pumpRouter(WidgetTester tester) async {
+      GoRoute page(String path) => GoRoute(
+            path: path,
+            builder: (_, state) => Text(state.uri.path),
+          );
+      final router = GoRouter(
+        initialLocation: '/era/a/timeline',
+        routes: <RouteBase>[
+          page('/era/:slug/timeline'),
+          page('/era/:slug/event/:id'),
+          page('/era/:slug/figure/:id'),
+        ],
+      );
+      addTearDown(router.dispose);
+      final recorded = <String>[];
+      final recorder = VisitRecorder(router, recorded.add);
+      addTearDown(recorder.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      return (router, recorded);
+    }
+
+    testWidgets('records a page opened by tapping through to it', (tester) async {
+      final (router, recorded) = await pumpRouter(tester);
+      router.push('/era/a/event/e1');
+      await tester.pumpAndSettle();
+      expect(topRouteUri(router).path, '/era/a/event/e1');
+      expect(recorded, <String>[VisitKey.era('a'), VisitKey.event('e1')]);
+    });
+
+    testWidgets('follows a stack of pushed pages, and the way back', (tester) async {
+      final (router, recorded) = await pumpRouter(tester);
+      router.push('/era/a/event/e1');
+      await tester.pumpAndSettle();
+      router.push('/era/a/figure/f1');
+      await tester.pumpAndSettle();
+      expect(recorded.last, VisitKey.person('f1'));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(topRouteUri(router).path, '/era/a/event/e1');
+      expect(recorded.last, VisitKey.event('e1'));
     });
   });
 

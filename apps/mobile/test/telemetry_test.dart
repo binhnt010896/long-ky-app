@@ -365,6 +365,11 @@ void main() {
         }
         await tester.pumpAndSettle();
         answered++;
+        final check = find.byKey(const ValueKey<String>('quiz-order-check'));
+        if (check.evaluate().isNotEmpty) {
+          await tester.tap(check);
+          await tester.pumpAndSettle();
+        }
         final next = find.text('Tiếp theo ›');
         if (next.evaluate().isNotEmpty) {
           await tester.ensureVisible(next);

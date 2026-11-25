@@ -9,9 +9,11 @@ import '../../state/providers.dart';
 import '../../theme/content_assets.dart';
 import '../../theme/era_palette_mapping.dart';
 import '../streets/street_reverse_chip.dart';
+import '../../widgets/art_viewer.dart';
 import '../../widgets/circle_icon_button.dart';
 import '../../widgets/figure_bust.dart';
 import '../../widgets/lang_toggle.dart';
+import '../../widgets/scroll_chrome.dart';
 import '../../widgets/narration_button.dart';
 import '../../state/narration_controller.dart';
 import '../../widgets/tilted_backdrop.dart';
@@ -71,54 +73,53 @@ class CharacterDetailScreen extends ConsumerWidget {
             scrim: 0.4,
             child: SafeArea(
               bottom: false,
-              child: Stack(
-                children: <Widget>[
-                  ListView(
-                    padding: EdgeInsets.zero,
+              child: ScrollChrome(
+                safeTop: false,
+                body: ListView(
+                  padding: EdgeInsets.zero,
+                  children: <Widget>[
+                    _FigureHero(figure: figure, lang: lang),
+                    _FigureSheet(
+                      era: era,
+                      figure: figure,
+                      appearances: appearances,
+                      alsoIn: alsoIn,
+                      lang: lang,
+                    ),
+                  ],
+                ),
+                bar: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: VSSpacing.xl)
+                          .add(const EdgeInsets.only(top: VSSpacing.sm)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      _FigureHero(figure: figure, lang: lang),
-                      _FigureSheet(
-                        era: era,
-                        figure: figure,
-                        appearances: appearances,
-                        alsoIn: alsoIn,
-                        lang: lang,
+                      CircleIconButton.back(
+                        onTap: () => context.pop(),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          NarrationButton(
+                            kind: NarrationKind.person,
+                            id: figure.id,
+                          ),
+                          FeedbackButton(
+                            target: FeedbackTarget(
+                              type: 'person',
+                              id: figure.id,
+                              title: figure.name.resolve(Lang.vi),
+                              route: '/era/$slug/figure/${figure.id}',
+                            ),
+                          ),
+                          const SizedBox(width: VSSpacing.xxs),
+                          const LangToggle(compact: true),
+                        ],
                       ),
                     ],
                   ),
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: VSSpacing.xl)
-                            .add(const EdgeInsets.only(top: VSSpacing.sm)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        CircleIconButton.back(
-                          onTap: () => context.pop(),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            NarrationButton(
-                              kind: NarrationKind.person,
-                              id: figure.id,
-                            ),
-                            FeedbackButton(
-                              target: FeedbackTarget(
-                                type: 'person',
-                                id: figure.id,
-                                title: figure.name.resolve(Lang.vi),
-                                route: '/era/$slug/figure/${figure.id}',
-                              ),
-                            ),
-                            const SizedBox(width: VSSpacing.xxs),
-                            const LangToggle(compact: true),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           );
@@ -166,23 +167,36 @@ class _FigureHero extends StatelessWidget {
                     color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 16)),
               ],
             ),
-            child: ArtGate(
-              visitKey: VisitKey.person(figure.id),
-              kind: MysteryKind.full,
-              child: fullBodyPath != null
-                ? Image(
-                    image: contentImageProvider(fullBodyPath),
-                    fit: BoxFit.cover,
-                    frameBuilder: fadeInImageFrame,
-                    errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: VSColors.lacquerRaised),
-                  )
-                : sheetPath == null
-                    ? const ColoredBox(color: VSColors.lacquerRaised)
-                    : FigureBust(
-                        path: sheetPath,
-                        srcFraction: FigureBust.fullBody,
-                      ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                ArtGate(
+                  visitKey: VisitKey.person(figure.id),
+                  kind: MysteryKind.full,
+                  child: fullBodyPath != null
+                      ? Image(
+                          image: contentImageProvider(fullBodyPath),
+                          fit: BoxFit.cover,
+                          frameBuilder: fadeInImageFrame,
+                          errorBuilder: (_, __, ___) =>
+                              const ColoredBox(color: VSColors.lacquerRaised),
+                        )
+                      : sheetPath == null
+                          ? const ColoredBox(color: VSColors.lacquerRaised)
+                          : FigureBust(
+                              path: sheetPath,
+                              srcFraction: FigureBust.fullBody,
+                            ),
+                ),
+                // Only a picture made to stand alone: a legacy sheet holds
+                // several panels, of which this frame shows one.
+                if (fullBodyPath != null)
+                  ArtViewButton(
+                    visitKey: VisitKey.person(figure.id),
+                    path: fullBodyPath,
+                    label: figure.name.resolve(lang),
+                  ),
+              ],
             ),
           ),
           UnlockPrompt(visitKey: VisitKey.person(figure.id)),

@@ -126,6 +126,16 @@ final seenChromeProvider = StateProvider<Set<String>>(
   (ref) => const <String>{},
 );
 
+/// Clears a Home chrome button's red dot, now and across launches. The dot
+/// means "you haven't been there yet", so it goes whether the reader taps the
+/// button or reaches the page another way (the Sảnh, a link on a page).
+void clearChromeDot(WidgetRef ref, String id) {
+  final seen = ref.read(seenChromeProvider);
+  if (seen.contains(id)) return;
+  ref.read(seenChromeProvider.notifier).state = <String>{...seen, id};
+  ref.read(onboardingStoreProvider).markChromeSeen(id);
+}
+
 /// How many times the event page's swipe hint has been shown (it stops after
 /// `kSwipeHintShows`). main.dart overrides the initial value with the
 /// persisted one.

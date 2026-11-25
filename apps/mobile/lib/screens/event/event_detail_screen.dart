@@ -18,11 +18,13 @@ import '../sanh/disclaimer_screen.dart' show DisclaimerInfoButton;
 import '../../theme/content_assets.dart';
 import '../../theme/era_palette_mapping.dart';
 import '../streets/street_reverse_chip.dart';
+import '../../widgets/art_viewer.dart';
 import '../../widgets/circle_icon_button.dart';
 import '../../widgets/lang_toggle.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/narration_button.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/scroll_chrome.dart';
 import '../../state/narration_controller.dart';
 import '../era/widgets/era_scene_backdrop.dart';
 import '../../widgets/unlock/art_gate.dart';
@@ -104,6 +106,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
     return matches[matches.length - 2].matchedLocation.startsWith('/era/');
   }
 
+  void _hideHint() {
+    if (!_showHint) return;
+    _hintTimer?.cancel();
+    setState(() => _showHint = false);
+  }
+
   void _goTo(int index) {
     final controller = _pageController;
     if (controller == null || !controller.hasClients) return;
@@ -175,59 +183,61 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
               // Horizontal pager over the whole corpus. Standard direction: a
               // swipe LEFT advances to the next event (it slides in from the
               // right), a swipe RIGHT goes back. Each page scrolls vertically.
-              PageView.builder(
-                controller: _pageController,
-                reverse: false,
-                physics: canSwipe
-                    ? const PageScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
-                itemCount: entries.length,
-                onPageChanged: (i) {
-                  final observer = ref.read(routeTelemetryObserverProvider);
-                  _telemetryObserver = observer;
-                  _inPlaceLocation = observer.showInPlace((
-                    name: 'event_detail',
-                    params: <String, Object>{
-                      'era_slug': entries[i].era.slug,
-                      'event_id': entries[i].event.id,
-                      'via': 'swipe',
-                    },
-                  ));
-                  // A swipe opens the event as surely as a tap does, but the
-                  // route (which the visit recorder watches) has not changed.
-                  ref
-                      .read(visitedProvider.notifier)
-                      .record(
-                        VisitKey.event(entries[i].event.id),
-                        reading: LastRead(
-                          eraSlug: entries[i].era.slug,
-                          eventId: entries[i].event.id,
-                        ),
-                      )
-                      .catchError((Object _) {});
-                  _hintTimer?.cancel();
-                  setState(() {
-                    _index = i;
-                    _showHint = false;
-                  });
-                },
-                itemBuilder: (context, i) => _EventPage(
-                  era: entries[i].era,
-                  event: entries[i].event,
-                  palette: paletteForEra(entries[i].era),
-                  pointer: _pointer,
-                  lang: lang,
-                  current: i == index,
-                  previous: i > 0 ? entries[i - 1] : null,
-                  next: i < entries.length - 1 ? entries[i + 1] : null,
-                  onPrevious: () => _goTo(i - 1),
-                  onNext: () => _goTo(i + 1),
-                ),
-              ),
-              // Fixed chrome over the hero. The counter is era-relative, so it
-              // resets as you cross into a new chapter.
-              SafeArea(
-                child: Padding(
+              ScrollChrome(
+                pageKey: current.event.id,
+                onScrolled: _hideHint,
+                body: PageView.builder(
+                  controller: _pageController,
+                  reverse: false,
+                  physics: canSwipe
+                      ? const PageScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+                  itemCount: entries.length,
+                  onPageChanged: (i) {
+                    final observer = ref.read(routeTelemetryObserverProvider);
+                    _telemetryObserver = observer;
+                    _inPlaceLocation = observer.showInPlace((
+                      name: 'event_detail',
+                      params: <String, Object>{
+                        'era_slug': entries[i].era.slug,
+                        'event_id': entries[i].event.id,
+                        'via': 'swipe',
+                      },
+                    ));
+                    // A swipe opens the event as surely as a tap does, but the
+                    // route (which the visit recorder watches) has not changed.
+                    ref
+                        .read(visitedProvider.notifier)
+                        .record(
+                          VisitKey.event(entries[i].event.id),
+                          reading: LastRead(
+                            eraSlug: entries[i].era.slug,
+                            eventId: entries[i].event.id,
+                          ),
+                        )
+                        .catchError((Object _) {});
+                    _hintTimer?.cancel();
+                    setState(() {
+                      _index = i;
+                      _showHint = false;
+                    });
+                  },
+                  itemBuilder: (context, i) => _EventPage(
+                    era: entries[i].era,
+                    event: entries[i].event,
+                    palette: paletteForEra(entries[i].era),
+                    pointer: _pointer,
+                    lang: lang,
+                    current: i == index,
+                    previous: i > 0 ? entries[i - 1] : null,
+                    next: i < entries.length - 1 ? entries[i + 1] : null,
+                    onPrevious: () => _goTo(i - 1),
+                    onNext: () => _goTo(i + 1),
+                  ),
+                  ),
+                // Fixed chrome over the hero. The counter is era-relative, so
+                // it resets as you cross into a new chapter.
+                bar: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: VSSpacing.xl)
                       .add(const EdgeInsets.only(top: VSSpacing.xs)),
                   child: Row(
@@ -338,41 +348,66 @@ class _EventPage extends StatelessWidget {
     return EventReadingDepth(
       eventId: event.id,
       current: current,
-      child: _list(),
-    );
-  }
-
-  Widget _list() {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: <Widget>[
-        _EventHero(
-          era: era,
-          event: event,
-          palette: palette,
-          pointer: pointer,
-          lang: lang,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              VSSpacing.xl, VSSpacing.xl, VSSpacing.xl, VSSpacing.xl),
-          child: EventBody(
+      child: _EventScroll(
+        children: <Widget>[
+          _EventHero(
+            era: era,
             event: event,
-            figures: era.charactersFor(event),
-            figureSlug: era.slug,
-            section: era.primarySource.section?.resolve(lang),
+            palette: palette,
+            pointer: pointer,
             lang: lang,
           ),
-        ),
-        _PagerNav(
-          era: era,
-          previous: previous,
-          next: next,
-          lang: lang,
-          onPrevious: onPrevious,
-          onNext: onNext,
-        ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                VSSpacing.xl, VSSpacing.xl, VSSpacing.xl, VSSpacing.xl),
+            child: EventBody(
+              event: event,
+              figures: era.charactersFor(event),
+              figureSlug: era.slug,
+              section: era.primarySource.section?.resolve(lang),
+              lang: lang,
+            ),
+          ),
+          _PagerNav(
+            era: era,
+            previous: previous,
+            next: next,
+            lang: lang,
+            onPrevious: onPrevious,
+            onNext: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One event's vertical scroll. Every event opens at its top: without its own
+/// controller, pages in the pager would share one remembered scroll position.
+class _EventScroll extends StatefulWidget {
+  const _EventScroll({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_EventScroll> createState() => _EventScrollState();
+}
+
+class _EventScrollState extends State<_EventScroll> {
+  final ScrollController _scroll = ScrollController(keepScrollOffset: false);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      controller: _scroll,
+      padding: EdgeInsets.zero,
+      children: widget.children,
     );
   }
 }
@@ -487,8 +522,9 @@ class _PagerNav extends StatelessWidget {
   }
 }
 
-/// The one-time affordance telling the user the detail is swipeable. Fades out
-/// on the first swipe or after a few seconds.
+/// The one-time affordance telling the user the detail is swipeable. It sits
+/// over the picture, clear of the text, and fades out on the first swipe or
+/// scroll, or after a few seconds.
 class _SwipeHint extends StatelessWidget {
   const _SwipeHint({required this.visible, required this.lang});
 
@@ -502,15 +538,16 @@ class _SwipeHint extends StatelessWidget {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: 0,
+      top: 0,
       child: SafeArea(
+        bottom: false,
         child: IgnorePointer(
           child: AnimatedOpacity(
             opacity: visible ? 1 : 0,
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOut,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: VSSpacing.lg),
+              padding: const EdgeInsets.only(top: 64),
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -630,6 +667,14 @@ class _EventHero extends StatelessWidget {
             ),
           ),
           // Above the fade, which would otherwise swallow the tap.
+          if (heroPath != null)
+            ArtViewButton(
+              visitKey: VisitKey.event(event.id),
+              path: heroPath,
+              label: event.title.resolve(lang),
+              padding: const EdgeInsets.only(
+                  right: VSSpacing.screenEdge, bottom: 92),
+            ),
           UnlockAffordance(
             visitKey: VisitKey.event(event.id),
             alignment: const Alignment(0, 0.5),

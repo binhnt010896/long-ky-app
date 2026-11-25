@@ -260,6 +260,16 @@ final discoveredStreetsProvider = Provider<Set<String>>((ref) {
   return discoveredStreetIds(mapping.approved, visited);
 });
 
+/// The location of the page on top of the navigation stack. A page opened with
+/// `push` isn't part of `currentConfiguration.uri`, which keeps naming the page
+/// underneath, so the top match has to be asked for its own location.
+Uri topRouteUri(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  if (config.isEmpty) return config.uri;
+  final top = config.last;
+  return top is ImperativeRouteMatch ? top.matches.uri : config.uri;
+}
+
 /// Records a visit on every navigation, from the router itself (a screen never
 /// has to remember to). Mirrors RouteTelemetryObserver.
 class VisitRecorder {
@@ -273,8 +283,7 @@ class VisitRecorder {
   String? _last;
 
   void _onRouteChanged() {
-    final key =
-        visitKeyForUri(_router.routerDelegate.currentConfiguration.uri);
+    final key = visitKeyForUri(topRouteUri(_router));
     if (key == null || key == _last) return;
     _last = key;
     _record(key);
