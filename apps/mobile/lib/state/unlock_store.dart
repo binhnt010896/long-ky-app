@@ -145,10 +145,22 @@ abstract class UnlockStore {
   Future<void> save(UnlockData data);
 }
 
-/// Same on-disk pattern as the other small stores (atomic write, defaults on a
-/// bad file); on web it keeps the data in memory for the session only.
+/// Same on-disk pattern as the other small stores (atomic write); on web it
+/// keeps the data in memory for the session only.
+///
+/// This file holds what can't be rebuilt (the streak, the art opened), so a
+/// failed load never leads to it being lost. A damaged file is copied to
+/// `unlocks.json.bad` before anything replaces it. One that can't be read right
+/// now is left alone: that session plays on from memory, and the next launch
+/// reads the file again.
 class FileUnlockStore implements UnlockStore {
   UnlockData? _cached;
+
+  /// The file on disk has no safe copy, so this session must not replace it.
+  bool _protectFile = false;
+
+  /// Saves run one at a time, because they all write through the same `.tmp`.
+  Future<void> _writes = Future<void>.value();
 
   static Future<File?> _file() async {
     if (kIsWeb) return null;
@@ -157,29 +169,54 @@ class FileUnlockStore implements UnlockStore {
   }
 
   @override
-  Future<UnlockData> load() async {
-    final cached = _cached;
-    if (cached != null) return cached;
+  Future<UnlockData> load() async => _cached ??= await _read();
+
+  Future<UnlockData> _read() async {
+    final File? file;
+    final List<int> bytes;
     try {
-      final file = await _file();
-      if (file == null || !file.existsSync()) return _cached = const UnlockData();
-      final raw = jsonDecode(await file.readAsString());
-      if (raw is! Map<String, dynamic>) return _cached = const UnlockData();
-      return _cached = UnlockData.fromJson(raw);
+      file = await _file();
+      if (file == null || !file.existsSync()) return const UnlockData();
+      bytes = await file.readAsBytes();
     } catch (e, s) {
-      reportNonFatal(e, s, reason: 'FileUnlockStore.load');
-      return _cached = const UnlockData();
+      _protectFile = true;
+      reportNonFatal(e, s, reason: 'FileUnlockStore.load: unreadable');
+      return const UnlockData();
+    }
+    try {
+      final raw = jsonDecode(utf8.decode(bytes));
+      if (raw is Map<String, dynamic>) return UnlockData.fromJson(raw);
+      throw const FormatException('unlocks.json is not a JSON object');
+    } catch (e, s) {
+      reportNonFatal(e, s, reason: 'FileUnlockStore.load: damaged');
+      await _setAside(file, bytes);
+      return const UnlockData();
+    }
+  }
+
+  /// Copies a damaged file's [bytes] next to it, so saving can go ahead.
+  Future<void> _setAside(File file, List<int> bytes) async {
+    try {
+      await File('${file.path}.bad').writeAsBytes(bytes, flush: true);
+    } catch (e, s) {
+      _protectFile = true;
+      reportNonFatal(e, s, reason: 'FileUnlockStore.load: no copy made');
     }
   }
 
   @override
-  Future<void> save(UnlockData data) async {
+  Future<void> save(UnlockData data) {
     _cached = data;
+    return _writes = _writes.then((_) => _write(data));
+  }
+
+  Future<void> _write(UnlockData data) async {
+    if (_protectFile) return;
     try {
       final file = await _file();
       if (file == null) return;
       final tmp = File('${file.path}.tmp');
-      await tmp.writeAsString(jsonEncode(data.toJson()));
+      await tmp.writeAsString(jsonEncode(data.toJson()), flush: true);
       await tmp.rename(file.path);
     } catch (e, s) {
       reportNonFatal(e, s, reason: 'FileUnlockStore.save');

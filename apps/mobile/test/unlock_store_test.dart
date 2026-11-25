@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_content/core_content.dart';
 import 'package:core_content/testing.dart';
 import 'package:core_domain/core_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:viet_su/state/providers.dart';
@@ -266,6 +268,101 @@ void main() {
       final photographed =
           eras.firstWhere((e) => !hasHiddenArt(e)).events.first.id;
       expect(t.c.read(artHiddenProvider(VisitKey.event(photographed))), isFalse);
+    });
+  });
+
+  group('the saved file', () {
+    const saved = UnlockData(
+      unlocked: {'person:a'},
+      streak: StreakState(current: 12, best: 12, lastDay: '2026-11-17', freezes: 1),
+      migrated: true,
+      installSeed: 9,
+    );
+
+    /// A fresh app-support folder, with handles on the store's files in it.
+    ({File main, File bad, File tmp}) files() {
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      final dir = Directory.systemTemp.createTempSync('unlock_store_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async =>
+          call.method == 'getApplicationSupportDirectory' ? dir.path : null);
+      addTearDown(() =>
+          binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+      return (
+        main: File('${dir.path}/unlocks.json'),
+        bad: File('${dir.path}/unlocks.json.bad'),
+        tmp: File('${dir.path}/unlocks.json.tmp'),
+      );
+    }
+
+    for (final (name, bytes) in <(String, List<int>)>[
+      ('cut-off JSON', utf8.encode('{"streak":{"current":12')),
+      ('bytes that are not text', <int>[0xff, 0xfe, 0x00, 0x7b]),
+      ('JSON that is not an object', utf8.encode('[1, 2]')),
+    ]) {
+      test('$name is kept aside before anything replaces it', () async {
+        final f = files();
+        f.main.writeAsBytesSync(bytes);
+
+        final store = FileUnlockStore();
+        expect((await store.load()).streak, const StreakState());
+        expect(f.bad.readAsBytesSync(), bytes);
+
+        await store.save(const UnlockData(installSeed: 3));
+        expect((await FileUnlockStore().load()).installSeed, 3);
+        expect(f.bad.readAsBytesSync(), bytes);
+      });
+    }
+
+    test('a file that can not be read right now is left untouched', () async {
+      final f = files();
+      f.main.writeAsStringSync(jsonEncode(saved.toJson()));
+      Process.runSync('chmod', <String>['000', f.main.path]);
+      addTearDown(() => Process.runSync('chmod', <String>['644', f.main.path]));
+
+      // The real first-run path: a blank install seed makes the app save.
+      final c = ProviderContainer(overrides: [
+        erasProvider.overrideWith((ref) async => eras),
+        unlockStoreProvider.overrideWithValue(FileUnlockStore()),
+        visitStoreProvider
+            .overrideWithValue(MemoryVisitStore(const VisitData(backfilled: true))),
+        narrationStoreProvider.overrideWithValue(MemoryNarrationStore(const <String>{})),
+        telemetryProvider.overrideWithValue(_RecordingTelemetry()),
+      ]);
+      addTearDown(c.dispose);
+      await ready(c);
+
+      Process.runSync('chmod', <String>['644', f.main.path]);
+      final back = await FileUnlockStore().load();
+      expect(back.streak, saved.streak);
+      expect(back.unlocked, saved.unlocked);
+    });
+
+    test('saves made at the same moment finish in order', () async {
+      final f = files();
+      final store = FileUnlockStore();
+      await Future.wait(<Future<void>>[
+        for (var i = 1; i <= 40; i++)
+          store.save(UnlockData(
+            installSeed: i,
+            unlocked: <String>{for (var j = 0; j < 200; j++) 'person:$i-$j'},
+          )),
+      ]);
+
+      expect((await FileUnlockStore().load()).installSeed, 40);
+      expect(f.tmp.existsSync(), isFalse);
+    });
+
+    test('a fresh install starts empty and remembers what it saves', () async {
+      final f = files();
+      final store = FileUnlockStore();
+      expect((await store.load()).streak, const StreakState());
+      expect(f.bad.existsSync(), isFalse);
+
+      await store.save(saved);
+      expect((await FileUnlockStore().load()).streak, saved.streak);
+      expect(f.bad.existsSync(), isFalse);
     });
   });
 
