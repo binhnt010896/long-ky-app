@@ -11,6 +11,7 @@ import 'state/providers.dart';
 import 'state/reminder_service.dart';
 import 'state/text_size_store.dart';
 import 'state/unlock_store.dart';
+import 'widgets/app_update_gate.dart';
 import 'widgets/max_width_frame.dart';
 
 /// Root of the Việt Sử app.
@@ -58,7 +59,9 @@ class VietSuApp extends ConsumerWidget {
         // The Long Ký brand splash overlays the app on launch, then fades.
         builder: (context, child) => _ReaderTextScale(
           child: MaxWidthFrame(
-            child: SplashGate(child: child ?? const SizedBox.shrink()),
+            child: AppUpdateGate(
+              child: SplashGate(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),
