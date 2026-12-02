@@ -296,12 +296,12 @@
         }
       },
       "citation": {
-        "work": "Đại Việt sử ký toàn thư",
+        "work": "Lĩnh Nam chích quái",
         "section": {
-          "vi": "Ngoại kỷ · Quyển 1",
-          "en": "Outer Records · Book 1"
+          "vi": "Truyện bánh chưng",
+          "en": "The Tale of the Square Cake"
         },
-        "author": "Ngô Sĩ Liên"
+        "author": "Vũ Quỳnh, Kiều Phú (hiệu đính)"
       }
     },
     {
@@ -374,8 +374,8 @@
         "vua-hung-dung-van-lang"
       ],
       "details": {
-        "vi": "Cuối đời Hùng Vương, Thục Phán là thủ lĩnh người Âu Việt, nhiều lần đem quân xâm lấn Văn Lang. Vua Hùng cậy binh cường tướng mạnh nên chểnh mảng phòng bị. Rốt cuộc Thục Phán đánh bại vua Hùng, hợp nhất Âu Việt và Lạc Việt, dựng nước Âu Lạc, tự xưng là An Dương Vương và dời đô về Cổ Loa. Họ Hồng Bàng trải hơn hai nghìn năm, đến đây khép lại, mở sang một thời kỳ mới của lịch sử nước Việt.",
-        "en": "At the close of the Hùng era, Thục Phán, chieftain of the Âu Việt, raided Văn Lang many times. Trusting in strong troops and able generals, the Hùng King grew lax in his defenses. In the end Thục Phán defeated him, united the Âu Việt and Lạc Việt, founded the state of Âu Lạc, styled himself An Dương Vương, and moved the capital to Cổ Loa. The Hồng Bàng line, after more than two thousand years, here came to its close, opening a new age in the history of the Việt."
+        "vi": "Theo Ngoại kỷ, Thục Phán người Ba Thục nhiều lần đem quân đánh Hùng Vương, nhưng vua Hùng binh mạnh tướng giỏi, quân Thục thua luôn. Vua Hùng bảo: \"Ta có sức thần, nước Thục không sợ ư?\", rồi bỏ việc võ bị, chỉ ăn uống vui chơi. Đến khi quân Thục áp sát, vua còn say chưa tỉnh, thổ huyết, nhảy xuống giếng mà mất; quân lính quay giáo hàng Thục. Thục Phán gồm nước Văn Lang, đổi quốc hiệu là Âu Lạc, xưng là An Dương Vương. Họ Hồng Bàng trải hơn hai nghìn năm, đến đây khép lại, mở sang một thời kỳ mới của lịch sử nước Việt.",
+        "en": "By the Outer Records, Thục Phán of Ba Thục marched against the Hùng King many times, but the Hùng King's troops were strong and his generals able, and the Thục were beaten again and again. The Hùng King said, \"I have divine strength — does Thục not fear me?\" and let his defences lapse, given over to feasting and pleasure. When the Thục army closed in, he was still drunk; he vomited blood, threw himself into a well and died, and his soldiers turned their spears and went over to Thục. Thục Phán absorbed Văn Lang, renamed it Âu Lạc and styled himself An Dương Vương. The Hồng Bàng line, after more than two thousand years, here came to its close, opening a new age in the history of the Việt."
       },
       "kind": "historical",
       "year": {
@@ -395,8 +395,8 @@
         "en": "The close of the founding dawn."
       },
       "body": {
-        "vi": "Thục Phán đánh bại vua Hùng cuối cùng, hợp nhất các bộ lạc Âu Việt và Lạc Việt, xưng là An Dương Vương, lập nước Âu Lạc và dời đô về Cổ Loa. Buổi bình minh dựng nước của họ Hồng Bàng khép lại, mở sang một chương mới.",
-        "en": "Thục Phán defeated the last Hùng King, united the Âu Việt and Lạc Việt peoples, styled himself An Dương Vương, founded the state of Âu Lạc and moved the capital to Cổ Loa. The founding dawn of the Hồng Bàng line came to a close, opening a new chapter."
+        "vi": "Thục Phán đánh bại vua Hùng cuối cùng, gồm nước Văn Lang, xưng là An Dương Vương, đổi quốc hiệu là Âu Lạc và đóng đô ở Phong Khê (Cổ Loa). Buổi bình minh dựng nước của họ Hồng Bàng khép lại, mở sang một chương mới.",
+        "en": "Thục Phán defeated the last Hùng King, absorbed Văn Lang, styled himself An Dương Vương, renamed the realm Âu Lạc and set his capital at Phong Khê (Cổ Loa). The founding dawn of the Hồng Bàng line came to a close, opening a new chapter."
       },
       "hero": {
         "id": "co-loa-hero",
@@ -429,8 +429,8 @@
         "au-lac-mat-nuoc"
       ],
       "details": {
-        "vi": "Sách Ngoại kỷ chép: An Dương Vương họ Thục tên Phán, nối đời làm thủ lĩnh người Âu Việt. Nhân cuối đời Hùng Vương chính sự lơi lỏng, Thục Phán đem quân thôn tính Văn Lang, hợp nhất Âu Việt cùng Lạc Việt mà xưng vương, đặt quốc hiệu là Âu Lạc. Vua đóng đô ở Phong Khê, đắp thành Cổ Loa làm căn bản, dựng nền cai trị mới trên đất cũ của vua Hùng. Bấy giờ là năm Giáp Thìn, mở đầu kỷ nhà Thục trong Ngoại kỷ.",
-        "en": "By the Outer Records: An Dương Vương, of the house of Thục and named Phán, held by succession the leadership of the Âu Việt. As the late Hùng court grew slack in rule, Thục Phán marched against Văn Lang, fused the Âu Việt with the Lạc Việt, and took the royal title, naming his realm Âu Lạc. He fixed his capital at Phong Khê and raised the citadel of Cổ Loa as its foundation, setting a new order upon the old land of the Hùng. This was the year Giáp Thìn, the opening of the House of Thục in the Outer Records."
+        "vi": "Sách Ngoại kỷ chép: An Dương Vương họ Thục, tên húy là Phán, người Ba Thục, ở ngôi năm mươi năm, đóng đô ở Phong Khê (nay là thành Cổ Loa). Năm Giáp Thìn (257 TCN), vua đã gồm được nước Văn Lang, bèn đổi quốc hiệu là Âu Lạc, dựng nền cai trị mới trên đất cũ của vua Hùng. Từ đây Ngoại kỷ mở sang kỷ nhà Thục.",
+        "en": "By the Outer Records: An Dương Vương, of the house of Thục and personally named Phán, was a man of Ba Thục; he reigned fifty years with his capital at Phong Khê (today the Cổ Loa citadel). In the year Giáp Thìn (257 BCE), having absorbed the realm of Văn Lang, he renamed it Âu Lạc, setting a new order upon the old land of the Hùng. Here the Outer Records open the House of Thục."
       },
       "kind": "historical",
       "year": {
@@ -446,17 +446,21 @@
         "en": "An Dương Vương founds Âu Lạc"
       },
       "summary": {
-        "vi": "Hợp nhất Âu Việt và Lạc Việt, dời đô về Cổ Loa.",
-        "en": "Uniting the Âu Việt and Lạc Việt, the capital moves to Cổ Loa."
+        "vi": "Gồm nước Văn Lang, đổi quốc hiệu là Âu Lạc, đóng đô ở Phong Khê.",
+        "en": "He absorbs Văn Lang, renames the realm Âu Lạc and sets his capital at Phong Khê."
       },
       "body": {
-        "vi": "Thục Phán, thủ lĩnh người Âu Việt, đánh bại vua Hùng cuối cùng rồi hợp nhất hai nhóm Âu Việt và Lạc Việt thành một nước, đặt tên là Âu Lạc, tự xưng An Dương Vương. Vua dời trung tâm từ vùng Phong Châu về Cổ Loa, mở đầu nhà Thục trong sử Việt.",
-        "en": "Thục Phán, chieftain of the Âu Việt, defeated the last Hùng King and merged the Âu Việt and Lạc Việt into a single state named Âu Lạc, styling himself An Dương Vương. He shifted the seat of power from the Phong Châu region to Cổ Loa, opening the House of Thục in Vietnamese history."
+        "vi": "Thục Phán, người Ba Thục, gồm được nước Văn Lang của vua Hùng, đổi quốc hiệu là Âu Lạc, tự xưng An Dương Vương, đóng đô ở Phong Khê — nay là thành Cổ Loa. Toàn thư lấy đây mở đầu kỷ nhà Thục.",
+        "en": "Thục Phán, a man of Ba Thục, took over the Hùng kings' realm of Văn Lang, renamed it Âu Lạc, styled himself An Dương Vương and set his capital at Phong Khê — today the Cổ Loa citadel. The Toàn thư opens the House of Thục here."
       },
       "pullQuote": {
         "text": {
-          "vi": "Hợp nhất Âu, Lạc — dựng nên một nước Âu Lạc.",
-          "en": "Âu and Lạc made one — the realm of Âu Lạc."
+          "vi": "Vua đã gồm được nước Văn Lang, đổi quốc hiệu là Âu Lạc.",
+          "en": "The king, having absorbed the realm of Văn Lang, renamed the country Âu Lạc."
+        },
+        "attribution": {
+          "vi": "Đại Việt sử ký toàn thư · Ngoại kỷ, Quyển 1",
+          "en": "Đại Việt sử ký toàn thư · Outer Records, Book 1"
         }
       },
       "hero": {
@@ -1133,12 +1137,12 @@
       },
       "pullQuote": {
         "text": {
-          "vi": "Một xin rửa sạch quốc thù, hai xin dựng lại nghiệp xưa họ Hùng.",
-          "en": "First, to wash away the nation's shame; second, to restore the old realm of the Hùng."
+          "vi": "Một xin rửa sạch nước thù, / Hai xin đem lại nghiệp xưa họ Hùng.",
+          "en": "First, to wash away the nation's enemy; / second, to bring back the old realm of the Hùng."
         },
         "attribution": {
-          "vi": "Trưng Trắc",
-          "en": "Trưng Trắc"
+          "vi": "Lời thề của Trưng Trắc, theo Thiên Nam ngữ lục",
+          "en": "Trưng Trắc's oath, per the Thiên Nam ngữ lục"
         }
       },
       "hero": {
@@ -1229,8 +1233,8 @@
         "trung-trac"
       ],
       "details": {
-        "vi": "Dẹp xong giặc, Trưng Trắc lên ngôi, xưng là Trưng Nữ Vương, đóng đô ở Mê Linh, khôi phục nền tự chủ của người Việt sau hơn một trăm năm Bắc thuộc. Bà xá thuế cho dân hai năm, chia đặt lại các nơi. Sử thần Ngô Sĩ Liên khen rằng chỉ một tiếng hô mà hơn sáu mươi thành hưởng ứng, dựng nước xưng vương — việc ấy thật dễ như trở bàn tay, đủ thấy khí thế người Việt.",
-        "en": "With the foe expelled, Trưng Trắc took the throne as the Trưng Queen, set her capital at Mê Linh, and restored the self-rule of the Việt after more than a century under the North. She remitted the people's taxes for two years and reordered the land. The historian Ngô Sĩ Liên praised that at a single call more than sixty citadels answered and a realm was founded — a thing as easy as turning one's hand, proof of the spirit of the Việt."
+        "vi": "Dẹp xong giặc, Trưng Trắc lên ngôi, xưng là Trưng Nữ Vương, đóng đô ở Mê Linh, khôi phục nền tự chủ của người Việt sau hơn một trăm năm Bắc thuộc. Bà xá thuế cho dân hai năm, chia đặt lại các nơi. Sử thần Lê Văn Hưu khen rằng hai Bà là đàn bà mà hô một tiếng thì các quận Cửu Chân, Nhật Nam, Hợp Phố cùng sáu mươi lăm thành ở Lĩnh Ngoại đều hưởng ứng, việc dựng nước xưng vương dễ như trở bàn tay.",
+        "en": "With the foe expelled, Trưng Trắc took the throne as the Trưng Queen, set her capital at Mê Linh, and restored the self-rule of the Việt after more than a century under the North. She remitted the people's taxes for two years and reordered the land. The historian Lê Văn Hưu praised that, women though they were, at a single call from them Cửu Chân, Nhật Nam, Hợp Phố and the sixty-five citadels beyond the passes all answered, and founding a realm was as easy as turning one's hand."
       },
       "kind": "historical",
       "year": {
@@ -1255,12 +1259,12 @@
       },
       "pullQuote": {
         "text": {
-          "vi": "Một tiếng hô, hơn sáu mươi thành hưởng ứng.",
-          "en": "At a single call, more than sixty citadels answered."
+          "vi": "Hô một tiếng mà sáu mươi lăm thành ở Lĩnh Ngoại đều hưởng ứng; việc dựng nước xưng vương dễ như trở bàn tay.",
+          "en": "At a single call the sixty-five citadels beyond the passes all answered; founding a realm was as easy as turning one's hand."
         },
         "attribution": {
-          "vi": "Ngô Sĩ Liên",
-          "en": "Ngô Sĩ Liên"
+          "vi": "Lê Văn Hưu",
+          "en": "Lê Văn Hưu"
         }
       },
       "hero": {
@@ -1352,8 +1356,8 @@
         "trung-nhi"
       ],
       "details": {
-        "vi": "Sang năm 43, thế cùng lực kiệt, quân Hai Bà tan vỡ ở Cấm Khê. Không chịu để sa vào tay giặc, Trưng Trắc và Trưng Nhị gieo mình xuống dòng Hát Giang mà tuẫn tiết, giữ trọn khí tiết. Mã Viện bình xong đất Việt, dựng cột đồng làm mốc biên giới, đất nước lại rơi vào vòng Bắc thuộc. Song khí phách Hai Bà thì ngàn năm còn mãi; đền thờ hai Bà lập khắp nơi, hương khói không dứt. Sử thần Ngô Sĩ Liên khen: đàn bà mà làm nên việc anh hùng như thế, đủ khiến bọn mày râu phải thẹn.",
-        "en": "In 43, spent and surrounded, the sisters' army broke at Cấm Khê. Rather than fall into enemy hands, Trưng Trắc and Trưng Nhị cast themselves into the Hát River and died with their honour whole. Ma Yuan, his conquest complete, raised bronze pillars to mark the frontier, and the land sank again under Northern rule. Yet the sisters' defiance endures a thousand years; shrines to them stand everywhere in unbroken incense. The historian Ngô Sĩ Liên praised them: that women should achieve such heroism is enough to shame the men."
+        "vi": "Sang năm 43, thế cùng lực kiệt, quân Hai Bà tan vỡ ở Cấm Khê. Không chịu để sa vào tay giặc, Trưng Trắc và Trưng Nhị gieo mình xuống dòng Hát Giang mà tuẫn tiết, giữ trọn khí tiết. Mã Viện bình xong đất Việt, dựng cột đồng làm mốc biên giới, đất nước lại rơi vào vòng Bắc thuộc. Song khí phách Hai Bà thì ngàn năm còn mãi; đền thờ hai Bà lập khắp nơi, hương khói không dứt. Sử thần Lê Văn Hưu than rằng hơn nghìn năm sau đó, bọn đàn ông chỉ cúi đầu bó tay làm tôi tớ cho người phương Bắc, há chẳng thẹn với hai chị em họ Trưng là đàn bà hay sao.",
+        "en": "In 43, spent and surrounded, the sisters' army broke at Cấm Khê. Rather than fall into enemy hands, Trưng Trắc and Trưng Nhị cast themselves into the Hát River and died with their honour whole. Ma Yuan, his conquest complete, raised bronze pillars to mark the frontier, and the land sank again under Northern rule. Yet the sisters' defiance endures a thousand years; shrines to them stand everywhere in unbroken incense. The historian Lê Văn Hưu lamented that for more than a thousand years afterwards the men did nothing but bow their heads and fold their hands as servants of the North — should they not be ashamed before the two Trưng sisters, who were women?"
       },
       "kind": "historical",
       "year": {
@@ -1530,8 +1534,8 @@
         "trieu-quoc-dat"
       ],
       "details": {
-        "vi": "Năm Mậu Thìn (248), Triệu Quốc Đạt cùng em gái dấy binh ở Cửu Chân. Sử chép: người con gái ở Cửu Chân là Triệu Ẩu họp quân trong núi, đánh phá thành ấp, các bộ đều theo như bóng theo hình, dễ hơn trở bàn tay. Sau khi Triệu Quốc Đạt mất, nghĩa quân tôn Bà Triệu lên làm chủ tướng. Tương truyền bà mặc áo giáp vàng, cài trâm vàng, cưỡi voi ra trận, tự xưng là Nhụy Kiều tướng quân; quân Ngô nghe tiếng đều khiếp sợ. Thanh thế nghĩa quân vang khắp Giao Châu, khiến nhà Ngô phải cấp tốc đưa quân sang cứu.",
-        "en": "In the year Mậu Thìn (248), Triệu Quốc Đạt and his sister rose in arms in Cửu Chân. The chronicle records: the woman of Cửu Chân, Triệu Ẩu, gathered troops in the mountains and stormed the citadels, the regions following her like a shadow follows a form — easier than turning one's hand. After Triệu Quốc Đạt died, the rebels raised Lady Triệu to command. Tradition holds she wore golden armour and a golden hairpin and rode to battle on an elephant, styling herself the Lady General; the Wu soldiers dreaded her name. The revolt's fame rang through Giao Châu, forcing Wu to rush an army south."
+        "vi": "Năm Mậu Thìn (248), Triệu Quốc Đạt cùng em gái dấy binh ở Cửu Chân. Toàn thư chép gọn: người con gái ở quận Cửu Chân là Triệu Ẩu họp quân đánh cướp các quận huyện, thường cưỡi đầu voi đánh nhau với giặc. Sau khi Triệu Quốc Đạt mất, nghĩa quân tôn Bà Triệu lên làm chủ tướng. Tương truyền bà mặc áo giáp vàng, cài trâm vàng, cưỡi voi ra trận, tự xưng là Nhụy Kiều tướng quân; quân Ngô nghe tiếng đều khiếp sợ. Thanh thế nghĩa quân vang khắp Giao Châu, khiến nhà Ngô phải cấp tốc đưa quân sang cứu.",
+        "en": "In the year Mậu Thìn (248), Triệu Quốc Đạt and his sister rose in arms in Cửu Chân. The Toàn thư records it briefly: a woman of Cửu Chân commandery, Triệu Ẩu, gathered followers and raided the commanderies and districts, often riding into battle on an elephant's head. After Triệu Quốc Đạt died, the rebels raised Lady Triệu to command. Tradition holds she wore golden armour and a golden hairpin and rode to battle on an elephant, styling herself the Lady General; the Wu soldiers dreaded her name. The revolt's fame rang through Giao Châu, forcing Wu to rush an army south."
       },
       "kind": "historical",
       "year": {
@@ -1556,12 +1560,12 @@
       },
       "pullQuote": {
         "text": {
-          "vi": "Họp quân trong núi… các bộ đều theo như bóng theo hình, dễ hơn trở bàn tay.",
-          "en": "Gathering troops in the mountains… the regions followed her like a shadow follows a form, easier than turning one's hand."
+          "vi": "Người con gái ở quận Cửu Chân là Triệu Ẩu… thường cưỡi đầu voi đánh nhau với giặc, họp quân đánh cướp các quận huyện.",
+          "en": "A woman of Cửu Chân commandery, Triệu Ẩu… often rode an elephant's head into battle, and gathered followers to raid the commanderies and districts."
         },
         "attribution": {
-          "vi": "Ngô Sĩ Liên",
-          "en": "Ngô Sĩ Liên"
+          "vi": "Đại Việt sử ký toàn thư · Ngoại kỷ, Quyển 4",
+          "en": "Đại Việt sử ký toàn thư · Outer Records, Book 4"
         }
       },
       "hero": {
@@ -1593,8 +1597,8 @@
         "luc-dan"
       ],
       "details": {
-        "vi": "Trước thanh thế cuộc khởi nghĩa, vua Ngô là Tôn Quyền sai Lục Dận — cháu danh tướng Lục Tốn — làm Thứ sử Giao Châu, đem tám nghìn quân sang đàn áp. Lục Dận vừa dùng binh vừa dùng của cải, tước lộc mua chuộc, chia rẽ các bộ. Nghĩa quân của Bà Triệu chống cự kịch liệt hơn nửa năm trời; song thế cô lương cạn, cuối cùng thất bại. Không chịu sa vào tay giặc, Bà Triệu tuẫn tiết trên núi Tùng (nay thuộc Thanh Hóa) khi mới ngoài hai mươi tuổi. Cuộc khởi nghĩa tuy thất bại, nhưng sử thần Ngô Sĩ Liên khen bà tuy chưa giữ được đất như Trưng Vương, cũng là bậc hùng tài trong nữ giới; đời sau lập đền thờ, tôn bà là Lệ Hải Bà Vương.",
-        "en": "Faced with the force of the revolt, the Wu ruler Sun Quan made Lu Yin — a kinsman of the great commander Lu Xun — Inspector of Giao Châu and sent him with eight thousand troops to crush it. Lu Yin used arms and riches together, buying men with rank and reward and dividing the regions. Lady Triệu's forces resisted fiercely for more than half a year; but alone and out of supply, they were at last defeated. Rather than fall into enemy hands, Lady Triệu took her own life on Mount Tùng (in today's Thanh Hóa), barely past twenty. Though the revolt failed, the historian Ngô Sĩ Liên praised her: though she did not hold the land as the Trưng Queen did, she too was a heroine among women. Later ages raised shrines and honoured her as the Lady Queen of Lệ Hải."
+        "vi": "Trước thanh thế cuộc khởi nghĩa, vua Ngô là Tôn Quyền sai Lục Dận — cháu danh tướng Lục Tốn — làm Thứ sử Giao Châu, đem tám nghìn quân sang đàn áp. Lục Dận vừa dùng binh vừa dùng của cải, tước lộc mua chuộc, chia rẽ các bộ. Nghĩa quân của Bà Triệu chống cự kịch liệt hơn nửa năm trời; song thế cô lương cạn, cuối cùng thất bại. Không chịu sa vào tay giặc, Bà Triệu tuẫn tiết trên núi Tùng (nay thuộc Thanh Hóa) khi mới ngoài hai mươi tuổi. Toàn thư chỉ chép gọn rằng Thứ sử Lục Dận dẹp yên; lời chú dẫn Giao Chỉ chí thì kể bà đánh nhau mà chết, sau thành thần. Đời sau lập đền thờ, tôn bà là Lệ Hải Bà Vương.",
+        "en": "Faced with the force of the revolt, the Wu ruler Sun Quan made Lu Yin — a kinsman of the great commander Lu Xun — Inspector of Giao Châu and sent him with eight thousand troops to crush it. Lu Yin used arms and riches together, buying men with rank and reward and dividing the regions. Lady Triệu's forces resisted fiercely for more than half a year; but alone and out of supply, they were at last defeated. Rather than fall into enemy hands, Lady Triệu took her own life on Mount Tùng (in today's Thanh Hóa), barely past twenty. The Toàn thư records only that the Inspector Lu Yin put the revolt down; a note citing the Giao Chỉ chí says she died fighting and was afterwards worshipped as a spirit. Later ages raised shrines and honoured her as the Lady Queen of Lệ Hải."
       },
       "kind": "historical",
       "year": {
@@ -1614,17 +1618,17 @@
         "en": "After half a year's resistance, Lady Triệu dies on Mount Tùng."
       },
       "body": {
-        "vi": "Vua Ngô sai Lục Dận đem quân sang, vừa đánh vừa mua chuộc chia rẽ. Nghĩa quân Bà Triệu chống cự hơn nửa năm rồi thất bại; bà tuẫn tiết trên núi Tùng khi mới ngoài hai mươi. Cuộc khởi nghĩa thất bại, nhưng khí phách của bà thì còn mãi — Ngô Sĩ Liên khen là bậc hùng tài trong nữ giới.",
-        "en": "The Wu ruler sent Lu Yin, who fought and bribed and divided by turns. Lady Triệu's forces held out more than half a year before breaking; she took her own life on Mount Tùng, barely past twenty. The revolt failed, but her defiance endures — Ngô Sĩ Liên praised her as a heroine among women."
+        "vi": "Vua Ngô sai Lục Dận đem quân sang, vừa đánh vừa mua chuộc chia rẽ. Nghĩa quân Bà Triệu chống cự hơn nửa năm rồi thất bại; bà tuẫn tiết trên núi Tùng khi mới ngoài hai mươi. Cuộc khởi nghĩa thất bại, nhưng khí phách của bà thì còn mãi; đời sau lập đền thờ bà khắp đất Thanh Hóa.",
+        "en": "The Wu ruler sent Lu Yin, who fought and bribed and divided by turns. Lady Triệu's forces held out more than half a year before breaking; she took her own life on Mount Tùng, barely past twenty. The revolt failed, but her defiance endures; later ages raised shrines to her across Thanh Hóa."
       },
       "pullQuote": {
         "text": {
-          "vi": "Chưa chiếm giữ được đất như Trưng Vương, nhưng cũng là bậc hùng tài trong nữ giới.",
-          "en": "She did not hold the land as the Trưng Queen did, yet she too was a heroine among women."
+          "vi": "Trong núi ở quận Cửu Chân có người con gái họ Triệu… không lấy chồng, họp đảng đánh cướp quận huyện… đánh nhau mà chết, sau thành thần.",
+          "en": "In the mountains of Cửu Chân there was a woman of the Triệu clan… she did not marry, gathered a band to raid the districts… she died fighting, and afterwards became a spirit."
         },
         "attribution": {
-          "vi": "Ngô Sĩ Liên",
-          "en": "Ngô Sĩ Liên"
+          "vi": "Giao Chỉ chí, dẫn trong Đại Việt sử ký toàn thư",
+          "en": "Giao Chỉ chí, as cited in the Đại Việt sử ký toàn thư"
         }
       },
       "hero": {
@@ -6036,8 +6040,8 @@
         "le-thanh-tong"
       ],
       "details": {
-        "vi": "Trải hai niên hiệu Quang Thuận và Hồng Đức, gần bốn mươi năm trị vì, Lê Thánh Tông đưa Đại Việt tới thời cực thịnh: kỷ cương phép nước nghiêm minh, bờ cõi mở rộng, việc học và văn hiến hưng thịnh, mùa màng no đủ, ngoài biên yên ổn. Sử sách gọi đó là thời 'Hồng Đức thịnh trị', một trong những đỉnh cao của chế độ quân chủ nước ta. Năm Đinh Tỵ (1497), vua băng, thọ năm mươi sáu tuổi, miếu hiệu Thánh Tông, an táng ở Chiêu Lăng. Sử thần Ngô Sĩ Liên và các đời sau đều hết lời ngợi ca ông là bậc vua anh hùng tài lược, văn võ song toàn. Sau khi vua mất, dù các đời sau còn giữ được nền nếp một thời, nhưng thời hoàng kim Hồng Đức khó có đời nào sánh lại.",
-        "en": "Across the era-names Quang Thuận and Hồng Đức, in nearly forty years on the throne, Lê Thánh Tông carried Đại Việt to its height: the law was strict and clear, the borders were extended, learning and culture flourished, harvests were full, and the frontiers were quiet. The histories call it the 'Hồng Đức peace,' one of the summits of our monarchy. In the year Đinh Tỵ (1497) the king died at fifty-six, temple name Thánh Tông, and was buried at Chiêu Lăng. The historian Ngô Sĩ Liên and later ages alike praised him without reserve as a heroic and able sovereign, master of both letters and arms. After his passing, though later reigns preserved something of his order for a time, the golden age of Hồng Đức was one that few ages could match."
+        "vi": "Trải hai niên hiệu Quang Thuận và Hồng Đức, gần bốn mươi năm trị vì, Lê Thánh Tông đưa Đại Việt tới thời cực thịnh: kỷ cương phép nước nghiêm minh, bờ cõi mở rộng, việc học và văn hiến hưng thịnh, mùa màng no đủ, ngoài biên yên ổn. Sử sách gọi đó là thời 'Hồng Đức thịnh trị', một trong những đỉnh cao của chế độ quân chủ nước ta. Năm Đinh Tỵ (1497), vua băng, thọ năm mươi sáu tuổi, miếu hiệu Thánh Tông, an táng ở Chiêu Lăng. Sử thần Vũ Quỳnh và các đời sau đều hết lời ngợi ca ông là bậc vua anh minh quyết đoán, có hùng tài đại lược, văn võ song toàn. Sau khi vua mất, dù các đời sau còn giữ được nền nếp một thời, nhưng thời hoàng kim Hồng Đức khó có đời nào sánh lại.",
+        "en": "Across the era-names Quang Thuận and Hồng Đức, in nearly forty years on the throne, Lê Thánh Tông carried Đại Việt to its height: the law was strict and clear, the borders were extended, learning and culture flourished, harvests were full, and the frontiers were quiet. The histories call it the 'Hồng Đức peace,' one of the summits of our monarchy. In the year Đinh Tỵ (1497) the king died at fifty-six, temple name Thánh Tông, and was buried at Chiêu Lăng. The historian Vũ Quỳnh and later ages alike praised him without reserve as a wise and decisive sovereign of great talent and vision, master of both letters and arms. After his passing, though later reigns preserved something of his order for a time, the golden age of Hồng Đức was one that few ages could match."
       },
       "kind": "historical",
       "year": {
@@ -6066,8 +6070,8 @@
           "en": "The king founded institutions of admirable culture, opened up the land and widened its borders — truly a heroic and able sovereign."
         },
         "attribution": {
-          "vi": "Sử thần Ngô Sĩ Liên bàn · Đại Việt sử ký toàn thư",
-          "en": "The historian Ngô Sĩ Liên's appraisal · Đại Việt sử ký toàn thư"
+          "vi": "Đại Việt sử ký toàn thư · Bản kỷ thực lục, Quyển 12",
+          "en": "Đại Việt sử ký toàn thư · Veritable Records, Book 12"
         }
       },
       "hero": {
@@ -6495,16 +6499,6 @@
       "body": {
         "vi": "Nguyễn Hoàng mất (1613), con là Nguyễn Phúc Nguyên (chúa Sãi) nối nghiệp. Ông công khai chối nộp thuế và thần phục họ Trịnh, đặt quan chức riêng, tách Thuận – Quảng thành cõi Đàng Trong. Ông thu dụng Đào Duy Từ — người tài bị Đàng Ngoài cấm thi vì gốc 'con nhà xướng ca' — phong làm quân sư, dốc sức dựng nền, khiến Đàng Trong nhanh chóng đủ sức đối đầu Đàng Ngoài.",
         "en": "Nguyễn Hoàng died (1613) and his son Nguyễn Phúc Nguyên (Lord Sãi) succeeded. He openly refused Trịnh taxes and submission, appointed his own officials, and made Thuận–Quảng into the realm of Đàng Trong. He won the service of Đào Duy Từ — a talent barred from Đàng Ngoài's examinations for his 'entertainer' birth — as his strategist, and building hard, made Đàng Trong soon able to face the Outer Region."
-      },
-      "pullQuote": {
-        "text": {
-          "vi": "Trèo lên cây bưởi hái hoa… ba đồng một mớ trầu cay — người tài đất Bắc, uất chí mà theo về Nam.",
-          "en": "Talent spurned in the North, in bitterness turned south."
-        },
-        "attribution": {
-          "vi": "về việc Đào Duy Từ bỏ Đàng Ngoài vào Nam",
-          "en": "on Đào Duy Từ leaving Đàng Ngoài for the South"
-        }
       },
       "hero": {
         "id": "dang-trong-tach-coi-hero",
@@ -9183,12 +9177,12 @@
       },
       "pullQuote": {
         "text": {
-          "vi": "Non sông đã chết, sống thêm nhục; hiền thánh còn đâu, học cũng hoài — chở bao nhiêu đạo thuyền không khẳm, đâm mấy thằng gian bút chẳng tà.",
-          "en": "The land being dead, to live on is shame; the sages gone, learning too seems vain — no boat is sunk by the weight of the Way it carries, and no pen turns crooked from striking down the treacherous."
+          "vi": "Muốn vượt bể Đông theo cánh gió, / Muôn trùng sóng bạc tiễn ra khơi.",
+          "en": "I would cross the Eastern Sea on the wings of the wind, / ten thousand silver waves to see me out to sea."
         },
         "attribution": {
-          "vi": "thơ Phan Bội Châu",
-          "en": "verses of Phan Bội Châu"
+          "vi": "Phan Bội Châu, 'Lưu biệt khi xuất dương' (1905)",
+          "en": "Phan Bội Châu, 'Parting Words on Going Abroad' (1905)"
         }
       },
       "hero": {
@@ -10429,8 +10423,8 @@
           "en": "Nine years made one Điện Biên — a wreath of red, a golden page of history."
         },
         "attribution": {
-          "vi": "Tố Hữu, 'Hoan hô chiến sĩ Điện Biên'",
-          "en": "Tố Hữu, 'Hail the Fighters of Điện Biên'"
+          "vi": "Tố Hữu, 'Việt Bắc' (1954)",
+          "en": "Tố Hữu, 'Việt Bắc' (1954)"
         }
       },
       "hero": {
