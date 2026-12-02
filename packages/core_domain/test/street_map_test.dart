@@ -39,6 +39,19 @@ void main() {
       expect(streetSlug('\u00D0ồng Khởi'), 'dong-khoi');
     });
 
+    test('spells out numeric dates so "3 Tháng 2" == "Ba Tháng Hai"', () {
+      // OSM has HCMC's whole road as `Đường 3 Tháng 2`, and only a 30 m stub
+      // as `Ba Tháng Hai`; without this the map drew just the stub.
+      expect(normalizeName('Đường 3 Tháng 2', stripStreetPrefix: true),
+          normalizeName('Ba Tháng Hai', stripStreetPrefix: true));
+      expect(normalizeName('30 Tháng 4'), 'ba mươi tháng tư');
+      expect(normalizeName('2 tháng 9'), 'hai tháng chín');
+      expect(normalizeName('Cách Mạng Tháng 8'), 'cách mạng tháng tám');
+      expect(normalizeName('21 Tháng 12'), 'hai mươi mốt tháng mười hai');
+      // House-number style alley names are left alone.
+      expect(normalizeName('Hẻm 46/29 Lý Thường Kiệt'), 'hẻm 46/29 lý thường kiệt');
+    });
+
     test('personNameVariants splits on · and drops titles', () {
       expect(personNameVariants('Nguyễn Huệ · Quang Trung'),
           ['nguyễn huệ', 'quang trung']);
