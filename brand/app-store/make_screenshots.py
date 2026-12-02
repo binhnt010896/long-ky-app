@@ -2,7 +2,8 @@
 but with an iPhone (Dynamic Island) mock-up.
 
 Usage: python3 make_screenshots.py [SRC_DIR]
-SRC_DIR holds hong-bang / map / quang-trung / son-tinh / khang-chien (.jpg or .png);
+SRC_DIR holds one capture per card — hong-bang / map / street-map / quang-trung / son-tinh / khang-chien
+(.png or .jpg) — in SRC_DIR/vi/ and SRC_DIR/en/ (the app UI is localised), or shared in SRC_DIR/;
 defaults to ../play-store/src. Output: screenshots-vi/, screenshots-en/ next to this file.
 """
 import importlib.util, os, sys
@@ -11,8 +12,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("play", os.path.join(HERE, "../play-store/make_screenshots.py"))
 play = importlib.util.module_from_spec(spec); spec.loader.exec_module(play)
-CARDS, GOLD, CREAM, rounded_mask, spaced, spaced_width = (
-    play.CARDS, play.GOLD, play.CREAM, play.rounded_mask, play.spaced, play.spaced_width)
+CARDS, GOLD, CREAM, rounded_mask, spaced, spaced_width, find_src = (
+    play.CARDS, play.GOLD, play.CREAM, play.rounded_mask, play.spaced, play.spaced_width, play.find_src)
 
 SIZES = [(1206, 2622), (1179, 2556)]   # App Store accepted: 6.3" and 6.1" iPhone
 W, H = SIZES[0]
@@ -91,12 +92,6 @@ def iphone(shot, sw):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(14, 16, 30, 255))
     return body
 
-def find_src(src, name):
-    for ext in (".jpg", ".jpeg", ".png", ".webp"):
-        p = os.path.join(src, name + ext)
-        if os.path.exists(p): return p
-    sys.exit(f"missing source screenshot: {os.path.join(src, name)}.(jpg|png)")
-
 def build(card, lang, src, out):
     eyebrow, lines, sub = card[lang]
     img = background(card["tint"])
@@ -115,7 +110,7 @@ def build(card, lang, src, out):
     f_s = font(PLAYFAIR_I, 36, 400)
     tw = d.textlength(sub, font=f_s)
     d.text(((W - tw) / 2, y + s(22)), sub, font=f_s, fill=(214, 204, 178, 235))
-    shot = Image.open(find_src(src, card["img"]))
+    shot = Image.open(find_src(src, lang, card["img"]))
     ph = iphone(shot, s(720 if card["tilt"] else 760))
     if card["tilt"]:
         ph = ph.rotate(card["tilt"], resample=Image.BICUBIC, expand=True)
