@@ -1,0 +1,83 @@
+name: admin-web
+
+# The Next.js CMS (apps/admin_web) and the Worker it talks to
+# (services/cms_api). The parity job proves the CMS's TypeScript validator and
+# formatter agree with the Dart ones that content-check.yml gates main with.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/admin_web/**"
+      - "services/cms_api/**"
+      - "content/**"
+      - "packages/core_domain/**"
+      - "tool/validate_content.dart"
+      - ".github/workflows/admin-web.yml"
+  pull_request:
+    paths:
+      - "apps/admin_web/**"
+      - "services/cms_api/**"
+      - "content/**"
+      - "packages/core_domain/**"
+      - "tool/validate_content.dart"
+      - ".github/workflows/admin-web.yml"
+  workflow_dispatch: {}
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin_web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/admin_web/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit + component tests (with coverage thresholds)
+        run: npm run coverage
+      - name: Static export build
+        run: npm run build
+
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: dart pub get (workspace)
+        run: dart pub get
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/admin_web/package-lock.json
+      - run: npm ci
+        working-directory: apps/admin_web
+      - name: TS ↔ Dart validator parity (corpus + mutation fixtures)
+        working-directory: apps/admin_web
+        run: npm run parity
+
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/cms_api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/cms_api/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
