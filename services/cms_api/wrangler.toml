@@ -10,14 +10,23 @@ compatibility_flags = ["nodejs_compat"]
 binding = "SOURCES_BUCKET"
 bucket_name = "long-ky-sources"
 
+# Password-admin accounts the superadmin creates in the CMS (email → Firebase
+# uid binding). Create once with `npx wrangler kv namespace create ADMINS` and
+# put the printed id here.
+[[kv_namespaces]]
+binding = "ADMINS"
+id = "REPLACE_WITH_ADMINS_KV_ID"
+
 # Plain config, not secrets — safe to commit. GITHUB_TOKEN is the one real
 # secret this Worker holds; set it with:
 #   wrangler secret put GITHUB_TOKEN
+# Managing password admins also needs a Firebase service-account key:
+#   wrangler secret put FIREBASE_SA_KEY   (paste the whole JSON)
 [vars]
 FIREBASE_PROJECT_ID = "long-ky-app"
 GITHUB_OWNER = "binhnt010896"
 GITHUB_REPO = "long-ky-app"
-# Comma-separated allowlist — only these Google accounts can use the CMS.
-ALLOWED_EMAILS = "binhnt.010896@gmail.com"
+# Superadmin(s): Google sign-in, full rights incl. managing password admins.
+SUPERADMIN_EMAILS = "binhnt.010896@gmail.com"
 # Locks CORS to the deployed CMS's own origin (see EXECUTION.md's G5).
 CMS_ORIGIN = "https://long-ky-admin.web.app"

@@ -1,0 +1,150 @@
+/* Hallmark · app: Long Ký CMS · genre: editorial · tone: utilitarian-editorial (archivist's ledger)
+ * theme: custom — "lacquer and parchment archive ledger"
+ * paper oklch(95% 0.02 85) parchment · ink oklch(18% 0.02 170) lacquer · accent oklch(72% 0.11 85) gold (default)
+ * type: Playfair Display (display, roman only) + Be Vietnam Pro (body) + IBM Plex Mono (ids, paths, JSON)
+ * axes: light paper / high-contrast-serif / warm accent · motion: cut (dialogs + toasts only)
+ * Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4
+ */
+:root {
+  /* paper & ink — light (parchment) */
+  --color-paper: oklch(95.5% 0.018 85);
+  --color-paper-2: oklch(93% 0.022 85);
+  --color-paper-3: oklch(90% 0.026 85);
+  --color-raised: oklch(98% 0.01 85);
+  --color-ink: oklch(19% 0.02 170);
+  --color-ink-2: oklch(34% 0.02 170);
+  --color-ink-muted: oklch(46% 0.018 170);
+  --color-rule: oklch(84% 0.022 85);
+  --color-rule-strong: oklch(72% 0.025 85);
+
+  /* accent: [data-accent] sets lightness / chroma / hue; shades derive per theme */
+  --accent-l: 70%;
+  --accent-c: 0.12;
+  --accent-h: 82;
+  --accent-on: oklch(19% 0.03 75);
+  --color-accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --color-accent-strong: oklch(calc(var(--accent-l) - 10%) var(--accent-c) var(--accent-h));
+  --color-accent-wash: oklch(91% calc(var(--accent-c) * 0.4) var(--accent-h));
+  --color-accent-ink: oklch(32% calc(var(--accent-c) * 0.75) var(--accent-h));
+  --color-on-accent: var(--accent-on);
+
+  /* status */
+  --color-danger: oklch(42% 0.14 25);
+  --color-danger-wash: oklch(92% 0.035 25);
+  --color-ok: oklch(46% 0.1 150);
+  --color-ok-wash: oklch(92% 0.04 150);
+  --color-info: oklch(48% 0.1 245);
+  --color-info-wash: oklch(92% 0.03 245);
+  --color-warn-wash: oklch(92% 0.05 80);
+  --color-focus: oklch(calc(var(--accent-l) - 12%) calc(var(--accent-c) + 0.02) var(--accent-h));
+  --color-scrim: oklch(19% 0.02 170 / 0.45);
+  --color-checker-a: oklch(83% 0 0);
+  --color-checker-b: oklch(68% 0 0);
+  --color-black: oklch(12% 0 0);
+  --color-white: oklch(99% 0 0);
+  --color-magenta: oklch(70% 0.32 328);
+
+  /* type */
+  --font-display: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --font-body: var(--font-be-vietnam), 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-display: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);
+
+  /* space (4pt) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --rule: 1px solid var(--color-rule);
+  --rule-strong: 1px solid var(--color-rule-strong);
+  --shadow-pop: 0 1px 0 var(--color-rule), 0 12px 32px -12px oklch(19% 0.02 170 / 0.28);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-med: 160ms;
+
+  --rail-w: 224px;
+  color-scheme: light;
+}
+
+/* dark (lacquer) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-paper: oklch(17% 0.014 170);
+    --color-paper-2: oklch(20.5% 0.016 170);
+    --color-paper-3: oklch(24% 0.018 170);
+    --color-raised: oklch(22% 0.016 170);
+    --color-ink: oklch(92% 0.022 85);
+    --color-ink-2: oklch(83% 0.02 85);
+    --color-ink-muted: oklch(70% 0.018 85);
+    --color-rule: oklch(30% 0.016 170);
+    --color-rule-strong: oklch(42% 0.018 170);
+    --color-accent: oklch(calc(var(--accent-l) + 8%) var(--accent-c) var(--accent-h));
+    --color-accent-strong: oklch(calc(var(--accent-l) + 14%) var(--accent-c) var(--accent-h));
+    --color-accent-wash: oklch(29% calc(var(--accent-c) * 0.4) var(--accent-h));
+    --color-accent-ink: oklch(86% calc(var(--accent-c) * 0.7) var(--accent-h));
+    --color-on-accent: oklch(16% 0.02 var(--accent-h));
+    --color-danger: oklch(72% 0.14 25);
+    --color-danger-wash: oklch(28% 0.05 25);
+    --color-ok: oklch(76% 0.11 150);
+    --color-ok-wash: oklch(27% 0.04 150);
+    --color-info: oklch(76% 0.09 245);
+    --color-info-wash: oklch(27% 0.04 245);
+    --color-warn-wash: oklch(30% 0.05 80);
+    --color-focus: oklch(calc(var(--accent-l) + 10%) calc(var(--accent-c) + 0.02) var(--accent-h));
+    --color-scrim: oklch(8% 0.01 170 / 0.6);
+    --shadow-pop: 0 1px 0 var(--color-rule), 0 16px 40px -12px oklch(5% 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --color-paper: oklch(17% 0.014 170);
+  --color-paper-2: oklch(20.5% 0.016 170);
+  --color-paper-3: oklch(24% 0.018 170);
+  --color-raised: oklch(22% 0.016 170);
+  --color-ink: oklch(92% 0.022 85);
+  --color-ink-2: oklch(83% 0.02 85);
+  --color-ink-muted: oklch(70% 0.018 85);
+  --color-rule: oklch(30% 0.016 170);
+  --color-rule-strong: oklch(42% 0.018 170);
+  --color-accent: oklch(calc(var(--accent-l) + 8%) var(--accent-c) var(--accent-h));
+  --color-accent-strong: oklch(calc(var(--accent-l) + 14%) var(--accent-c) var(--accent-h));
+  --color-accent-wash: oklch(29% calc(var(--accent-c) * 0.4) var(--accent-h));
+  --color-accent-ink: oklch(86% calc(var(--accent-c) * 0.7) var(--accent-h));
+  --color-on-accent: oklch(16% 0.02 var(--accent-h));
+  --color-danger: oklch(72% 0.14 25);
+  --color-danger-wash: oklch(28% 0.05 25);
+  --color-ok: oklch(76% 0.11 150);
+  --color-ok-wash: oklch(27% 0.04 150);
+  --color-info: oklch(76% 0.09 245);
+  --color-info-wash: oklch(27% 0.04 245);
+  --color-warn-wash: oklch(30% 0.05 80);
+  --color-focus: oklch(calc(var(--accent-l) + 10%) calc(var(--accent-c) + 0.02) var(--accent-h));
+  --color-scrim: oklch(8% 0.01 170 / 0.6);
+  --shadow-pop: 0 1px 0 var(--color-rule), 0 16px 40px -12px oklch(5% 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* accent picks (the five apps/admin offered + brand gold, the default) */
+:root[data-accent='slate'] { --accent-l: 50%; --accent-c: 0.04; --accent-h: 250; --accent-on: oklch(98% 0.005 250); }
+:root[data-accent='blue'] { --accent-l: 55%; --accent-c: 0.19; --accent-h: 262; --accent-on: oklch(98% 0.01 262); }
+:root[data-accent='teal'] { --accent-l: 52%; --accent-c: 0.09; --accent-h: 185; --accent-on: oklch(98% 0.01 185); }
+:root[data-accent='green'] { --accent-l: 50%; --accent-c: 0.13; --accent-h: 145; --accent-on: oklch(98% 0.01 145); }
+:root[data-accent='oxblood'] { --accent-l: 38%; --accent-c: 0.13; --accent-h: 25; --accent-on: oklch(97% 0.01 25); }

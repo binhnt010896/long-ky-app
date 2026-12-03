@@ -2,8 +2,9 @@ name = "long-ky-feedback-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
-# Served at https://long-ky-feedback-api.<your-subdomain>.workers.dev — a custom
-# domain would need long-ky.com's DNS on Cloudflare, which it isn't (Squarespace).
+# Served at https://long-ky-feedback-api.<your-subdomain>.workers.dev. long-ky.com's
+# DNS is on Cloudflare, so a custom domain is possible, but the app
+# (kFeedbackApiUrl) and the landing page (TESTER_API) both use the workers.dev URL.
 
 # Per-IP: 5 reports a minute. Optional in code, so removing it is safe.
 [[unsafe.bindings]]

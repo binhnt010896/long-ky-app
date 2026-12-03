@@ -24,10 +24,12 @@ filled `website` field is a bot: 200, nothing sent.
 
 ## One-time setup
 
-long-ky.com's DNS stays at Squarespace (its help@ forwarding keeps working).
+long-ky.com is registered at Squarespace, but its DNS is on Cloudflare. The MX
+records still point at Squarespace's Mailgun forwarding, so help@ mail keeps
+arriving. Leave those records, and the `mx._domainkey` key, alone.
 
 1. Resend: create an account, *Domains → Add domain* `long-ky.com`, and add
-   the DNS records it lists in Squarespace (*Domains → long-ky.com → DNS*).
+   the DNS records it lists in Cloudflare (*long-ky.com → DNS → Records*).
    Wait for the domain to show **Verified**.
 2. Resend: *API Keys → Create*, permission "Sending access", domain
    `long-ky.com`. Copy the key (shown once).

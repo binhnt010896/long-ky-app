@@ -6,6 +6,7 @@
 // Usage: node tool/narration_jobs.mjs [--lint]   (--lint prints leftover digit patterns)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const LANG = 'vi';
 const OUT = 'content/audio/narration-jobs.json';
@@ -127,47 +128,54 @@ export function speakable(raw) {
   return s;
 }
 
-const sentence = (t) => (t ? (/[.!?…]$/.test(t) ? t : `${t}.`) : '');
-const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 12);
+// Importing this file (for speakable) must not rewrite the jobs file.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
 
-const jobs = [];
-const add = (type, id, parts) => {
-  const text = parts.map(speakable).filter(Boolean).join('\n\n');
-  if (text) jobs.push({ id: `${type}/${id}`, type, slug: id, chars: text.length, hash: hash(text), text });
-};
+function main() {
+  const sentence = (t) => (t ? (/[.!?…]$/.test(t) ? t : `${t}.`) : '');
+  const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 12);
 
-for (const f of readdirSync('content/eras').filter((n) => n.endsWith('.json')).sort()) {
-  const e = read(`content/eras/${f}`);
-  add('eras', e.slug, [
-    sentence(vi(e.title)),
-    sentence([vi(e.yearRange?.display), vi(e.kicker)].filter(Boolean).join(', ')),
-    sentence(vi(e.subtitle)),
-    vi(e.overview),
-  ]);
-}
-for (const p of read('content/people.json').people) {
-  add('people', p.id, [sentence(vi(p.name)), sentence(vi(p.epithet)), vi(p.bio)]);
-}
-for (const ev of read('content/events.json').events) {
-  add('events', ev.id, [
-    sentence(vi(ev.title)),
-    sentence(vi(ev.year?.display)),
-    vi(ev.body),
-    vi(ev.details),
-  ]);
-}
+  const jobs = [];
+  const add = (type, id, parts) => {
+    const text = parts.map(speakable).filter(Boolean).join('\n\n');
+    if (text) jobs.push({ id: `${type}/${id}`, type, slug: id, chars: text.length, hash: hash(text), text });
+  };
 
-const prev = existsSync(OUT) ? new Map(read(OUT).jobs.map((j) => [j.id, j])) : new Map();
-for (const j of jobs) {
-  const old = prev.get(j.id);
-  j.status = old && old.hash === j.hash ? old.status ?? 'pending' : 'pending';
-  if (old && old.hash === j.hash && old.durationSecs) j.durationSecs = old.durationSecs;
-}
-mkdirSync('content/audio', { recursive: true });
-writeFileSync(OUT, JSON.stringify({ lang: LANG, jobs }, null, 2) + '\n');
-const total = jobs.reduce((n, j) => n + j.chars, 0);
-console.log(`${jobs.length} jobs, ${total} chars (${jobs.filter((j) => j.status === 'pending').length} pending)`);
+  for (const f of readdirSync('content/eras').filter((n) => n.endsWith('.json')).sort()) {
+    const e = read(`content/eras/${f}`);
+    add('eras', e.slug, [
+      sentence(vi(e.title)),
+      sentence([vi(e.yearRange?.display), vi(e.kicker)].filter(Boolean).join(', ')),
+      sentence(vi(e.subtitle)),
+      vi(e.overview),
+    ]);
+  }
+  for (const p of read('content/people.json').people) {
+    add('people', p.id, [sentence(vi(p.name)), sentence(vi(p.epithet)), vi(p.bio)]);
+  }
+  for (const ev of read('content/events.json').events) {
+    add('events', ev.id, [
+      sentence(vi(ev.title)),
+      sentence(vi(ev.year?.display)),
+      // The details paragraph retells the body at more length, so read only
+      // the details when there are any (tool/trim_event_narration.mjs cut the
+      // body out of the clips made before this rule).
+      vi(ev.details) || vi(ev.body),
+    ]);
+  }
 
-if (process.argv.includes('--lint')) {
-  for (const j of jobs) for (const m of j.text.matchAll(/.{0,25}(\d+[–-]\d+|[–-]\d|\d[–-]|[A-Z]{2,}\b).{0,25}/g)) console.log(`${j.id}: ${m[0]}`);
+  const prev = existsSync(OUT) ? new Map(read(OUT).jobs.map((j) => [j.id, j])) : new Map();
+  for (const j of jobs) {
+    const old = prev.get(j.id);
+    j.status = old && old.hash === j.hash ? old.status ?? 'pending' : 'pending';
+    if (old && old.hash === j.hash && old.durationSecs) j.durationSecs = old.durationSecs;
+  }
+  mkdirSync('content/audio', { recursive: true });
+  writeFileSync(OUT, JSON.stringify({ lang: LANG, jobs }, null, 2) + '\n');
+  const total = jobs.reduce((n, j) => n + j.chars, 0);
+  console.log(`${jobs.length} jobs, ${total} chars (${jobs.filter((j) => j.status === 'pending').length} pending)`);
+
+  if (process.argv.includes('--lint')) {
+    for (const j of jobs) for (const m of j.text.matchAll(/.{0,25}(\d+[–-]\d+|[–-]\d|\d[–-]|[A-Z]{2,}\b).{0,25}/g)) console.log(`${j.id}: ${m[0]}`);
+  }
 }
