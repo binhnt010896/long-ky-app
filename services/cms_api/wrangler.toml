@@ -15,7 +15,7 @@ bucket_name = "long-ky-sources"
 # put the printed id here.
 [[kv_namespaces]]
 binding = "ADMINS"
-id = "REPLACE_WITH_ADMINS_KV_ID"
+id = "aab63f6e4b0542e3a94be0a514e84d2e"
 
 # Plain config, not secrets — safe to commit. GITHUB_TOKEN is the one real
 # secret this Worker holds; set it with:
