@@ -29,4 +29,12 @@ describe('firebase.json', () => {
     expect(redirect('/era/')).toBeNull();
     expect(redirect('/eras/a/b')).toBeNull();
   });
+
+  it("never redirects the export's own files under /eras/ (slugs have no dots)", () => {
+    // The router fetches /eras/index.txt (the page's RSC payload) when you
+    // open Content; redirecting it sent the app to /era/?slug=index.txt.
+    expect(redirect('/eras/index.txt')).toBeNull();
+    expect(redirect('/eras/index.html')).toBeNull();
+    expect(redirect('/eras/index.txt?_rsc=abc')).toBeNull();
+  });
 });
