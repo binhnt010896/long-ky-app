@@ -45,6 +45,15 @@
         "cd apps/landing && TESTER_API_URL=http://localhost:8787/tester node build.mjs --serve"
       ],
       "port": 3030
+    },
+    {
+      "name": "battle_proto",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/battle_proto && flutter run -d web-server --web-port 3040"
+      ],
+      "port": 3040
     }
   ]
 }

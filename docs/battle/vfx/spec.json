@@ -1,0 +1,48 @@
+[
+ {
+  "name": "slash",
+  "id": "weapon-smear",
+  "from": 0.36,
+  "to": 0.8,
+  "noSolids": true,
+  "w": 360,
+  "h": 225
+ },
+ {
+  "name": "spirit-burst",
+  "id": "energy-burst",
+  "from": 0,
+  "to": 1.0
+ },
+ {
+  "name": "heal",
+  "id": "healing-field",
+  "from": 0,
+  "to": 1.25
+ },
+ {
+  "name": "shield",
+  "id": "magic-barrier",
+  "from": 0,
+  "to": 1.0,
+  "hue": 100
+ },
+ {
+  "name": "bind",
+  "id": "binding-curse",
+  "from": 0,
+  "to": 1.25
+ },
+ {
+  "name": "morale",
+  "id": "golden-aura-armor",
+  "from": 0.85,
+  "to": 2.1
+ },
+ {
+  "name": "defeat",
+  "id": "smoke-puff",
+  "from": 0,
+  "to": 1.6
+ }
+]
