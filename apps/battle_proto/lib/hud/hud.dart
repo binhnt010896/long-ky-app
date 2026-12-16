@@ -1,0 +1,857 @@
+import 'package:battle_engine/battle_engine.dart';
+
+import '../content.dart';
+import 'package:flutter/material.dart';
+
+import '../game/battle_game.dart';
+import '../game/look.dart';
+import 'describe.dart';
+import 'gear_panel.dart';
+
+const _panel = Color(0xE01B1724);
+const _ink = Color(0xFFF5F0E6);
+const _muted = Color(0xFFB3AAB8);
+const _gold = Color(0xFFF2C14E);
+
+/// The Flutter layer over the battlefield: turn bar, unit card, battle log.
+/// Battles play themselves; the player watches, and hovers over (or taps) a
+/// unit to see its card.
+class Hud extends StatelessWidget {
+  const Hud(this.game, {super.key});
+  final BattleGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: game.hud,
+      builder: (context, _) {
+        final hud = game.hud;
+        return Stack(
+          children: [
+            if (hud.paused && hud.phase != Phase.over)
+              const Positioned.fill(
+                // Lets the pointer through, so units can still be inspected.
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Color(0x66000000),
+                    child: Center(
+                      child: Text(
+                        'Tạm dừng',
+                        style: TextStyle(
+                          color: _ink,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(top: 8, left: 8, right: 8, child: _TopBar(game: game)),
+            if (hud.banner != null)
+              Positioned(
+                top: 64,
+                left: 0,
+                right: 0,
+                child: _Banner(
+                  title: hud.banner!,
+                  note: hud.bannerNote,
+                  side: hud.bannerSide ?? Side.player,
+                ),
+              ),
+            if (hud.inspected != null)
+              Positioned(
+                left: 8,
+                bottom: 8,
+                child: IgnorePointer(child: _UnitCard(unit: hud.inspected!)),
+              ),
+            if (hud.showLog)
+              Positioned(
+                top: 64,
+                right: 8,
+                bottom: 8,
+                width: 340,
+                child: _Log(lines: hud.log, onClose: game.toggleLog),
+              ),
+            if (hud.phase == Phase.over)
+              Positioned.fill(child: _Result(game: game)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.game});
+  final BattleGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final order = game.battle.previewOrder(8);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Box(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                currentStage.name,
+                style: const TextStyle(
+                  color: _ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _CounterLegend(),
+                  const SizedBox(width: 8),
+                  _RoundTag(game.battle.round),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Box(
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              children: [
+                for (var i = 0; i < order.length; i++)
+                  Expanded(
+                    child: _TurnChip(unit: order[i], now: i == 0),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _Box(
+          padding: const EdgeInsets.all(2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: game.hud.paused ? 'Tiếp tục' : 'Tạm dừng',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  game.hud.paused ? Icons.play_arrow : Icons.pause,
+                  color: game.hud.paused ? _gold : _muted,
+                  size: 20,
+                ),
+                onPressed: game.battle.isOver
+                    ? null
+                    : () => game.setPaused(!game.hud.paused),
+              ),
+              _Toggle(
+                label: '×2',
+                on: game.hud.fast,
+                onTap: () => game.setFast(!game.hud.fast),
+              ),
+              IconButton(
+                tooltip: 'Trang bị',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.shield_outlined,
+                  color: _muted,
+                  size: 20,
+                ),
+                onPressed: () async {
+                  final next = await showGearPanel(
+                    context,
+                    game.gear,
+                    game.armory,
+                  );
+                  if (next != null) await game.setGear(next);
+                },
+              ),
+              IconButton(
+                tooltip: 'Đánh lại',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.refresh, color: _muted, size: 20),
+                onPressed: game.restart,
+              ),
+              IconButton(
+                tooltip: 'Nhật ký',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.receipt_long,
+                  color: game.hud.showLog ? _gold : _muted,
+                  size: 20,
+                ),
+                onPressed: game.toggleLog,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Lượt 3/20", red in the last three rounds.
+class _RoundTag extends StatelessWidget {
+  const _RoundTag(this.round);
+  final int round;
+
+  @override
+  Widget build(BuildContext context) {
+    final late = Battle.maxRounds - round < 3;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: late ? const Color(0xFFD84315) : const Color(0x33FFFFFF),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        'Lượt $round/${Battle.maxRounds}',
+        style: const TextStyle(
+          color: _ink,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _CounterLegend extends StatelessWidget {
+  const _CounterLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tag(BinhChung b) => _BinhChungTag(b);
+    const arrow = Text(' › ', style: TextStyle(color: _muted, fontSize: 11));
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        tag(BinhChung.kyBinh),
+        arrow,
+        tag(BinhChung.boBinh),
+        arrow,
+        tag(BinhChung.thuongBinh),
+        arrow,
+        tag(BinhChung.kyBinh),
+        const SizedBox(width: 6),
+        tag(BinhChung.thuatSi),
+        const Text(' ±20%', style: TextStyle(color: _muted, fontSize: 11)),
+      ],
+    );
+  }
+}
+
+class _BinhChungTag extends StatelessWidget {
+  const _BinhChungTag(this.b, {this.label = false});
+  final BinhChung b;
+  final bool label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: binhChungColor(b),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        label ? b.label : binhChungLetter(b),
+        style: const TextStyle(
+          color: Color(0xFF111111),
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _TurnChip extends StatelessWidget {
+  const _TurnChip({required this.unit, required this.now});
+  final Unit unit;
+  final bool now;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = sideColor(unit.side);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+      decoration: BoxDecoration(
+        color: now ? color.withValues(alpha: 0.35) : const Color(0x22FFFFFF),
+        border: Border.all(color: color, width: now ? 2 : 1),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      // Narrow bars show only the binh chủng letter.
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 44
+            ? Center(child: FittedBox(child: _BinhChungTag(unit.binhChung)))
+            : Row(
+                children: [
+                  _BinhChungTag(unit.binhChung),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      shortName(unit),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 11,
+                        fontWeight: now ? FontWeight.w800 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _UnitCard extends StatelessWidget {
+  const _UnitCard({required this.unit});
+  final Unit unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = unit;
+    final buffs = u.statuses.where((s) => s.kind.isBuff).toList();
+    final debuffs = u.statuses.where((s) => !s.kind.isBuff).toList();
+    return SizedBox(
+      width: 250,
+      child: _Box(
+        border: sideColor(u.side),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    u.name,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (u.side == Side.player && u.def.isHero) ...[
+                  _TierTag(u.def.tier),
+                  const SizedBox(width: 6),
+                ],
+                _BinhChungTag(u.binhChung, label: true),
+              ],
+            ),
+            Text(
+              '${u.def.heroClass.label}'
+              '${u.def.isHero ? ' · ${u.stage.label}' : ' · lính'}',
+              style: const TextStyle(color: _muted, fontSize: 11),
+            ),
+            const SizedBox(height: 6),
+            _Bar(
+              label: 'Máu',
+              value: u.hp,
+              max: u.maxHp,
+              color: const Color(0xFF6BD46B),
+            ),
+            if (u.def.ultimate != null) ...[
+              const SizedBox(height: 3),
+              _Bar(
+                label: 'Nộ',
+                value: u.energy,
+                max: Unit.maxEnergy,
+                color: _gold,
+              ),
+            ],
+            if (u.gear.pieces.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                u.gear.pieces.map(gearTag).join(' · '),
+                style: const TextStyle(color: _gold, fontSize: 11),
+              ),
+            ],
+            const SizedBox(height: 6),
+            _Effects(title: 'Có lợi', list: buffs, good: true),
+            const SizedBox(height: 3),
+            _Effects(title: 'Bất lợi', list: debuffs, good: false),
+            const SizedBox(height: 3),
+            for (final (kind, s) in [
+              ('Kỹ năng', u.def.skill),
+              ('Tuyệt kỹ', u.def.ultimate),
+            ])
+              if (s != null)
+                Tooltip(
+                  message: describeSkill(s),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$kind ',
+                            style: const TextStyle(color: _muted),
+                          ),
+                          TextSpan(
+                            text: s.name,
+                            style: const TextStyle(color: _ink),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ),
+                ),
+            if (u.def.passiveText.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Nội tại: ${u.def.passiveText}',
+                style: const TextStyle(color: _muted, fontSize: 11),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.color,
+  });
+  final String label;
+  final int value;
+  final int max;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 30,
+          child: Text(
+            label,
+            style: const TextStyle(color: _muted, fontSize: 11),
+          ),
+        ),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: max == 0 ? 0 : value / max,
+              minHeight: 6,
+              color: color,
+              backgroundColor: const Color(0x33FFFFFF),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 62,
+          child: Text(
+            '$value/$max',
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: _ink, fontSize: 11),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One row of status chips: buffs in green, debuffs in red.
+class _Effects extends StatelessWidget {
+  const _Effects({required this.title, required this.list, required this.good});
+  final String title;
+  final List<Status> list;
+  final bool good;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = good ? const Color(0xFF66BB6A) : const Color(0xFFEF5350);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 52,
+          child: Text(
+            title,
+            style: const TextStyle(color: _muted, fontSize: 11),
+          ),
+        ),
+        Expanded(
+          child: list.isEmpty
+              ? const Text('—', style: TextStyle(color: _muted, fontSize: 11))
+              : Wrap(
+                  spacing: 4,
+                  runSpacing: 3,
+                  children: [
+                    for (final s in list)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.18),
+                          border: Border.all(color: color),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          '${s.kind.label} (${s.turns} lượt) · ${statusNote(s)}',
+                          style: const TextStyle(color: _ink, fontSize: 10),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The full battle log, newest at the bottom.
+class _Log extends StatefulWidget {
+  const _Log({required this.lines, required this.onClose});
+  final List<String> lines;
+  final VoidCallback onClose;
+
+  @override
+  State<_Log> createState() => _LogState();
+}
+
+class _LogState extends State<_Log> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+    final lines = widget.lines;
+    return _Box(
+      padding: const EdgeInsets.fromLTRB(10, 4, 4, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Nhật ký trận',
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Đóng',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.close, color: _muted, size: 18),
+                onPressed: widget.onClose,
+              ),
+            ],
+          ),
+          Expanded(
+            child: ListView.builder(
+              controller: _scroll,
+              itemCount: lines.length,
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.only(bottom: 2, right: 6),
+                child: Text(
+                  lines[i],
+                  style: TextStyle(
+                    color: i == lines.length - 1 ? _ink : _muted,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.title, required this.note, required this.side});
+  final String title;
+  final String? note;
+  final Side side;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xD0120F18),
+          border: Border(
+            top: BorderSide(color: sideColor(side), width: 2),
+            bottom: BorderSide(color: sideColor(side), width: 2),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            if (note != null && note!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  note!,
+                  style: const TextStyle(
+                    color: _gold,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Result extends StatelessWidget {
+  const _Result({required this.game});
+  final BattleGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final won = game.battle.winner == Side.player;
+    final timedOut = game.battle.endReason == EndReason.outOfRounds;
+    final fallen = game.battle.units.where(
+      (u) => u.side == Side.player && !u.alive,
+    );
+    return ColoredBox(
+      color: const Color(0x99000000),
+      child: Center(
+        child: _Box(
+          border: won ? _gold : const Color(0xFF8C8C8C),
+          padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                won ? 'Chiến thắng' : 'Thất bại',
+                style: TextStyle(
+                  color: won ? _gold : _ink,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                timedOut
+                    ? 'Hết ${Battle.maxRounds} lượt mà chưa phá được địch'
+                    : 'Lượt ${game.battle.round}/${Battle.maxRounds}'
+                          '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
+                style: const TextStyle(color: _muted, fontSize: 13),
+              ),
+              if (won) ...[
+                const SizedBox(height: 10),
+                const Text(
+                  'Bạch Đằng, 1288: nước triều rút, thuyền Nguyên mắc cọc,\n'
+                  'Ô Mã Nhi bị bắt sống.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: _ink, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                _Loot(game: game),
+              ],
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: game.restart,
+                child: Text(won ? 'Đánh lại để săn đồ' : 'Đánh lại'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the boss dropped this time, and what it can drop.
+class _Loot extends StatelessWidget {
+  const _Loot({required this.game});
+  final BattleGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final drop = game.lastDrop;
+    return Container(
+      width: 360,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        children: [
+          Text(
+            drop == null
+                ? 'Lần này ${currentStage.drops.first.gear.droppedBy} '
+                      'không rơi gì'
+                : game.lastDropNew
+                ? 'Chiến lợi phẩm mới: ${drop.name}'
+                : 'Chiến lợi phẩm: ${drop.name} '
+                      '(bản thứ ${game.armory.copies(drop)})',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: drop == null ? _muted : _gold,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (drop != null)
+            Text(
+              describeGear(drop.at(1)),
+              style: const TextStyle(color: _ink, fontSize: 11),
+            ),
+          const SizedBox(height: 8),
+          for (final d in currentStage.drops)
+            Row(
+              children: [
+                Icon(
+                  game.armory.owns(d.gear)
+                      ? Icons.check_circle
+                      : Icons.lock_outline,
+                  size: 14,
+                  color: game.armory.owns(d.gear) ? _gold : _muted,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${d.gear.name} · ${d.gear.slot.label}',
+                    style: const TextStyle(color: _ink, fontSize: 12),
+                  ),
+                ),
+                Text(
+                  '${(d.chance * 100).round()}%',
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Toggle extends StatelessWidget {
+  const _Toggle({required this.label, required this.on, required this.onTap});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: Material(
+        color: on ? _gold : const Color(0x22FFFFFF),
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: on ? const Color(0xFF111111) : _ink,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Box extends StatelessWidget {
+  const _Box({required this.child, required this.padding, this.border});
+  final Widget child;
+  final EdgeInsets padding;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: border ?? const Color(0x33FFFFFF)),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A hero's rarity, D to SS. Gold for S and SS.
+class _TierTag extends StatelessWidget {
+  const _TierTag(this.tier);
+  final Tier tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (tier) {
+      Tier.ss => const Color(0xFFFF7A59),
+      Tier.s => _gold,
+      Tier.a => const Color(0xFFB98CFF),
+      Tier.b => const Color(0xFF6FB7FF),
+      Tier.c => const Color(0xFF7FD48A),
+      Tier.d => _muted,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        tier.label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}

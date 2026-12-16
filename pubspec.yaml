@@ -13,6 +13,8 @@ workspace:
   - packages/core_domain
   - packages/core_content
   - packages/experience
+  - packages/battle_engine
+  - apps/battle_proto
   - apps/mobile
   - apps/admin
 

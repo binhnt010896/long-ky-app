@@ -1,0 +1,36 @@
+{
+  "name": "long-chien-admin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Long Chiến admin: edits content/long_chien with the game's own rules (via the battle_engine content CLI).",
+  "scripts": {
+    "engine": "node scripts/build-engine.mjs",
+    "predev": "npm run engine",
+    "dev": "next dev -H 127.0.0.1 -p 3050",
+    "prebuild": "npm run engine",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3050",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
+    "@radix-ui/react-dialog": "1.1.15",
+    "next": "15.5.29",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "server-only": "0.0.1",
+    "zustand": "5.0.8"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
+    "@types/node": "22.18.8",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.1",
+    "eslint": "9.36.0",
+    "eslint-config-next": "15.5.29",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

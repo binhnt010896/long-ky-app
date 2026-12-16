@@ -47,6 +47,24 @@
       "port": 3030
     },
     {
+      "name": "battle_proto",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/battle_proto && flutter run -d web-server --web-port 3040"
+      ],
+      "port": 3040
+    },
+    {
+      "name": "long_chien_admin",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/long_chien_admin && npm run dev"
+      ],
+      "port": 3050
+    },
+    {
       "name": "admin_next_demo",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

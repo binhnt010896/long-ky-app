@@ -1,0 +1,32 @@
+name: battle_proto
+description: Long Chiến combat prototype (phase 2 of the design doc). One stage, the five starters vs the first boss.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.7
+  flutter: ">=3.47.8"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  battle_engine:
+    path: ../../packages/battle_engine
+  flame: ^1.38.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/sprites/soldier-foot/
+    - assets/images/sprites/soldier-tran-foot/
+    - assets/images/sprites/soldier-mounted/
+    - assets/images/sprites/hero-foot/
+    - assets/images/sprites/hero-mounted/
+    - assets/images/vfx/
+    - assets/long_chien/

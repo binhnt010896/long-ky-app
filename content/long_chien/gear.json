@@ -1,0 +1,132 @@
+[
+  {
+    "id": "mu-tru",
+    "name": "Mũ trụ",
+    "slot": "helm",
+    "base": {
+      "hp": 20.0,
+      "resist": 4.0
+    },
+    "perLevel": {
+      "hp": 1.5,
+      "resist": 0.3
+    },
+    "note": "Máu và kháng tinh thần"
+  },
+  {
+    "id": "giap-tru",
+    "name": "Giáp trụ",
+    "slot": "armour",
+    "base": {
+      "hp": 30.0,
+      "armour": 5.0
+    },
+    "perLevel": {
+      "hp": 2.0,
+      "armour": 0.4
+    },
+    "note": "Máu và giáp"
+  },
+  {
+    "id": "dao-thep",
+    "name": "Đao thép",
+    "slot": "weapon",
+    "base": {
+      "attack": 8.0,
+      "crit": 0.01
+    },
+    "perLevel": {
+      "attack": 0.5,
+      "crit": 0.0005
+    },
+    "note": "Sức đánh vật lý và chí mạng"
+  },
+  {
+    "id": "ngua-chien",
+    "name": "Ngựa chiến",
+    "slot": "mount",
+    "base": {
+      "speed": 2.0
+    },
+    "perLevel": {
+      "speed": 0.08
+    },
+    "note": "Tốc độ"
+  },
+  {
+    "id": "voi-chien",
+    "name": "Voi chiến",
+    "slot": "mount",
+    "base": {
+      "hp": 40.0,
+      "armour": 4.0,
+      "speed": -8.0
+    },
+    "perLevel": {
+      "hp": 2.5,
+      "armour": 0.3
+    },
+    "note": "Máu và giáp, nhưng chậm"
+  },
+  {
+    "id": "binh-thu-yeu-luoc",
+    "name": "Binh thư yếu lược",
+    "slot": "book",
+    "base": {
+      "spirit": 8.0,
+      "energyGain": 0.05
+    },
+    "perLevel": {
+      "spirit": 0.5,
+      "energyGain": 0.0015
+    },
+    "note": "Sức tinh thần và tích nộ nhanh hơn"
+  },
+  {
+    "id": "boi-dao-o-ma-nhi",
+    "name": "Bội đao Ô Mã Nhi",
+    "slot": "weapon",
+    "base": {
+      "attack": 12.0,
+      "crit": 0.03
+    },
+    "perLevel": {
+      "attack": 0.7,
+      "crit": 0.0007
+    },
+    "note": "Thanh đao thu được khi bắt sống Ô Mã Nhi",
+    "droppedBy": "Ô Mã Nhi"
+  },
+  {
+    "id": "mu-tru-nguyen",
+    "name": "Mũ trụ thủy quân Nguyên",
+    "slot": "helm",
+    "base": {
+      "hp": 30.0,
+      "armour": 2.0,
+      "resist": 6.0
+    },
+    "perLevel": {
+      "hp": 2.0,
+      "armour": 0.15,
+      "resist": 0.4
+    },
+    "note": "Máu, giáp và kháng tinh thần",
+    "droppedBy": "Ô Mã Nhi"
+  },
+  {
+    "id": "ke-coc-bach-dang",
+    "name": "Kế cọc Bạch Đằng",
+    "slot": "book",
+    "base": {
+      "spirit": 10.0,
+      "energyGain": 0.08
+    },
+    "perLevel": {
+      "spirit": 0.6,
+      "energyGain": 0.002
+    },
+    "note": "Cắm cọc chờ nước triều rút: tích nộ nhanh hơn hẳn",
+    "droppedBy": "Ô Mã Nhi"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "tran-nguyen-05",
+    "chapter": 7,
+    "number": 5,
+    "name": "Màn 5 · Sông Bạch Đằng, 1288",
+    "intro": "Ô Mã Nhi dẫn hạm đội Nguyên rút về theo sông Bạch Đằng. Nước triều sắp rút.",
+    "enemyPower": 1.57,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "o-ma-nhi",
+        "slot": "front1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ],
+    "drops": [
+      {
+        "gear": "boi-dao-o-ma-nhi",
+        "chance": 0.15
+      },
+      {
+        "gear": "mu-tru-nguyen",
+        "chance": 0.15
+      },
+      {
+        "gear": "ke-coc-bach-dang",
+        "chance": 0.08
+      }
+    ]
+  }
+]
