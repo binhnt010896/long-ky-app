@@ -11,8 +11,12 @@
 </head>
 <body class="soon">
   <script>
-    // iPhone / iPad: straight to the App Store. Everyone else sees this page.
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    // Android: straight to Google Play. iPhone / iPad: straight to the App
+    // Store. Everyone else picks a store on this page. Android is checked
+    // first: the iPad test (a "Mac" with touch) is the loose one.
+    if (/Android/.test(navigator.userAgent)) {
+      location.replace('{{final.playUrl}}');
+    } else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
       location.replace('{{final.iosUrl}}');
     }
   </script>
@@ -22,6 +26,7 @@
     <p>{{get.body}}</p>
     <p>{{get.mail}} <a href="mailto:help@long-ky.com">help@long-ky.com</a></p>
     <p><a class="btn" href="{{final.iosUrl}}">{{get.ios}}</a></p>
+    <p><a class="btn" href="{{final.playUrl}}">{{get.play}}</a></p>
     <p><a href="{{path}}">{{get.back}}</a></p>
   </main>
 </body>

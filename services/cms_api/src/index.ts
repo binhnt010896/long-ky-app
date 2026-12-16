@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 
-import { AuthError, requireUser } from './auth';
+import { AdminError, createAdmin, listAdmins, removeAdmin, setAdminPassword } from './admins';
+import { AuthError, requireUser, verifyFirebaseIdToken, type CmsUser, type IdTokenVerifier } from './auth';
 import {
   ConflictError,
   commitFiles,
@@ -13,10 +14,13 @@ import {
 import { MediaError, getMedia, putMedia } from './media';
 import type { Env } from './types';
 
-const app = new Hono<{ Bindings: Env }>();
+/** Swappable in route tests (the real one fetches Google's JWKS). */
+export const appDeps: { verify: IdTokenVerifier } = { verify: verifyFirebaseIdToken };
+
+const app = new Hono<{ Bindings: Env; Variables: { user: CmsUser } }>();
 
 // CORS locked to the deployed CMS's own origin, plus any localhost origin
-// (Flutter web's dev server picks a random port each run) so local dev can
+// (any dev server port) so local dev can
 // talk to the live Worker without redeploying it every time.
 app.use('*', async (c, next) =>
   cors({
@@ -33,12 +37,53 @@ app.use('*', async (c, next) =>
 // token — every API call is refused without one.
 app.use('*', async (c, next) => {
   try {
-    await requireUser(c.req.raw, c.env);
+    c.set('user', await requireUser(c.req.raw, c.env, appDeps.verify));
   } catch (e) {
     if (e instanceof AuthError) return c.json({ error: e.message }, e.status as 401 | 403);
     throw e;
   }
   await next();
+});
+
+app.onError((e, c) => {
+  if (e instanceof AdminError) return c.json({ error: e.message }, e.status);
+  throw e;
+});
+
+/** Who the caller is — the CMS shows the Admins page to the superadmin only. */
+app.get('/me', (c) => {
+  const { email, role } = c.get('user');
+  return c.json({ email, role });
+});
+
+// --- admin accounts (superadmin only) --------------------------------------
+
+app.use('/admins/*', async (c, next) => {
+  if (c.get('user').role !== 'superadmin') return c.json({ error: 'Only the superadmin can manage admins' }, 403);
+  await next();
+});
+app.use('/admins', async (c, next) => {
+  if (c.get('user').role !== 'superadmin') return c.json({ error: 'Only the superadmin can manage admins' }, 403);
+  await next();
+});
+
+app.get('/admins', async (c) => c.json({ admins: await listAdmins(c.env) }));
+
+app.post('/admins', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { email?: unknown; password?: unknown };
+  const admin = await createAdmin(c.env, c.get('user').email, body.email, body.password);
+  return c.json(admin, 201);
+});
+
+app.post('/admins/password', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { email?: unknown; password?: unknown };
+  await setAdminPassword(c.env, body.email, body.password);
+  return c.json({ ok: true });
+});
+
+app.delete('/admins', async (c) => {
+  await removeAdmin(c.env, c.req.query('email'));
+  return c.json({ ok: true });
 });
 
 app.get('/content', async (c) => {

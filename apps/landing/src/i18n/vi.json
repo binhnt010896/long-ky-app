@@ -37,7 +37,8 @@
     "scan": "Quét bằng điện thoại",
     "scanAria": "Mã QR tải Long Ký",
     "play": "Google Play",
-    "playSub": "Thử nghiệm kín",
+    "playSub": "Tải trên",
+    "playUrl": "https://play.google.com/store/apps/details?id=app.longky",
     "ios": "App Store",
     "iosSub": "Tải trên",
     "iosUrl": "https://apps.apple.com/us/app/long-k%C3%BD/id6821866573",
@@ -50,11 +51,12 @@
     "rights": "© 2026 Long Ký"
   },
   "get": {
-    "title": "Long Ký đã có trên App Store",
-    "body": "Long Ký đã có trên App Store cho iPhone và iPad. Bản Android đang thử nghiệm kín và sắp có trên Google Play.",
+    "title": "Tải Long Ký",
+    "body": "Long Ký đã có trên App Store cho iPhone và iPad, và trên Google Play cho Android. Miễn phí, không quảng cáo.",
     "ios": "Tải trên App Store",
+    "play": "Tải trên Google Play",
     "back": "Về trang chủ",
-    "mail": "Muốn được báo khi ra mắt? Viết cho chúng tôi:"
+    "mail": "Cần giúp đỡ? Viết cho chúng tôi:"
   },
   "alt": {
     "dragon": "Con rồng vàng trên nền sơn mài",
@@ -67,19 +69,5 @@
     "description": "Long Ký không thu thập dữ liệu cá nhân. Chính sách này giải thích ứng dụng thu thập gì, và quan trọng hơn, không thu thập gì."
   },
   "privacyPath": "/privacy/",
-  "altPrivacyPath": "/en/privacy/",
-  "tester": {
-    "title": "Tham gia thử nghiệm kín trên Android",
-    "body": "Hiện Google Play chỉ cho người được mời cài Long Ký. Hãy để lại email tài khoản Google trên điện thoại của bạn: chúng tôi sẽ thêm bạn vào danh sách và gửi lại đường dẫn tải.",
-    "label": "Email tài khoản Google",
-    "placeholder": "ban@gmail.com",
-    "note": "Email chỉ dùng để thêm bạn vào thử nghiệm và trả lời bạn.",
-    "send": "Gửi",
-    "sending": "Đang gửi…",
-    "invalid": "Email này có vẻ chưa đúng.",
-    "error": "Chưa gửi được. Hãy thử lại, hoặc viết cho help@long-ky.com.",
-    "done": "Đã gửi. Chúng tôi sẽ email cho bạn ngay khi thêm bạn vào danh sách, thường trong vòng một ngày.",
-    "close": "Đóng",
-    "mailSubject": "Long%20K%C3%BD%20-%20Th%E1%BB%AD%20nghi%E1%BB%87m%20k%C3%ADn%20Android"
-  }
+  "altPrivacyPath": "/en/privacy/"
 }

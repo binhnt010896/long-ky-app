@@ -1,8 +1,8 @@
 # cms_api
 
-The backend for the Long Ký admin CMS (`apps/admin`, not yet built — see
-`EXECUTION.md`'s Cycle G). A small Cloudflare Worker, because the CMS itself
-is a static Flutter web app and can never safely hold a GitHub token or R2
+The backend for the Long Ký admin CMS (`apps/admin_web`, the Next.js app that
+replaces the Flutter `apps/admin`). A small Cloudflare Worker, because the CMS
+itself is a static web app and can never safely hold a GitHub token or R2
 keys — anything shipped to a browser is readable.
 
 It holds exactly two things the CMS can't:
@@ -17,10 +17,24 @@ It holds exactly two things the CMS can't:
 ## Auth
 
 Every request needs `Authorization: Bearer <Firebase ID token>`. The Worker
-verifies the token's signature against Google's own published JWKS, checks
-it's for the `long-ky-app` Firebase project, and checks the token's email
-against `ALLOWED_EMAILS` in `wrangler.toml`. The CMS's own URL is otherwise
-public — this check is what actually gates access.
+verifies the token's signature against Google's own published JWKS and checks
+it's for the `long-ky-app` Firebase project, then decides the role:
+
+- **superadmin** — signed in with Google, verified email listed in
+  `SUPERADMIN_EMAILS` (`wrangler.toml`; the older name `ALLOWED_EMAILS` still
+  works). Everything, including managing admins.
+- **admin** — signed in with email + password, *and* the `ADMINS` KV namespace
+  has a record for that email naming this exact Firebase uid (the account this
+  Worker created), *and* the sign-in happened after the record's `boundAt`
+  (bumped on every password reset, which signs the admin out everywhere).
+  Everything except managing admins.
+
+Anyone else gets 403. The CMS's own URL is otherwise public — this check is
+what actually gates access.
+
+Creating, re-passwording and deleting admin accounts calls the Identity
+Toolkit admin API with a service account (`FIREBASE_SA_KEY` secret). Without
+it, the `/admins` write routes answer 501 and everything else still works.
 
 ## Endpoints
 
@@ -32,6 +46,12 @@ public — this check is what actually gates access.
 | `GET /media?path=` | Streams an original back — used for previewing art that hasn't been published (so isn't on the public `long-ky-content` CDN) yet. |
 | `POST /publish {dryRun}` | Triggers `.github/workflows/publish-content.yml` on `main`. |
 | `GET /publish/status` | The most recent publish run's status/conclusion/URL. |
+| `GET /publish/dry-run-ok?sha=` | Whether that exact commit has a successful dry run (the CMS's Publish gate). |
+| `GET /me` | `{email, role}` for the caller. |
+| `GET /admins` | Superadmin only: the password admins. |
+| `POST /admins {email, password}` | Superadmin only: creates the Firebase account (password ≥ 8) and authorises it. 409 if the email already has a Firebase account. |
+| `POST /admins/password {email, password}` | Superadmin only: sets a new password and ends that admin's sessions. |
+| `DELETE /admins?email=` | Superadmin only: revokes access at once, then deletes the Firebase account. |
 
 ## Local dev
 
@@ -52,7 +72,12 @@ automatically. Don't put it in `wrangler.toml`.
 ## Deploying
 
 ```bash
-npx wrangler login          # once
-npx wrangler secret put GITHUB_TOKEN   # once, or whenever the token rotates
+npx wrangler login                        # once
+npx wrangler kv namespace create ADMINS   # once — put the printed id in wrangler.toml
+npx wrangler secret put GITHUB_TOKEN      # once, or whenever the token rotates
+npx wrangler secret put FIREBASE_SA_KEY   # once — the Firebase service-account JSON
 npm run deploy
 ```
+
+Also enable **Email/Password** under Firebase Authentication → Sign-in method,
+or admins can't sign in.

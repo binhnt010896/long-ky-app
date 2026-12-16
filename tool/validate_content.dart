@@ -6,21 +6,29 @@
 // CMS can run the exact same validation against an in-memory draft, before
 // anything is saved — this script is just the disk I/O around it.
 //
-// Usage: dart run tool/validate_content.dart
+// Usage: dart run tool/validate_content.dart [--json] [--root <dir>]
 //
 // Exits 0 when all files pass, 1 otherwise, printing the offending path(s).
+//
+// --json prints only `{"valid", "issues":[{file,message}], "counts"}` for the
+// ContentValidator checks (no street maps) — what apps/admin_web's parity
+// test compares its TypeScript twin against. --root validates a content tree
+// other than ./content's parent (the parity test's mutation fixtures).
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:core_domain/core_domain.dart';
 
-Future<void> main() async {
-  exitCode = await _run();
+Future<void> main(List<String> args) async {
+  exitCode = await _run(args);
 }
 
-Future<int> _run() async {
-  final root = Directory.current;
+Future<int> _run(List<String> args) async {
+  final asJson = args.contains('--json');
+  final rootAt = args.indexOf('--root');
+  final root =
+      rootAt >= 0 && rootAt + 1 < args.length ? Directory(args[rootAt + 1]) : Directory.current;
   final schemaFile = File('${root.path}/content/era.schema.json');
   final eraDir = Directory('${root.path}/content/eras');
   final indexFile = File('${root.path}/content/index.json');
@@ -69,6 +77,23 @@ Future<int> _run() async {
         eventsFile.existsSync() ? eventsSchemaFile.readAsStringSync() : null,
     eventsJson: eventsFile.existsSync() ? eventsFile.readAsStringSync() : null,
   );
+
+  if (asJson) {
+    stdout.writeln(jsonEncode(<String, Object>{
+      'valid': result.isValid,
+      'issues': [
+        for (final i in result.issues) {'file': i.file, 'message': i.message},
+      ],
+      'counts': {
+        'people': result.peopleCount,
+        'periods': result.periodCount,
+        'eras': result.eraCount,
+        'events': result.eventCount,
+        'standaloneEvents': result.standaloneEventCount,
+      },
+    }));
+    return result.isValid ? 0 : 1;
+  }
 
   for (final line in result.lines) {
     stdout.writeln(line);

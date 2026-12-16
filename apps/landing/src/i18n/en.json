@@ -37,7 +37,8 @@
     "scan": "Scan with your phone",
     "scanAria": "QR code to get Long Ký",
     "play": "Google Play",
-    "playSub": "Closed Testing",
+    "playSub": "Get it on",
+    "playUrl": "https://play.google.com/store/apps/details?id=app.longky",
     "ios": "App Store",
     "iosSub": "Download on the",
     "iosUrl": "https://apps.apple.com/us/app/long-k%C3%BD/id6821866573",
@@ -50,11 +51,12 @@
     "rights": "© 2026 Long Ký"
   },
   "get": {
-    "title": "Long Ký is on the App Store",
-    "body": "Long Ký is on the App Store for iPhone and iPad. The Android version is in closed testing and coming soon to Google Play.",
+    "title": "Get Long Ký",
+    "body": "Long Ký is on the App Store for iPhone and iPad, and on Google Play for Android. Free, no ads.",
     "ios": "Get it on the App Store",
+    "play": "Get it on Google Play",
     "back": "Back to home",
-    "mail": "Want to know when it launches? Write to us:"
+    "mail": "Need help? Write to us:"
   },
   "alt": {
     "dragon": "A golden dragon on lacquer",
@@ -67,19 +69,5 @@
     "description": "Long Ký collects no personal data. This policy explains what the app collects and, more importantly, what it does not."
   },
   "privacyPath": "/en/privacy/",
-  "altPrivacyPath": "/privacy/",
-  "tester": {
-    "title": "Join the Android closed test",
-    "body": "For now Google Play only lets invited testers install Long Ký. Leave the email of the Google account on your phone: we will add you to the test and write back with the download link.",
-    "label": "Google account email",
-    "placeholder": "you@gmail.com",
-    "note": "Used only to add you to the test and reply to you.",
-    "send": "Send",
-    "sending": "Sending…",
-    "invalid": "That does not look like an email address.",
-    "error": "Could not send. Please try again, or write to help@long-ky.com.",
-    "done": "Sent. We will email you as soon as you are on the list, usually within a day.",
-    "close": "Close",
-    "mailSubject": "Long%20K%C3%BD%20-%20Android%20closed%20testing"
-  }
+  "altPrivacyPath": "/privacy/"
 }

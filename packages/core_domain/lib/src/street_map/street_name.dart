@@ -49,6 +49,7 @@ String normalizeName(String raw, {bool stripStreetPrefix = false}) {
       .replaceAll(RegExp(r'[.,;:()"“”]'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
+  s = _spellDates(s);
   if (stripStreetPrefix) {
     for (final p in _prefixes) {
       if (s.startsWith('$p ')) {
@@ -59,6 +60,39 @@ String normalizeName(String raw, {bool stripStreetPrefix = false}) {
   }
   return s;
 }
+
+const _units = <String>[
+  '', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười',
+];
+
+/// Vietnamese words for 1–31 ("21" → "hai mươi mốt", "15" → "mười lăm").
+String? _numberWords(int n) {
+  if (n < 1 || n > 31) return null;
+  if (n <= 10) return _units[n];
+  final tens = n ~/ 10, unit = n % 10;
+  final head = tens == 1 ? 'mười' : '${_units[tens]} mươi';
+  if (unit == 0) return head;
+  final tail = unit == 5
+      ? 'lăm'
+      : unit == 1 && tens > 1
+          ? 'mốt'
+          : _units[unit];
+  return '$head $tail';
+}
+
+/// Spells out the numbers of a date name, which OSM writes either way
+/// ("Đường 3 Tháng 2" / "Ba Tháng Hai", "Cách Mạng Tháng 8" / "… Tháng Tám").
+/// Month 4 is "tư" ("Ba Mươi Tháng Tư"). Input is already lower-cased.
+String _spellDates(String s) => s
+    .replaceAllMapped(RegExp(r'(^| )(\d{1,2}) tháng(?= |$)'), (m) {
+      final w = _numberWords(int.parse(m[2]!));
+      return w == null ? m[0]! : '${m[1]}$w tháng';
+    })
+    .replaceAllMapped(RegExp(r'(^| )tháng (\d{1,2})(?= |$)'), (m) {
+      final n = int.parse(m[2]!);
+      final w = n == 4 ? 'tư' : n <= 12 ? _numberWords(n) : null;
+      return w == null ? m[0]! : '${m[1]}tháng $w';
+    });
 
 /// The street-sign spellings a person's display name can take: split on "·"
 /// ("Nguyễn Huệ · Quang Trung" → both), then drop a leading [_titles] entry.

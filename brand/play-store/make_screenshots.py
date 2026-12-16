@@ -1,5 +1,10 @@
-"""Compose Play Store phone screenshots (1080x1920): headline + Android phone mock-up."""
-import math, random
+"""Compose Play Store phone screenshots (1080x1920): headline + Android phone mock-up.
+
+Usage (from this folder): python3 make_screenshots.py [SRC_DIR]
+SRC_DIR holds one capture per card (see CARDS[*]["img"]), either per language in SRC_DIR/vi/ and
+SRC_DIR/en/ (the app UI is localised) or shared in SRC_DIR/; defaults to src/.
+"""
+import math, os, random, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 W, H = 1080, 1920
@@ -16,6 +21,9 @@ CARDS = [  # file, tilt, bg tint, eyebrow, headline lines (gold-flag), sub
  dict(img="map", tilt=0, tint=(12, 36, 40),
   vi=("BẢN ĐỒ LÃNH THỔ", [("Kéo thanh thời gian,", 0), ("bờ cõi đổi thay", 1)], "Xem thế lực qua từng thời kỳ"),
   en=("TERRITORY MAP", [("Drag the timeline,", 0), ("watch borders change", 1)], "See who held each land, era by era")),
+ dict(img="street-map", tilt=0, tint=(40, 34, 12),
+  vi=("ĐƯỜNG PHỐ MANG TÊN SỬ", [("Mỗi con phố,", 0), ("một trang sử", 1)], "Khám phá ai đứng sau tên đường quanh bạn"),
+  en=("STREETS NAMED FOR HISTORY", [("Every street name,", 0), ("a page of history", 1)], "Discover who your city's streets honour")),
  dict(img="quang-trung", tilt=0, tint=(52, 22, 16),
   vi=("TỪNG THỜI KỲ", [("Mỗi triều đại,", 0), ("một câu chuyện", 1)], "Đọc sử song ngữ Việt – Anh"),
   en=("ERA BY ERA", [("Every dynasty,", 0), ("a story to read", 1)], "Read in Vietnamese or English")),
@@ -96,7 +104,15 @@ def spaced(d, xy, text, f, fill, track):
 def spaced_width(d, text, f, track):
     return sum(d.textlength(c, font=f) + track for c in text) - track
 
-def build(card, lang, out):
+def find_src(src, lang, name):
+    """Capture for one card: SRC/<lang>/<name>.* first (localised UI), then SRC/<name>.*."""
+    for d in (os.path.join(src, lang), src):
+        for ext in (".png", ".jpg", ".jpeg", ".webp"):
+            p = os.path.join(d, name + ext)
+            if os.path.exists(p): return p
+    sys.exit(f"missing source screenshot: {os.path.join(src, lang, name)}.(png|jpg)")
+
+def build(card, lang, out, src="src"):
     eyebrow, lines, sub = card[lang]
     img = background(card["tint"])
     d = ImageDraw.Draw(img)
@@ -116,7 +132,7 @@ def build(card, lang, out):
     tw = d.textlength(sub, font=f_s)
     d.text(((W - tw) / 2, y + 22), sub, font=f_s, fill=(214, 204, 178, 235))
     # phone
-    shot = Image.open(f"src/{card['img']}.jpg")
+    shot = Image.open(find_src(src, lang, card["img"]))
     ph = phone(shot, 720)
     if card["tilt"]:
         ph = ph.rotate(card["tilt"], resample=Image.BICUBIC, expand=True)
@@ -130,7 +146,8 @@ def build(card, lang, out):
     img.convert("RGB").save(out, optimize=True)
 
 if __name__ == "__main__":
+    src = sys.argv[1] if len(sys.argv) > 1 else "src"
     for i, c in enumerate(CARDS, 1):
         for lang, dirn in (("vi", "screenshots-vi"), ("en", "screenshots-en")):
-            build(c, lang, f"{dirn}/{i:02d}-{c['img']}.png")
+            build(c, lang, f"{dirn}/{i:02d}-{c['img']}.png", src)
     print("done")

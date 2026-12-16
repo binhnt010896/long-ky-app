@@ -28,15 +28,16 @@ read from `content/*.json` at build time, so they cannot drift from the app.
 
 ## The download link
 
-The QR code and every button point to **`https://long-ky.com/get`**.
+The QR code points to **`https://long-ky.com/get`**. The app is public on both
+stores, so `/get` (`src/get.template.html`) picks one by device:
 
-- **Now** (Play listing private): `/get` serves a "coming soon" page.
-- **When the listing is public:** put this in `public/_redirects` and deploy:
-  ```
-  /get    https://play.google.com/store/apps/details?id=app.longky  302
-  /en/get https://play.google.com/store/apps/details?id=app.longky  302
-  ```
-  The QR on every screen and print keeps working. Nothing to reprint.
+- iPhone / iPad → App Store
+- Android → Google Play
+- Anything else → a page with both buttons
+
+The buttons on the page link straight to each store. Store addresses are
+`final.iosUrl` and `final.playUrl` in `src/i18n/{vi,en}.json`. Do not add a
+`/get` line to `public/_redirects`: it would send every device to one store.
 
 ## Deploy (Cloudflare Workers static assets)
 

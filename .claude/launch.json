@@ -63,6 +63,24 @@
         "cd apps/long_chien_admin && npm run dev"
       ],
       "port": 3050
+    },
+    {
+      "name": "admin_next_demo",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/admin_web && npm run demo"
+      ],
+      "port": 3101
+    },
+    {
+      "name": "admin_next_static",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/admin_web/out && python3 -m http.server 3102"
+      ],
+      "port": 3102
     }
   ]
 }
