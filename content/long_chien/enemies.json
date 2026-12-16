@@ -1,0 +1,248 @@
+[
+  {
+    "id": "ky-binh-mong-co",
+    "name": "Kỵ binh Mông Cổ",
+    "named": false,
+    "class": "tuongQuan",
+    "binhChung": [
+      "kyBinh"
+    ],
+    "stats": {
+      "hp": 460,
+      "attack": 100,
+      "spirit": 40,
+      "armour": 40,
+      "resist": 25,
+      "speed": 112,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Mã tấu",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Cung ngựa",
+      "target": "enemyBackRow",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.55,
+          "damageType": "physical"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bo-binh-nguyen",
+    "name": "Bộ binh Nguyên",
+    "named": false,
+    "class": "tuongQuan",
+    "binhChung": [
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 560,
+      "attack": 88,
+      "spirit": 40,
+      "armour": 62,
+      "resist": 30,
+      "speed": 94,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Đao",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Khiên mây",
+      "target": "self",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunt",
+          "turns": 2,
+          "scope": "self"
+        },
+        {
+          "type": "shield",
+          "power": 1.6,
+          "turns": 2,
+          "scope": "self"
+        }
+      ]
+    }
+  },
+  {
+    "id": "thuong-binh-nguyen",
+    "name": "Thương binh Nguyên",
+    "named": false,
+    "class": "tuongQuan",
+    "binhChung": [
+      "thuongBinh"
+    ],
+    "stats": {
+      "hp": 500,
+      "attack": 96,
+      "spirit": 40,
+      "armour": 50,
+      "resist": 28,
+      "speed": 98,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Thương",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Trận giáo",
+      "target": "enemyFrontRow",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.6,
+          "damageType": "physical"
+        },
+        {
+          "type": "status",
+          "status": "bleed",
+          "turns": 2,
+          "power": 0.25
+        }
+      ]
+    }
+  },
+  {
+    "id": "phap-su-mong-co",
+    "name": "Pháp sư Mông Cổ",
+    "named": false,
+    "class": "muuSi",
+    "binhChung": [
+      "thuatSi"
+    ],
+    "stats": {
+      "hp": 380,
+      "attack": 40,
+      "spirit": 104,
+      "armour": 28,
+      "resist": 55,
+      "speed": 102,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Bùa",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "spiritual"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Khấn trời",
+      "target": "enemySingle",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.5,
+          "damageType": "spiritual"
+        },
+        {
+          "type": "energy",
+          "mode": "drain",
+          "amount": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "o-ma-nhi",
+    "name": "Ô Mã Nhi",
+    "origin": "Nguyên",
+    "named": true,
+    "class": "tuongQuan",
+    "binhChung": [
+      "thuongBinh",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 900,
+      "attack": 124,
+      "spirit": 60,
+      "armour": 64,
+      "resist": 40,
+      "speed": 102,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Trường thương",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Hiệu lệnh",
+      "target": "allyAll",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "status",
+          "status": "moraleUp",
+          "turns": 2
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Thủy quân xung trận",
+      "target": "enemyFrontRow",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.2,
+          "damageType": "physical"
+        },
+        {
+          "type": "energy",
+          "mode": "burn",
+          "amount": 25
+        }
+      ]
+    }
+  }
+]

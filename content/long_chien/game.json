@@ -1,0 +1,33 @@
+{
+  "starterGearLevel": 10,
+  "starterSet": {
+    "helm": "mu-tru",
+    "armour": "giap-tru",
+    "weapon": "dao-thep",
+    "mount": "ngua-chien",
+    "book": "binh-thu-yeu-luoc"
+  },
+  "lineup": [
+    {
+      "unit": "tran-khanh-du",
+      "slot": "front0",
+      "mount": "voi-chien"
+    },
+    {
+      "unit": "tran-quoc-toan",
+      "slot": "front1"
+    },
+    {
+      "unit": "tran-nhat-duat",
+      "slot": "back0"
+    },
+    {
+      "unit": "tran-nhan-tong",
+      "slot": "back1"
+    },
+    {
+      "unit": "tran-quang-khai",
+      "slot": "back2"
+    }
+  ]
+}

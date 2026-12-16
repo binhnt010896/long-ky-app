@@ -1,5 +1,5 @@
 name: battle_engine
-description: Pure-Dart rules for Long Ky Battle — turn order, damage, statuses, energy, AI. No Flutter, so battles can be simulated and tested anywhere.
+description: Pure-Dart rules for Long Chiến — turn order, damage, statuses, energy, AI. No Flutter, so battles can be simulated and tested anywhere.
 version: 0.1.0
 publish_to: none
 resolution: workspace

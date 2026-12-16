@@ -97,7 +97,7 @@ class Figure extends SpriteAnimationGroupComponent<UnitAnim> {
 /// the engine state, so a hit lands on screen when the blow does. Soldiers
 /// fall as the troop loses HP; a hero stands until the unit is defeated.
 class UnitView extends PositionComponent
-    with TapCallbacks, HasGameReference<BattleGame> {
+    with TapCallbacks, HoverCallbacks, HasGameReference<BattleGame> {
   UnitView(this.unit)
     : home = homeFor(unit.side, unit.slot),
       super(anchor: Anchor.bottomCenter);
@@ -106,11 +106,8 @@ class UnitView extends PositionComponent
   final Vector2 home;
   late int shownHp = unit.hp;
   late int shownEnergy = unit.energy;
-
-  bool targetable = false;
   bool isCurrent = false;
   bool _fading = false;
-  double _t = 0;
 
   final List<Figure> _figures = [];
   BinhChung? _builtFor;
@@ -310,13 +307,13 @@ class UnitView extends PositionComponent
   }
 
   @override
-  void update(double dt) {
-    super.update(dt);
-    _t += dt;
-  }
+  void onTapDown(TapDownEvent event) => game.onUnitTapped(unit);
 
   @override
-  void onTapDown(TapDownEvent event) => game.onUnitTapped(unit);
+  void onHoverEnter() => game.onUnitHovered(unit, on: true);
+
+  @override
+  void onHoverExit() => game.onUnitHovered(unit, on: false);
 
   @override
   void render(Canvas canvas) {
@@ -329,18 +326,11 @@ class UnitView extends PositionComponent
       _shadow,
     );
 
-    if (isCurrent || targetable) {
-      final pulse = 0.5 + 0.5 * sin(_t * 8);
+    if (isCurrent) {
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = isCurrent
-            ? const Color(0xFFFFFFFF)
-            : Color.lerp(
-                const Color(0xFFFFC107),
-                const Color(0xFFFFF59D),
-                pulse,
-              )!;
+        ..color = const Color(0xFFFFFFFF);
       canvas.drawOval(
         Rect.fromCenter(center: feet, width: w + 10, height: 36),
         ring,

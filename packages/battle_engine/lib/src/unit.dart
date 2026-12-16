@@ -1,6 +1,7 @@
 /// Hero and NPC definitions, and the live unit in a battle.
 library;
 
+import 'gear.dart';
 import 'skill.dart';
 import 'status.dart';
 import 'types.dart';
@@ -52,12 +53,23 @@ class UnitDef {
     this.passiveText = '',
     this.era = '',
     this.isHero = true,
+    this.tier = Tier.c,
+    this.starter = false,
   });
 
-  /// Matches the Long Ky person id for heroes, so portraits and bios link up.
+  /// Matches the shared people id for heroes, so portraits and bios line up.
   final String id;
   final String name;
+
+  /// Where the hero comes from, shown as a label only. Heroes of any era can
+  /// fight together.
   final String era;
+
+  /// Rarity, D to SS. Only matters for heroes.
+  final Tier tier;
+
+  /// One of the five heroes every player starts with.
+  final bool starter;
   final HeroClass heroClass;
 
   /// The one or two binh chủng this unit can switch between. The first is the
@@ -83,8 +95,9 @@ class Unit {
     int skillLevel = 1,
     BinhChung? binhChung,
     double power = 1.0,
+    this.gear = Loadout.none,
   }) : skillLevel = skillLevel.clamp(1, stage.skillCap),
-       stats = def.stats.scaled(stage.statMultiplier * power),
+       stats = gear.apply(def.stats.scaled(stage.statMultiplier * power)),
        binhChung = binhChung ?? def.binhChung.first {
     hp = stats.hp;
     assert(def.binhChung.contains(this.binhChung));
@@ -95,7 +108,13 @@ class Unit {
   final Slot slot;
   final HeroStage stage;
   final int skillLevel;
+
+  /// Gear worn; already counted in [stats].
+  final Loadout gear;
   final Stats stats;
+
+  /// Multiplies energy gained (Sách lược).
+  double get energyGain => 1 + gear.total.energyGain;
 
   BinhChung binhChung;
   late int hp;

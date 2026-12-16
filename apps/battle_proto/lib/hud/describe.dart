@@ -46,6 +46,5 @@ String describeSkill(SkillDef s) {
         parts.add('Mất ${(e.share * 100).round()}% máu');
     }
   }
-  if (s.slot == SkillSlot.guard) return 'Giảm ½ sát thương · +35 nộ';
   return '$who · ${parts.join(' · ')}';
 }

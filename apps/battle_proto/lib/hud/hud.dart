@@ -1,16 +1,21 @@
 import 'package:battle_engine/battle_engine.dart';
+
+import '../content.dart';
 import 'package:flutter/material.dart';
 
 import '../game/battle_game.dart';
 import '../game/look.dart';
 import 'describe.dart';
+import 'gear_panel.dart';
 
 const _panel = Color(0xE01B1724);
 const _ink = Color(0xFFF5F0E6);
 const _muted = Color(0xFFB3AAB8);
 const _gold = Color(0xFFF2C14E);
 
-/// The Flutter layer over the battlefield: turn bar, unit card, actions.
+/// The Flutter layer over the battlefield: turn bar, unit card, battle log.
+/// Battles play themselves; the player watches, and hovers over (or taps) a
+/// unit to see its card.
 class Hud extends StatelessWidget {
   const Hud(this.game, {super.key});
   final BattleGame game;
@@ -21,15 +26,27 @@ class Hud extends StatelessWidget {
       listenable: game.hud,
       builder: (context, _) {
         final hud = game.hud;
-        final battle = game.battle;
-        final playerTurn =
-            !battle.isOver &&
-            battle.current.side == Side.player &&
-            !hud.auto &&
-            (hud.phase == Phase.awaitingInput ||
-                hud.phase == Phase.choosingTarget);
         return Stack(
           children: [
+            if (hud.paused && hud.phase != Phase.over)
+              const Positioned.fill(
+                // Lets the pointer through, so units can still be inspected.
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Color(0x66000000),
+                    child: Center(
+                      child: Text(
+                        'Tạm dừng',
+                        style: TextStyle(
+                          color: _ink,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Positioned(top: 8, left: 8, right: 8, child: _TopBar(game: game)),
             if (hud.banner != null)
               Positioned(
@@ -42,40 +59,20 @@ class Hud extends StatelessWidget {
                   side: hud.bannerSide ?? Side.player,
                 ),
               ),
-            if (hud.phase == Phase.choosingTarget)
-              const Positioned(
-                bottom: 112,
-                left: 0,
-                right: 0,
-                child: Center(child: _Pill('Chọn mục tiêu')),
+            if (hud.inspected != null)
+              Positioned(
+                left: 8,
+                bottom: 8,
+                child: IgnorePointer(child: _UnitCard(unit: hud.inspected!)),
               ),
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _UnitCard(
-                    game: game,
-                    unit:
-                        hud.inspected ??
-                        hud.acting ??
-                        (battle.isOver ? null : battle.current),
-                    canSwitch:
-                        playerTurn &&
-                        hud.inspected == null &&
-                        battle.current.canSwitch,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: playerTurn
-                        ? _Actions(game: game)
-                        : _Log(lines: hud.log),
-                  ),
-                ],
+            if (hud.showLog)
+              Positioned(
+                top: 64,
+                right: 8,
+                bottom: 8,
+                width: 340,
+                child: _Log(lines: hud.log, onClose: game.toggleLog),
               ),
-            ),
             if (hud.phase == Phase.over)
               Positioned.fill(child: _Result(game: game)),
           ],
@@ -102,7 +99,7 @@ class _TopBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                stageBachDang.name,
+                currentStage.name,
                 style: const TextStyle(
                   color: _ink,
                   fontWeight: FontWeight.w700,
@@ -110,7 +107,14 @@ class _TopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              const _CounterLegend(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _CounterLegend(),
+                  const SizedBox(width: 8),
+                  _RoundTag(game.battle.round),
+                ],
+              ),
             ],
           ),
         ),
@@ -134,10 +138,17 @@ class _TopBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Toggle(
-                label: 'Tự động',
-                on: game.hud.auto,
-                onTap: () => game.setAuto(!game.hud.auto),
+              IconButton(
+                tooltip: game.hud.paused ? 'Tiếp tục' : 'Tạm dừng',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  game.hud.paused ? Icons.play_arrow : Icons.pause,
+                  color: game.hud.paused ? _gold : _muted,
+                  size: 20,
+                ),
+                onPressed: game.battle.isOver
+                    ? null
+                    : () => game.setPaused(!game.hud.paused),
               ),
               _Toggle(
                 label: '×2',
@@ -145,15 +156,68 @@ class _TopBar extends StatelessWidget {
                 onTap: () => game.setFast(!game.hud.fast),
               ),
               IconButton(
+                tooltip: 'Trang bị',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.shield_outlined,
+                  color: _muted,
+                  size: 20,
+                ),
+                onPressed: () async {
+                  final next = await showGearPanel(
+                    context,
+                    game.gear,
+                    game.armory,
+                  );
+                  if (next != null) await game.setGear(next);
+                },
+              ),
+              IconButton(
                 tooltip: 'Đánh lại',
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.refresh, color: _muted, size: 20),
                 onPressed: game.restart,
               ),
+              IconButton(
+                tooltip: 'Nhật ký',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.receipt_long,
+                  color: game.hud.showLog ? _gold : _muted,
+                  size: 20,
+                ),
+                onPressed: game.toggleLog,
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Lượt 3/20", red in the last three rounds.
+class _RoundTag extends StatelessWidget {
+  const _RoundTag(this.round);
+  final int round;
+
+  @override
+  Widget build(BuildContext context) {
+    final late = Battle.maxRounds - round < 3;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: late ? const Color(0xFFD84315) : const Color(0x33FFFFFF),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        'Lượt $round/${Battle.maxRounds}',
+        style: const TextStyle(
+          color: _ink,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 }
@@ -224,42 +288,41 @@ class _TurnChip extends StatelessWidget {
         border: Border.all(color: color, width: now ? 2 : 1),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Row(
-        children: [
-          _BinhChungTag(unit.binhChung),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              shortName(unit),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: _ink,
-                fontSize: 11,
-                fontWeight: now ? FontWeight.w800 : FontWeight.w500,
+      // Narrow bars show only the binh chủng letter.
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 44
+            ? Center(child: FittedBox(child: _BinhChungTag(unit.binhChung)))
+            : Row(
+                children: [
+                  _BinhChungTag(unit.binhChung),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      shortName(unit),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 11,
+                        fontWeight: now ? FontWeight.w800 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
-        ],
       ),
     );
   }
 }
 
 class _UnitCard extends StatelessWidget {
-  const _UnitCard({
-    required this.game,
-    required this.unit,
-    required this.canSwitch,
-  });
-  final BattleGame game;
-  final Unit? unit;
-  final bool canSwitch;
+  const _UnitCard({required this.unit});
+  final Unit unit;
 
   @override
   Widget build(BuildContext context) {
     final u = unit;
-    if (u == null) return const SizedBox(width: 250);
-    final statuses = u.statuses.map((s) => '${s.kind.label} (${s.turns})');
+    final buffs = u.statuses.where((s) => s.kind.isBuff).toList();
+    final debuffs = u.statuses.where((s) => !s.kind.isBuff).toList();
     return SizedBox(
       width: 250,
       child: _Box(
@@ -281,6 +344,10 @@ class _UnitCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (u.side == Side.player && u.def.isHero) ...[
+                  _TierTag(u.def.tier),
+                  const SizedBox(width: 6),
+                ],
                 _BinhChungTag(u.binhChung, label: true),
               ],
             ),
@@ -305,33 +372,49 @@ class _UnitCard extends StatelessWidget {
                 color: _gold,
               ),
             ],
-            if (statuses.isNotEmpty) ...[
+            if (u.gear.pieces.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                statuses.join(' · '),
-                style: const TextStyle(color: _ink, fontSize: 11),
+                u.gear.pieces.map(gearTag).join(' · '),
+                style: const TextStyle(color: _gold, fontSize: 11),
               ),
             ],
-            if (u.def.passiveText.isNotEmpty && !canSwitch) ...[
+            const SizedBox(height: 6),
+            _Effects(title: 'Có lợi', list: buffs, good: true),
+            const SizedBox(height: 3),
+            _Effects(title: 'Bất lợi', list: debuffs, good: false),
+            const SizedBox(height: 3),
+            for (final (kind, s) in [
+              ('Kỹ năng', u.def.skill),
+              ('Tuyệt kỹ', u.def.ultimate),
+            ])
+              if (s != null)
+                Tooltip(
+                  message: describeSkill(s),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$kind ',
+                            style: const TextStyle(color: _muted),
+                          ),
+                          TextSpan(
+                            text: s.name,
+                            style: const TextStyle(color: _ink),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ),
+                ),
+            if (u.def.passiveText.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 'Nội tại: ${u.def.passiveText}',
                 style: const TextStyle(color: _muted, fontSize: 11),
-              ),
-            ],
-            if (canSwitch) ...[
-              const SizedBox(height: 6),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: game.onSwitch,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _ink,
-                    side: BorderSide(color: binhChungColor(u.otherBinhChung)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: Text('Đổi sang ${u.otherBinhChung.label} (miễn phí)'),
-                ),
               ),
             ],
           ],
@@ -389,174 +472,123 @@ class _Bar extends StatelessWidget {
   }
 }
 
-class _Actions extends StatelessWidget {
-  const _Actions({required this.game});
-  final BattleGame game;
+/// One row of status chips: buffs in green, debuffs in red.
+class _Effects extends StatelessWidget {
+  const _Effects({required this.title, required this.list, required this.good});
+  final String title;
+  final List<Status> list;
+  final bool good;
 
   @override
   Widget build(BuildContext context) {
-    final u = game.battle.current;
-    final usable = game.battle.usableSkills(u);
-    bool ok(SkillDef? s) => s != null && usable.any((x) => x.id == s.id);
-    final skill = u.def.skill;
-    final ult = u.def.ultimate;
+    final color = good ? const Color(0xFF66BB6A) : const Color(0xFFEF5350);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ActionButton(
-          game: game,
-          skill: u.def.basic,
-          kind: 'Đánh thường',
-          enabled: true,
-          footer: '+25 nộ',
+        SizedBox(
+          width: 52,
+          child: Text(
+            title,
+            style: const TextStyle(color: _muted, fontSize: 11),
+          ),
         ),
-        if (skill != null)
-          _ActionButton(
-            game: game,
-            skill: skill,
-            kind: 'Kỹ năng',
-            enabled: ok(skill),
-            footer: u.skillCooldown > 0
-                ? 'Hồi chiêu ${u.skillCooldown} lượt'
-                : 'Hồi chiêu ${skill.cooldown} · +15 nộ',
-          ),
-        if (ult != null)
-          _ActionButton(
-            game: game,
-            skill: ult,
-            kind: 'Tuyệt kỹ',
-            enabled: ok(ult),
-            footer: 'Nộ ${u.energy}/100',
-            accent: _gold,
-          ),
-        _ActionButton(
-          game: game,
-          skill: guardSkill,
-          kind: 'Phòng thủ',
-          enabled: true,
-          footer: '',
-          narrow: true,
+        Expanded(
+          child: list.isEmpty
+              ? const Text('—', style: TextStyle(color: _muted, fontSize: 11))
+              : Wrap(
+                  spacing: 4,
+                  runSpacing: 3,
+                  children: [
+                    for (final s in list)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.18),
+                          border: Border.all(color: color),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          '${s.kind.label} (${s.turns} lượt) · ${statusNote(s)}',
+                          style: const TextStyle(color: _ink, fontSize: 10),
+                        ),
+                      ),
+                  ],
+                ),
         ),
       ],
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.game,
-    required this.skill,
-    required this.kind,
-    required this.enabled,
-    required this.footer,
-    this.accent,
-    this.narrow = false,
-  });
-  final BattleGame game;
-  final SkillDef skill;
-  final String kind;
-  final bool enabled;
-  final String footer;
-  final Color? accent;
-  final bool narrow;
+/// The full battle log, newest at the bottom.
+class _Log extends StatefulWidget {
+  const _Log({required this.lines, required this.onClose});
+  final List<String> lines;
+  final VoidCallback onClose;
+
+  @override
+  State<_Log> createState() => _LogState();
+}
+
+class _LogState extends State<_Log> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final selected = game.hud.selected?.id == skill.id;
-    final edge = selected ? Colors.white : (accent ?? const Color(0x55FFFFFF));
-    final button = Opacity(
-      opacity: enabled ? 1 : 0.4,
-      child: Material(
-        color: selected ? const Color(0xFF3A3150) : _panel,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: edge, width: selected ? 2 : 1),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(6),
-          onTap: enabled ? () => game.onSkill(skill) : null,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  kind.toUpperCase(),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+    final lines = widget.lines;
+    return _Box(
+      padding: const EdgeInsets.fromLTRB(10, 4, 4, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Nhật ký trận',
                   style: TextStyle(
-                    color: accent ?? _muted,
-                    fontSize: 9,
-                    letterSpacing: 0.8,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  skill.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
                     color: _ink,
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  describeSkill(skill),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _ink, fontSize: 11),
-                ),
-                if (footer.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    footer,
-                    style: const TextStyle(color: _muted, fontSize: 10),
-                  ),
-                ],
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: 'Đóng',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.close, color: _muted, size: 18),
+                onPressed: widget.onClose,
+              ),
+            ],
           ),
-        ),
-      ),
-    );
-    final tip = skill.note.isEmpty
-        ? button
-        : Tooltip(message: skill.note, child: button);
-    return narrow
-        ? Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: SizedBox(width: 120, child: tip),
-          )
-        : Expanded(
-            child: Padding(padding: const EdgeInsets.only(left: 6), child: tip),
-          );
-  }
-}
-
-class _Log extends StatelessWidget {
-  const _Log({required this.lines});
-  final List<String> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final last = lines.length > 4 ? lines.sublist(lines.length - 4) : lines;
-    return _Box(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < last.length; i++)
-            Text(
-              last[i],
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: i == last.length - 1 ? _ink : _muted,
-                fontSize: 12,
+          Expanded(
+            child: ListView.builder(
+              controller: _scroll,
+              itemCount: lines.length,
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.only(bottom: 2, right: 6),
+                child: Text(
+                  lines[i],
+                  style: TextStyle(
+                    color: i == lines.length - 1 ? _ink : _muted,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -618,6 +650,7 @@ class _Result extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = game.battle.winner == Side.player;
+    final timedOut = game.battle.endReason == EndReason.outOfRounds;
     final fallen = game.battle.units.where(
       (u) => u.side == Side.player && !u.alive,
     );
@@ -640,27 +673,98 @@ class _Result extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${game.battle.actionCount} lượt hành động'
-                '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
+                timedOut
+                    ? 'Hết ${Battle.maxRounds} lượt mà chưa phá được địch'
+                    : 'Lượt ${game.battle.round}/${Battle.maxRounds}'
+                          '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
                 style: const TextStyle(color: _muted, fontSize: 13),
               ),
               if (won) ...[
                 const SizedBox(height: 10),
                 const Text(
-                  'Bạch Đằng, 1288: Ô Mã Nhi bị bắt sống.\n'
-                  'Đọc thêm về trận này trong Long Ky.',
+                  'Bạch Đằng, 1288: nước triều rút, thuyền Nguyên mắc cọc,\n'
+                  'Ô Mã Nhi bị bắt sống.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: _ink, fontSize: 13),
                 ),
+                const SizedBox(height: 12),
+                _Loot(game: game),
               ],
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: game.restart,
-                child: const Text('Đánh lại'),
+                child: Text(won ? 'Đánh lại để săn đồ' : 'Đánh lại'),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// What the boss dropped this time, and what it can drop.
+class _Loot extends StatelessWidget {
+  const _Loot({required this.game});
+  final BattleGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final drop = game.lastDrop;
+    return Container(
+      width: 360,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        children: [
+          Text(
+            drop == null
+                ? 'Lần này ${currentStage.drops.first.gear.droppedBy} '
+                      'không rơi gì'
+                : game.lastDropNew
+                ? 'Chiến lợi phẩm mới: ${drop.name}'
+                : 'Chiến lợi phẩm: ${drop.name} '
+                      '(bản thứ ${game.armory.copies(drop)})',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: drop == null ? _muted : _gold,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (drop != null)
+            Text(
+              describeGear(drop.at(1)),
+              style: const TextStyle(color: _ink, fontSize: 11),
+            ),
+          const SizedBox(height: 8),
+          for (final d in currentStage.drops)
+            Row(
+              children: [
+                Icon(
+                  game.armory.owns(d.gear)
+                      ? Icons.check_circle
+                      : Icons.lock_outline,
+                  size: 14,
+                  color: game.armory.owns(d.gear) ? _gold : _muted,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${d.gear.name} · ${d.gear.slot.label}',
+                    style: const TextStyle(color: _ink, fontSize: 12),
+                  ),
+                ),
+                Text(
+                  '${(d.chance * 100).round()}%',
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -699,29 +803,6 @@ class _Toggle extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: _gold,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFF111111),
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}
-
 class _Box extends StatelessWidget {
   const _Box({required this.child, required this.padding, this.border});
   final Widget child;
@@ -738,6 +819,39 @@ class _Box extends StatelessWidget {
         border: Border.all(color: border ?? const Color(0x33FFFFFF)),
       ),
       child: child,
+    );
+  }
+}
+
+/// A hero's rarity, D to SS. Gold for S and SS.
+class _TierTag extends StatelessWidget {
+  const _TierTag(this.tier);
+  final Tier tier;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (tier) {
+      Tier.ss => const Color(0xFFFF7A59),
+      Tier.s => _gold,
+      Tier.a => const Color(0xFFB98CFF),
+      Tier.b => const Color(0xFF6FB7FF),
+      Tier.c => const Color(0xFF7FD48A),
+      Tier.d => _muted,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        tier.label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
     );
   }
 }

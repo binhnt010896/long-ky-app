@@ -12,8 +12,11 @@ sealed class BattleEvent {
 
 /// [unit] can now act; the battle waits for [Battle.act].
 class TurnStarted extends BattleEvent {
-  const TurnStarted(this.unit);
+  const TurnStarted(this.unit, {this.ultimate = false});
   final Unit unit;
+
+  /// The unit is acting out of turn because its energy bar is full.
+  final bool ultimate;
 }
 
 class TurnSkipped extends BattleEvent {
@@ -30,7 +33,7 @@ class ActionUsed extends BattleEvent {
 }
 
 /// Every effect of the last [ActionUsed] has been applied. Events after this
-/// belong to the next unit's start of turn (guard ending, bleed, stun).
+/// belong to the next unit's start of turn (bleed, stun).
 class ActionResolved extends BattleEvent {
   const ActionResolved(this.actor);
   final Unit actor;
@@ -121,7 +124,22 @@ class Defeated extends BattleEvent {
   final Unit unit;
 }
 
+enum EndReason {
+  /// One side has no units left.
+  defeat,
+
+  /// The round limit passed; the player loses.
+  outOfRounds,
+}
+
 class BattleEnded extends BattleEvent {
-  const BattleEnded(this.winner);
+  const BattleEnded(this.winner, {this.reason = EndReason.defeat});
   final Side winner;
+  final EndReason reason;
+}
+
+/// A new round began; see [Battle.round].
+class RoundStarted extends BattleEvent {
+  const RoundStarted(this.round);
+  final int round;
 }

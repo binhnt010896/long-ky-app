@@ -11,10 +11,7 @@ enum StatusKind {
   moraleUp('Tăng sĩ khí', isBuff: true),
 
   /// Next damaging action deals double (Bóp nát quả cam).
-  empowered('Cường hoá', isBuff: true),
-
-  /// Halves damage taken until the unit's next turn.
-  guard('Thủ', isBuff: true);
+  empowered('Cường hoá', isBuff: true);
 
   const StatusKind(this.label, {required this.isBuff});
   final String label;

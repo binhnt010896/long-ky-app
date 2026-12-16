@@ -4,7 +4,7 @@ library;
 import 'status.dart';
 import 'types.dart';
 
-enum SkillSlot { basic, skill, ultimate, guard }
+enum SkillSlot { basic, skill, ultimate }
 
 /// Which units a skill picks as its main targets.
 enum TargetRule {

@@ -1,5 +1,5 @@
 name: battle_proto
-description: Long Ky Battle combat prototype (phase 2 of the design doc). One stage, Trần team vs Nguyên.
+description: Long Chiến combat prototype (phase 2 of the design doc). One stage, the five starters vs the first boss.
 publish_to: none
 version: 0.1.0
 resolution: workspace
@@ -29,3 +29,4 @@ flutter:
     - assets/images/sprites/hero-foot/
     - assets/images/sprites/hero-mounted/
     - assets/images/vfx/
+    - assets/long_chien/

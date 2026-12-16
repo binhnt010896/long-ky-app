@@ -12,7 +12,6 @@ import 'unit.dart';
 /// Energy gained per action, from the design doc's energy table.
 const energyForBasic = 25;
 const energyForSkill = 15;
-const energyForGuard = 35;
 const energyWhenHit = 10;
 
 /// Damage multiplier from binh chủng: +30% when the attacker beats the
@@ -25,16 +24,6 @@ double binhChungModifier(BinhChung attacker, BinhChung defender) {
   if (defender.beats == attacker) return 0.8;
   return 1.0;
 }
-
-/// The Guard action every unit has.
-const guardSkill = SkillDef(
-  id: 'guard',
-  name: 'Thủ',
-  slot: SkillSlot.guard,
-  target: TargetRule.self,
-  effects: [StatusEffect(StatusKind.guard, turns: 1, scope: EffectScope.self)],
-  note: 'Halves damage taken until this unit acts again.',
-);
 
 class Battle {
   Battle({required List<Unit> player, required List<Unit> enemy, int seed = 1})
@@ -57,14 +46,41 @@ class Battle {
   late final List<BattleEvent> openingEvents;
 
   Unit? _current;
+  bool _ultimateTurn = false;
   Side? _winner;
   int actionCount = 0;
+  EndReason? endReason;
+
+  /// Battle time elapsed, in the same units as action value.
+  double clock = 0;
+
+  /// Rounds the player has to win in. After that the battle is lost.
+  static const maxRounds = 20;
+
+  /// Battle time in one round: one turn of a speed-100 unit. The first round
+  /// is half as long again, so every unit's opening turn falls inside it.
+  static const roundTime = 10.0;
+  static const firstRoundTime = 15.0;
+
+  /// The round [time] falls in, from 1.
+  static int roundAt(double time) => time <= firstRoundTime
+      ? 1
+      : 2 + ((time - firstRoundTime - 1e-9) / roundTime).floor();
+
+  /// The current round, from 1 to [maxRounds].
+  int get round => roundAt(clock);
 
   /// Battles stop at this many actions and count as a loss for the player,
   /// so a stalemate can't run forever.
   static const actionLimit = 300;
 
   Unit get current => _current!;
+
+  /// Whether [current] is acting out of turn to fire its ultimate. A unit
+  /// fires its ultimate as soon as its energy bar is full and it isn't
+  /// stunned, without waiting for its place on the timeline, and keeps that
+  /// place.
+  bool get isUltimateTurn => _ultimateTurn;
   Side? get winner => _winner;
   bool get isOver => _winner != null;
 
@@ -98,13 +114,15 @@ class Battle {
     return out;
   }
 
-  /// Skills [u] can use right now, in slot order. Guard is always last.
-  List<SkillDef> usableSkills(Unit u) => [
-    u.def.basic,
-    if (u.def.skill != null && u.skillCooldown == 0) u.def.skill!,
-    if (u.ultimateReady) u.def.ultimate!,
-    guardSkill,
-  ];
+  /// Skills [u] can use right now, in slot order. On an ultimate turn that
+  /// is only the ultimate; otherwise ultimates are never chosen, they fire
+  /// by themselves.
+  List<SkillDef> usableSkills(Unit u) => _ultimateTurn && u == _current
+      ? [u.def.ultimate!]
+      : [
+          u.def.basic,
+          if (u.def.skill != null && u.skillCooldown == 0) u.def.skill!,
+        ];
 
   bool canUse(Unit u, SkillDef s) =>
       usableSkills(u).any((x) => identical(x, s) || x.id == s.id);
@@ -160,7 +178,8 @@ class Battle {
     events.add(ActionUsed(actor, skill, targets));
     actionCount++;
 
-    actor.av = _fullTurn(actor);
+    // An ultimate fired out of turn keeps the unit's place on the timeline.
+    if (!_ultimateTurn) actor.av = _fullTurn(actor);
     if (skill.slot == SkillSlot.ultimate) {
       _addEnergy(actor, -actor.energy, events, force: true);
     }
@@ -191,8 +210,6 @@ class Battle {
       case SkillSlot.skill:
         _addEnergy(actor, energyForSkill, events);
         actor.skillCooldown = skill.cooldown;
-      case SkillSlot.guard:
-        _addEnergy(actor, energyForGuard, events);
       case SkillSlot.ultimate:
         break;
     }
@@ -313,7 +330,6 @@ class Battle {
     dmg *= mod;
     if (actor.has(StatusKind.moraleUp)) dmg *= 1.2;
     if (actor.has(StatusKind.moraleDown)) dmg *= 0.8;
-    if (t.has(StatusKind.guard)) dmg *= 0.5;
     final crit = _rng.nextDouble() < actor.stats.crit;
     if (crit) dmg *= 1.5;
     dmg *= empower;
@@ -385,6 +401,7 @@ class Battle {
     for (final side in Side.values) {
       if (aliveOn(side).isEmpty) {
         _winner = side.opponent;
+        endReason = EndReason.defeat;
         ev.add(BattleEnded(_winner!));
         return;
       }
@@ -399,8 +416,9 @@ class Battle {
   }) {
     if (!u.alive || delta == 0) return;
     if (delta > 0 && !force && u.has(StatusKind.energyLock)) return;
+    final gain = delta > 0 && !force ? (delta * u.energyGain).round() : delta;
     final before = u.energy;
-    u.energy = (u.energy + delta).clamp(0, Unit.maxEnergy);
+    u.energy = (u.energy + gain).clamp(0, Unit.maxEnergy);
     if (u.energy != before) ev.add(EnergyChanged(u, u.energy - before));
   }
 
@@ -440,21 +458,45 @@ class Battle {
   }
 
   /// Moves time forward to the next unit that can act, running start-of-turn
-  /// effects (guard ends, bleed, stun) on the way.
+  /// effects (bleed, stun) on the way. A full energy bar jumps the queue.
   void _advance(List<BattleEvent> ev) {
+    _ultimateTurn = false;
     while (true) {
       _checkWinner(ev);
       if (_winner == null && actionCount >= actionLimit) {
         _winner = Side.enemy;
-        ev.add(const BattleEnded(Side.enemy));
+        endReason = EndReason.outOfRounds;
+        ev.add(const BattleEnded(Side.enemy, reason: EndReason.outOfRounds));
       }
       if (_winner != null) {
         _current = null;
         return;
       }
       final alive = units.where((u) => u.alive);
+      final ready = alive.where(
+        (u) => u.ultimateReady && !u.has(StatusKind.stun),
+      );
+      if (ready.isNotEmpty) {
+        final u = _minAv(ready, (u) => u.av);
+        _current = u;
+        _ultimateTurn = true;
+        u.switchedThisTurn = false;
+        ev.add(TurnStarted(u, ultimate: true));
+        return;
+      }
       final next = _minAv(alive, (u) => u.av);
       final elapsed = next.av;
+      if (roundAt(clock + elapsed) > maxRounds) {
+        // Time's up before anyone else can act.
+        _winner = Side.enemy;
+        endReason = EndReason.outOfRounds;
+        _current = null;
+        ev.add(const BattleEnded(Side.enemy, reason: EndReason.outOfRounds));
+        return;
+      }
+      final before = round;
+      clock += elapsed;
+      if (round != before) ev.add(RoundStarted(round));
       for (final u in alive) {
         u.av -= elapsed;
       }
@@ -470,7 +512,6 @@ class Battle {
 
   /// Returns whether [u] can act this turn.
   bool _startTurn(Unit u, List<BattleEvent> ev) {
-    _removeStatus(u, StatusKind.guard, ev);
     if (u.skillCooldown > 0) u.skillCooldown--;
     final bleed = u.status(StatusKind.bleed);
     if (bleed != null && _takeDamage(u, bleed.amount, ev)) return false;

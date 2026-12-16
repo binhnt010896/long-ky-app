@@ -2,13 +2,15 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'content.dart';
 import 'game/battle_game.dart';
 import 'hud/hud.dart';
 
-/// Long Ky Battle — combat prototype. One stage: the Trần team against
-/// Ô Mã Nhi at Bạch Đằng, 1288.
-void main() {
+/// Long Chiến — combat prototype. One stage: the five starter heroes
+/// against the first boss.
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadContent();
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
@@ -32,7 +34,7 @@ class _BattleProtoAppState extends State<BattleProtoApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Long Ky Battle — prototype',
+      title: 'Long Chiến — prototype',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

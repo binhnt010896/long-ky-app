@@ -1,4 +1,4 @@
-/// A simple rule-based opponent, also used for the player's Auto button.
+/// A simple rule-based player for both sides: every battle is automatic.
 library;
 
 import 'battle.dart';
@@ -32,20 +32,13 @@ class BattleAi {
 
     final skills = b.usableSkills(u);
     SkillDef? pick;
-    if (u.ultimateReady) {
+    if (b.isUltimateTurn) {
       pick = u.def.ultimate;
     } else {
       final skill = u.def.skill;
       if (skill != null && skills.contains(skill) && _worthUsing(b, u, skill)) {
         pick = skill;
       }
-    }
-    // A unit that is badly hurt and close to its ultimate guards to get there.
-    if (pick == null &&
-        u.hpShare < 0.3 &&
-        u.def.ultimate != null &&
-        u.energy >= Unit.maxEnergy - energyForGuard) {
-      pick = guardSkill;
     }
     pick ??= u.def.basic;
 

@@ -3,6 +3,8 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:battle_engine/battle_engine.dart';
+
+import '../content.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -15,17 +17,23 @@ import 'unit_view.dart';
 import 'vfx.dart';
 import 'vfx_data.dart';
 
-enum Phase { animating, awaitingInput, choosingTarget, over }
+enum Phase { animating, over }
 
 /// UI state the Flutter HUD listens to.
 class HudState extends ChangeNotifier {
   Phase phase = Phase.animating;
-  SkillDef? selected;
+
+  /// The unit under the pointer (or last tapped, on touch screens). The unit
+  /// card shows only while there is one.
   Unit? inspected;
+
+  bool paused = false;
+
+  /// Whether the battle log panel is open.
+  bool showLog = false;
 
   /// The unit whose action is being animated.
   Unit? acting;
-  bool auto = false;
   bool fast = false;
   String? banner;
   String? bannerNote;
@@ -50,6 +58,17 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   final double slow;
   final bool fullEnergy;
   final hud = HudState();
+
+  /// What each hero wears, by hero id. Changed in the gear panel.
+  Map<String, Loadout> gear = content.starterGear();
+
+  /// Gear the player owns. Kept for the session only (no saving yet).
+  final armory = Armory(content.gear);
+
+  /// What the last won battle dropped, for the result screen.
+  GearDef? lastDrop;
+  bool lastDropNew = false;
+  final _loot = Random();
   final ai = const BattleAi();
   late Battle battle;
   final views = <Unit, UnitView>{};
@@ -92,6 +111,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
 
   Future<void> restart() async {
     _generation++;
+    if (hud.paused) setPaused(false);
     for (final v in views.values) {
       v.label.removeFromParent();
       v.removeFromParent();
@@ -101,11 +121,11 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         .where((c) => c is FloatingText || c is VfxEffect)
         .forEach((c) => c.removeFromParent());
     battle = Battle(
-      player: buildSide(defaultLineup, Side.player),
+      player: buildSide(content.starterLineup, Side.player, gear: gear),
       enemy: buildSide(
-        stageBachDang.enemies,
+        currentStage.enemies,
         Side.enemy,
-        power: stageBachDang.enemyPower,
+        power: currentStage.enemyPower,
       ),
       seed: Random().nextInt(1 << 31),
     );
@@ -117,12 +137,11 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     }
     hud
       ..phase = Phase.animating
-      ..selected = null
       ..inspected = null
       ..acting = null
       ..banner = null
       ..log.clear();
-    _log(stageBachDang.intro);
+    _log(currentStage.intro);
     unawaited(_run(battle.openingEvents));
   }
 
@@ -161,60 +180,42 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     );
   }
 
+  /// Puts on new gear and starts the battle again.
+  Future<void> setGear(Map<String, Loadout> next) {
+    gear = next;
+    return restart();
+  }
+
+  void setPaused(bool paused) {
+    hud.paused = paused;
+    paused ? pauseEngine() : resumeEngine();
+    hud.update();
+  }
+
+  void toggleLog() {
+    hud.showLog = !hud.showLog;
+    hud.update();
+  }
+
   void setFast(bool fast) {
     hud.fast = fast;
     timeScale = (fast ? 2 : 1) * slow;
     hud.update();
   }
 
-  void setAuto(bool auto) {
-    hud.auto = auto;
-    hud.update();
-    if (auto &&
-        (hud.phase == Phase.awaitingInput ||
-            hud.phase == Phase.choosingTarget)) {
-      _clearTargets();
-      unawaited(_run(const []));
-    }
-  }
-
   // --------------------------------------------------------------- input
 
-  /// The player picked a skill button.
-  void onSkill(SkillDef skill) {
-    if (hud.phase != Phase.awaitingInput && hud.phase != Phase.choosingTarget) {
-      return;
+  /// Tapping a unit shows it in the unit card.
+  void onUnitHovered(Unit target, {required bool on}) {
+    if (on) {
+      hud.inspected = target;
+    } else if (hud.inspected == target) {
+      hud.inspected = null;
     }
-    final u = battle.current;
-    if (u.side != Side.player || !battle.canUse(u, skill)) return;
-    if (skill.target.needsChoice) {
-      if (hud.selected?.id == skill.id && hud.phase == Phase.choosingTarget) {
-        _clearTargets();
-        hud.phase = Phase.awaitingInput;
-        hud.update();
-        return;
-      }
-      _clearTargets();
-      hud
-        ..selected = skill
-        ..phase = Phase.choosingTarget;
-      for (final t in battle.validTargets(u, skill)) {
-        views[t]!.targetable = true;
-      }
-      hud.update();
-      return;
-    }
-    _clearTargets();
-    unawaited(_run(battle.act(skill)));
+    hud.update();
   }
 
   void onUnitTapped(Unit target) {
-    if (hud.phase == Phase.choosingTarget && views[target]!.targetable) {
-      final skill = hud.selected!;
-      _clearTargets();
-      unawaited(_run(battle.act(skill, target: target)));
-      return;
-    }
     hud.inspected = target;
     hud.update();
   }
@@ -229,46 +230,31 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     }
   }
 
-  Future<void> onSwitch() async {
-    if (hud.phase != Phase.awaitingInput && hud.phase != Phase.choosingTarget) {
-      return;
-    }
-    final u = battle.current;
-    if (u.side != Side.player || !u.canSwitch) return;
-    _clearTargets();
-    hud.phase = Phase.animating;
-    hud.update();
-    await _play(battle.switchBinhChung());
-    hud.phase = Phase.awaitingInput;
-    hud.update();
-  }
-
-  void _clearTargets() {
-    for (final v in views.values) {
-      v.targetable = false;
-    }
-    hud.selected = null;
-  }
-
   // ---------------------------------------------------------- game loop
 
-  /// Plays [events], then lets the AI act until it's the player's turn.
+  /// Plays [events], then lets the AI fight both sides to the end.
   Future<void> _run(List<BattleEvent> events) async {
     final gen = _generation;
     hud.phase = Phase.animating;
     hud.update();
     await _play(events);
-    while (gen == _generation &&
-        !battle.isOver &&
-        (battle.current.side == Side.enemy || hud.auto)) {
+    while (gen == _generation && !battle.isOver) {
       await wait(0.3);
       if (gen != _generation) return;
       final choice = ai.choose(battle);
       await _play(ai.play(battle, choice));
     }
     if (gen != _generation) return;
+    lastDrop = null;
+    if (battle.winner == Side.player) {
+      lastDrop = rollDrop(currentStage, _loot);
+      if (lastDrop != null) {
+        lastDropNew = armory.add(lastDrop!);
+        _log('Chiến lợi phẩm: ${lastDrop!.name}');
+      }
+    }
     hud
-      ..phase = battle.isOver ? Phase.over : Phase.awaitingInput
+      ..phase = Phase.over
       ..acting = null
       ..inspected = null;
     hud.update();
@@ -313,7 +299,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     _landed = false;
     _shown.clear();
 
-    if (skill.slot == SkillSlot.basic || skill.slot == SkillSlot.guard) {
+    if (skill.slot == SkillSlot.basic) {
       _log('${a.actor.name}: ${skill.name}');
     } else {
       _log('${a.actor.name} dùng ${skill.name}');
@@ -335,14 +321,10 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         curve: Curves.easeInCubic,
       );
     }
-    if (skill.slot != SkillSlot.guard) {
-      final attack = actor.playAttack();
-      await wait(0.2);
-      await _showAll(effects);
-      await attack;
-    } else {
-      await _showAll(effects);
-    }
+    final attack = actor.playAttack();
+    await wait(0.2);
+    await _showAll(effects);
+    await attack;
     if (melee) await actor.moveTo(actor.home, 0.22);
     _skill = null;
     _shown.clear();
@@ -449,17 +431,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
           size: 8,
         );
       case StatusApplied():
-        if (e.kind == StatusKind.guard || e.kind == StatusKind.shield) {
-          if (e.kind == StatusKind.guard) {
-            _float(
-              'Thủ',
-              _above(views[e.target]!),
-              const Color(0xFF64B5F6),
-              size: 8,
-            );
-          }
-          break;
-        }
+        if (e.kind == StatusKind.shield) break;
         switch (e.kind) {
           case StatusKind.stun || StatusKind.energyLock:
             _fx(vfxBind, e.target);
@@ -521,7 +493,34 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
           ..fadeOut();
         await wait(quick ? 0.1 : 0.3);
       case BattleEnded():
-        _log(e.winner == Side.player ? 'Chiến thắng!' : 'Thất bại');
+        _log(
+          e.winner == Side.player
+              ? 'Chiến thắng!'
+              : e.reason == EndReason.outOfRounds
+              ? 'Hết ${Battle.maxRounds} lượt. Thất bại'
+              : 'Thất bại',
+        );
+      case RoundStarted():
+        final left = Battle.maxRounds - e.round + 1;
+        _log('Lượt ${e.round}/${Battle.maxRounds}');
+        if (left <= 3) {
+          _float(
+            left == 1 ? 'Lượt cuối!' : 'Còn $left lượt',
+            Vector2(worldWidth / 2, 120),
+            const Color(0xFFFF8A65),
+            size: 16,
+          );
+        }
+        hud.update();
+      case TurnStarted(ultimate: true):
+        // A full bar fires straight away, out of turn.
+        _float(
+          'Nộ đầy!',
+          _above(views[e.unit]!),
+          const Color(0xFFF2C14E),
+          size: 10,
+        );
+        await wait(0.25);
       case StatusRemoved() || TurnStarted() || ActionUsed() || ActionResolved():
         break;
     }
@@ -535,7 +534,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
 
   void _log(String line) {
     hud.log.add(line);
-    if (hud.log.length > 30) hud.log.removeAt(0);
+    if (hud.log.length > 200) hud.log.removeAt(0);
   }
 
   /// Waits [seconds] of game time, so the ×2 toggle speeds it up.

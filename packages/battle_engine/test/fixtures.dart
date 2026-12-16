@@ -1,12 +1,7 @@
-/// Prototype content: the MVP's six Trần heroes, Nguyên NPC units and one
-/// stage. Kits follow the design doc's "Signature hero kits" table, with the
-/// river and boat mechanics left out until battlefields exist.
-library;
-
-import 'skill.dart';
-import 'status.dart';
-import 'types.dart';
-import 'unit.dart';
+// Fixed content for the rules tests. The game's real content lives in
+// content/long_chien/*.json and is edited in the Long Chiến admin; these
+// copies stay fixed so rules tests do not break when a kit is rebalanced.
+import 'package:battle_engine/battle_engine.dart';
 
 // Base stats by class at Bình Thường. Mounted units get +10 speed.
 const _tuongQuan = Stats(
@@ -41,6 +36,7 @@ const tranHungDao = UnitDef(
   id: 'tran-hung-dao',
   name: 'Trần Hưng Đạo',
   era: 'Trần',
+  tier: Tier.s,
   heroClass: HeroClass.muuSi,
   binhChung: [BinhChung.thuatSi, BinhChung.boBinh],
   stats: Stats(
@@ -95,6 +91,8 @@ const tranQuocToan = UnitDef(
   id: 'tran-quoc-toan',
   name: 'Trần Quốc Toản',
   era: 'Trần',
+  tier: Tier.c,
+  starter: true,
   heroClass: HeroClass.tuongQuan,
   binhChung: [BinhChung.kyBinh, BinhChung.boBinh],
   stats: Stats(
@@ -142,6 +140,8 @@ const tranKhanhDu = UnitDef(
   id: 'tran-khanh-du',
   name: 'Trần Khánh Dư',
   era: 'Trần',
+  tier: Tier.b,
+  starter: true,
   heroClass: HeroClass.tuongQuan,
   binhChung: [BinhChung.boBinh, BinhChung.thuongBinh],
   stats: _tuongQuan,
@@ -181,6 +181,8 @@ const tranNhanTong = UnitDef(
   id: 'tran-nhan-tong',
   name: 'Trần Nhân Tông',
   era: 'Trần',
+  tier: Tier.b,
+  starter: true,
   heroClass: HeroClass.hoTro,
   binhChung: [BinhChung.thuatSi, BinhChung.boBinh],
   stats: _hoTro,
@@ -220,6 +222,8 @@ const tranQuangKhai = UnitDef(
   id: 'tran-quang-khai',
   name: 'Trần Quang Khải',
   era: 'Trần',
+  tier: Tier.b,
+  starter: true,
   heroClass: HeroClass.muuSi,
   binhChung: [BinhChung.thuatSi, BinhChung.thuongBinh],
   stats: _muuSi,
@@ -261,6 +265,8 @@ const tranNhatDuat = UnitDef(
   id: 'tran-nhat-duat',
   name: 'Trần Nhật Duật',
   era: 'Trần',
+  tier: Tier.c,
+  starter: true,
   heroClass: HeroClass.muuSi,
   binhChung: [BinhChung.thuatSi, BinhChung.kyBinh],
   stats: _muuSi,
@@ -490,43 +496,24 @@ const oMaNhi = UnitDef(
   ),
 );
 
-// ------------------------------------------------------------------ stages
-
-class StageSlot {
-  const StageSlot(this.def, this.slot, {this.binhChung});
-  final UnitDef def;
-  final Slot slot;
-  final BinhChung? binhChung;
-}
-
-class StageDef {
-  const StageDef({
-    required this.id,
-    required this.name,
-    required this.intro,
-    required this.enemies,
-    this.enemyPower = 1.0,
-  });
-  final String id;
-
-  /// Multiplies every enemy's stats; the main difficulty dial per stage.
-  final double enemyPower;
-  final String name;
-  final String intro;
-  final List<StageSlot> enemies;
-}
-
 const _f0 = Slot(FormationRow.front, 0);
 const _f1 = Slot(FormationRow.front, 1);
 const _b0 = Slot(FormationRow.back, 0);
 const _b1 = Slot(FormationRow.back, 1);
 const _b2 = Slot(FormationRow.back, 2);
 
-/// Chapter 2 (Trần vs Nguyên), stage 5: the first named general.
+/// Chapter 7 (Trần vs Nguyên, 1285–1288), stage 5: the first boss.
 const stageBachDang = StageDef(
   id: 'tran-nguyen-05',
   name: 'Màn 5 · Sông Bạch Đằng, 1288',
-  enemyPower: 1.25,
+  chapter: 7,
+  number: 5,
+  enemyPower: 1.8,
+  drops: [
+    GearDrop(boiDaoOMaNhi, 0.15),
+    GearDrop(muTruNguyen, 0.15),
+    GearDrop(keCocBachDang, 0.08),
+  ],
   intro:
       'Ô Mã Nhi leads the Nguyên fleet home down the Bạch Đằng. '
       'The tide is about to turn.',
@@ -539,6 +526,9 @@ const stageBachDang = StageDef(
   ],
 );
 
+/// Every stage that exists so far.
+const allStages = [stageBachDang];
+
 /// The prototype's default player line-up.
 const defaultLineup = [
   StageSlot(tranKhanhDu, _f0),
@@ -548,21 +538,159 @@ const defaultLineup = [
   StageSlot(tranQuangKhai, _b2),
 ];
 
-List<Unit> buildSide(
-  List<StageSlot> slots,
-  Side side, {
-  HeroStage stage = HeroStage.binhThuong,
-  int skillLevel = 1,
-  double power = 1.0,
-}) => [
-  for (final s in slots)
-    Unit(
-      s.def,
-      side: side,
-      slot: s.slot,
-      stage: stage,
-      skillLevel: skillLevel,
-      binhChung: s.binhChung,
-      power: power,
+/// The prototype's starting gear: a level-10 set for everyone, with Khánh Dư
+/// on a war elephant at the front.
+const defaultGearLevel = 10;
+final Map<String, Loadout> defaultGear = {
+  for (final s in defaultLineup)
+    s.def.id: fullSet(
+      defaultGearLevel,
+      mount: s.def == tranKhanhDu ? voiChien : nguaChien,
     ),
+};
+
+// ------------------------------------------------------------------ catalog
+// At level 100 a full set adds roughly half again to a Tướng quân's base
+// stats, about what one hero stage adds.
+
+const muTru = GearDef(
+  id: 'mu-tru',
+  name: 'Mũ trụ',
+  slot: GearSlot.helm,
+  base: GearStats(hp: 20, resist: 4),
+  perLevel: GearStats(hp: 1.5, resist: 0.3),
+  note: 'Máu và kháng tinh thần',
+);
+
+const giapTru = GearDef(
+  id: 'giap-tru',
+  name: 'Giáp trụ',
+  slot: GearSlot.armour,
+  base: GearStats(hp: 30, armour: 5),
+  perLevel: GearStats(hp: 2, armour: 0.4),
+  note: 'Máu và giáp',
+);
+
+const daoThep = GearDef(
+  id: 'dao-thep',
+  name: 'Đao thép',
+  slot: GearSlot.weapon,
+  base: GearStats(attack: 8, crit: 0.01),
+  perLevel: GearStats(attack: 0.5, crit: 0.0005),
+  note: 'Sức đánh vật lý và chí mạng',
+);
+
+const nguaChien = GearDef(
+  id: 'ngua-chien',
+  name: 'Ngựa chiến',
+  slot: GearSlot.mount,
+  base: GearStats(speed: 2),
+  perLevel: GearStats(speed: 0.08),
+  note: 'Tốc độ',
+);
+
+const voiChien = GearDef(
+  id: 'voi-chien',
+  name: 'Voi chiến',
+  slot: GearSlot.mount,
+  base: GearStats(hp: 40, armour: 4, speed: -8),
+  perLevel: GearStats(hp: 2.5, armour: 0.3),
+  note: 'Máu và giáp, nhưng chậm',
+);
+
+const binhThu = GearDef(
+  id: 'binh-thu-yeu-luoc',
+  name: 'Binh thư yếu lược',
+  slot: GearSlot.book,
+  base: GearStats(spirit: 8, energyGain: 0.05),
+  perLevel: GearStats(spirit: 0.5, energyGain: 0.0015),
+  note: 'Sức tinh thần và tích nộ nhanh hơn',
+);
+
+// ---------------------------------------------------------- boss gear
+// Better than the starter piece in the same slot, and only won by beating a
+// boss stage (stages 5, 10, 15 and 20 of each chapter). See drops.dart.
+
+/// Ô Mã Nhi, chapter 7 stage 5 (Bạch Đằng, 1288).
+const boiDaoOMaNhi = GearDef(
+  id: 'boi-dao-o-ma-nhi',
+  name: 'Bội đao Ô Mã Nhi',
+  slot: GearSlot.weapon,
+  base: GearStats(attack: 12, crit: 0.03),
+  perLevel: GearStats(attack: 0.7, crit: 0.0007),
+  note: 'Thanh đao thu được khi bắt sống Ô Mã Nhi',
+  droppedBy: 'Ô Mã Nhi',
+);
+
+const muTruNguyen = GearDef(
+  id: 'mu-tru-nguyen',
+  name: 'Mũ trụ thủy quân Nguyên',
+  slot: GearSlot.helm,
+  base: GearStats(hp: 30, armour: 2, resist: 6),
+  perLevel: GearStats(hp: 2, armour: 0.15, resist: 0.4),
+  note: 'Máu, giáp và kháng tinh thần',
+  droppedBy: 'Ô Mã Nhi',
+);
+
+const keCocBachDang = GearDef(
+  id: 'ke-coc-bach-dang',
+  name: 'Kế cọc Bạch Đằng',
+  slot: GearSlot.book,
+  base: GearStats(spirit: 10, energyGain: 0.08),
+  perLevel: GearStats(spirit: 0.6, energyGain: 0.002),
+  note: 'Cắm cọc chờ nước triều rút: tích nộ nhanh hơn hẳn',
+  droppedBy: 'Ô Mã Nhi',
+);
+
+const allGear = [
+  muTru,
+  giapTru,
+  daoThep,
+  nguaChien,
+  voiChien,
+  binhThu,
+  boiDaoOMaNhi,
+  muTruNguyen,
+  keCocBachDang,
 ];
+
+List<GearDef> gearFor(GearSlot slot) =>
+    allGear.where((g) => g.slot == slot).toList();
+
+/// A full set at [level], riding [mount] (a horse unless told otherwise).
+Loadout fullSet(int level, {GearDef mount = nguaChien}) => Loadout(
+  helm: Gear(muTru, level: level),
+  armour: Gear(giapTru, level: level),
+  weapon: Gear(daoThep, level: level),
+  mount: Gear(mount, level: level),
+  book: Gear(binhThu, level: level),
+);
+
+/// The fixtures as game content. The default line-up swaps Trần Hưng Đạo
+/// (S tier, not a starter) for Trần Nhật Duật.
+final fixtureData = GameData(
+  heroes: tranHeroes,
+  enemies: const [
+    kyBinhMongCo,
+    boBinhNguyen,
+    thuongBinhNguyen,
+    phapSuMongCo,
+    oMaNhi,
+  ],
+  gear: allGear,
+  stages: allStages,
+  lineup: const [
+    LineupSlot(tranKhanhDu, _f0, mount: voiChien),
+    LineupSlot(tranQuocToan, _f1),
+    LineupSlot(tranNhatDuat, _b0),
+    LineupSlot(tranNhanTong, _b1),
+    LineupSlot(tranQuangKhai, _b2),
+  ],
+  starterSet: const {
+    GearSlot.helm: muTru,
+    GearSlot.armour: giapTru,
+    GearSlot.weapon: daoThep,
+    GearSlot.mount: nguaChien,
+    GearSlot.book: binhThu,
+  },
+);

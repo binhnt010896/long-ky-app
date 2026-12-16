@@ -37,6 +37,23 @@ enum BinhChung {
       this == BinhChung.kyBinh || this == BinhChung.thuatSi;
 }
 
+/// How rare and strong a hero is, from D (common) to SS (rarest).
+/// Sơn Tinh and other gods sit at SS.
+enum Tier {
+  d('D'),
+  c('C'),
+  b('B'),
+  a('A'),
+  s('S'),
+  ss('SS');
+
+  const Tier(this.label);
+  final String label;
+
+  static Tier parse(String label) =>
+      values.firstWhere((t) => t.label == label.toUpperCase());
+}
+
 enum DamageType {
   physical('Vật lý'),
   spiritual('Tinh thần');

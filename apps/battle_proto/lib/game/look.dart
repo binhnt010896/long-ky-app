@@ -187,6 +187,18 @@ String binhChungLetter(BinhChung b) => switch (b) {
   BinhChung.thuatSi => 'S',
 };
 
+/// What a status does, in a few words, for the unit card.
+String statusNote(Status s) => switch (s.kind) {
+  StatusKind.stun => 'Mất lượt kế',
+  StatusKind.bleed => 'Mất ${s.amount} máu mỗi lượt',
+  StatusKind.moraleDown => '−20% sát thương',
+  StatusKind.energyLock => 'Không tích được nộ',
+  StatusKind.shield => 'Chặn ${s.amount} sát thương',
+  StatusKind.taunt => 'Kẻ địch phải đánh vào',
+  StatusKind.moraleUp => '+20% sát thương',
+  StatusKind.empowered => 'Đòn kế gây gấp đôi',
+};
+
 (String, Color) statusBadge(StatusKind k) => switch (k) {
   StatusKind.stun => ('C', const Color(0xFFFFD54F)),
   StatusKind.bleed => ('M', const Color(0xFFE53935)),
@@ -196,5 +208,4 @@ String binhChungLetter(BinhChung b) => switch (b) {
   StatusKind.taunt => ('!', const Color(0xFFFF9800)),
   StatusKind.moraleUp => ('↑', const Color(0xFF66BB6A)),
   StatusKind.empowered => ('2', const Color(0xFFFFC107)),
-  StatusKind.guard => ('T', const Color(0xFF42A5F5)),
 };

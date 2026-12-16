@@ -1,0 +1,404 @@
+[
+  {
+    "id": "tran-hung-dao",
+    "name": "Trần Hưng Đạo",
+    "origin": "Trần",
+    "tier": "S",
+    "starter": false,
+    "class": "muuSi",
+    "binhChung": [
+      "thuatSi",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 560,
+      "attack": 80,
+      "spirit": 134,
+      "armour": 45,
+      "resist": 70,
+      "speed": 104,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Kiếm lệnh",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "spiritual"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Hịch tướng sĩ",
+      "target": "enemyAll",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.55,
+          "damageType": "spiritual"
+        },
+        {
+          "type": "energy",
+          "mode": "burn",
+          "amount": 15
+        }
+      ],
+      "note": "His 1284 call to arms, read to the army before the second invasion."
+    },
+    "ultimate": {
+      "name": "Cọc Bạch Đằng",
+      "target": "enemyAll",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.1,
+          "damageType": "physical",
+          "scalesWith": "spirit"
+        },
+        {
+          "type": "timeline",
+          "push": 0.3
+        }
+      ],
+      "note": "The stakes of 1288: the tide falls and the Nguyên fleet is caught."
+    },
+    "passive": "commander",
+    "passiveText": "Đồng đội hành động nhanh hơn 5% khi ông còn đứng."
+  },
+  {
+    "id": "tran-quoc-toan",
+    "name": "Trần Quốc Toản",
+    "origin": "Trần",
+    "tier": "C",
+    "starter": true,
+    "class": "tuongQuan",
+    "binhChung": [
+      "kyBinh",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 600,
+      "attack": 126,
+      "spirit": 55,
+      "armour": 55,
+      "resist": 32,
+      "speed": 110,
+      "crit": 0.15
+    },
+    "basic": {
+      "name": "Giáo",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Bóp nát quả cam",
+      "target": "self",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "hpCost",
+          "share": 0.1
+        },
+        {
+          "type": "status",
+          "status": "empowered",
+          "turns": 3,
+          "scope": "self"
+        }
+      ],
+      "note": "Too young for the war council, he crushed the orange he was given."
+    },
+    "ultimate": {
+      "name": "Phá cường địch",
+      "target": "enemyBackRow",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.35,
+          "damageType": "physical"
+        }
+      ],
+      "note": "His banner: \"Phá cường địch, báo hoàng ân\"."
+    },
+    "passive": "energyOnAllyFall",
+    "passiveText": "Nhận 25 nộ khi một đồng đội ngã."
+  },
+  {
+    "id": "tran-khanh-du",
+    "name": "Trần Khánh Dư",
+    "origin": "Trần",
+    "tier": "B",
+    "starter": true,
+    "class": "tuongQuan",
+    "binhChung": [
+      "boBinh",
+      "thuongBinh"
+    ],
+    "stats": {
+      "hp": 640,
+      "attack": 118,
+      "spirit": 60,
+      "armour": 60,
+      "resist": 35,
+      "speed": 100,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Đao",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Đột kích",
+      "target": "enemySingle",
+      "cooldown": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.7,
+          "damageType": "physical"
+        },
+        {
+          "type": "energy",
+          "mode": "drain",
+          "amount": 20
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Vân Đồn",
+      "target": "enemyAll",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.8,
+          "damageType": "physical"
+        },
+        {
+          "type": "energyLock",
+          "turns": 2
+        }
+      ],
+      "note": "Vân Đồn, 1288: he sank the Nguyên supply fleet."
+    }
+  },
+  {
+    "id": "tran-nhan-tong",
+    "name": "Trần Nhân Tông",
+    "origin": "Trần",
+    "tier": "B",
+    "starter": true,
+    "class": "hoTro",
+    "binhChung": [
+      "thuatSi",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 540,
+      "attack": 68,
+      "spirit": 100,
+      "armour": 48,
+      "resist": 55,
+      "speed": 110,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Chiếu",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.8,
+          "damageType": "spiritual"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Diên Hồng",
+      "target": "allyAll",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "energy",
+          "mode": "give",
+          "amount": 20
+        }
+      ],
+      "note": "The 1284 Diên Hồng conference: the elders answered \"Đánh!\"."
+    },
+    "ultimate": {
+      "name": "Sát Thát",
+      "target": "allyAll",
+      "effects": [
+        {
+          "type": "timeline",
+          "toFront": true
+        },
+        {
+          "type": "status",
+          "status": "moraleUp",
+          "turns": 2
+        }
+      ],
+      "note": "Soldiers tattooed \"Sát Thát\" (kill the Mongols) on their arms."
+    },
+    "passive": "sharedMorale",
+    "passiveText": "Tăng sĩ khí lên ông thì lan ra cả đội."
+  },
+  {
+    "id": "tran-quang-khai",
+    "name": "Trần Quang Khải",
+    "origin": "Trần",
+    "tier": "B",
+    "starter": true,
+    "class": "muuSi",
+    "binhChung": [
+      "thuatSi",
+      "thuongBinh"
+    ],
+    "stats": {
+      "hp": 480,
+      "attack": 60,
+      "spirit": 128,
+      "armour": 35,
+      "resist": 65,
+      "speed": 104,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Thơ",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "spiritual"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Chương Dương",
+      "target": "enemySingle",
+      "cooldown": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.6,
+          "damageType": "spiritual"
+        },
+        {
+          "type": "timeline",
+          "push": 0.5
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Đoạt sáo",
+      "target": "enemyFrontRow",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.3,
+          "damageType": "spiritual"
+        },
+        {
+          "type": "status",
+          "status": "stun",
+          "turns": 1
+        }
+      ],
+      "note": "\"Chương Dương cướp giáo giặc\": his poem on the 1285 victory."
+    },
+    "passive": "shieldOnKill",
+    "passiveText": "Nhận khiên sau khi hạ một địch."
+  },
+  {
+    "id": "tran-nhat-duat",
+    "name": "Trần Nhật Duật",
+    "origin": "Trần",
+    "tier": "C",
+    "starter": true,
+    "class": "muuSi",
+    "binhChung": [
+      "thuatSi",
+      "kyBinh"
+    ],
+    "stats": {
+      "hp": 480,
+      "attack": 60,
+      "spirit": 128,
+      "armour": 35,
+      "resist": 65,
+      "speed": 104,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Bút",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.0,
+          "damageType": "spiritual"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Thông ngôn",
+      "target": "enemySingle",
+      "cooldown": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.5,
+          "damageType": "spiritual"
+        },
+        {
+          "type": "dispel"
+        },
+        {
+          "type": "status",
+          "status": "moraleDown",
+          "turns": 2
+        }
+      ],
+      "note": "He spoke the languages of the peoples around Đại Việt."
+    },
+    "ultimate": {
+      "name": "Hàm Tử",
+      "target": "enemySingle",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.6,
+          "damageType": "spiritual",
+          "bonusPerDebuff": 0.3
+        }
+      ],
+      "note": "Hàm Tử, 1285: his victory over Toa Đô's fleet."
+    },
+    "passive": "startEnergy20",
+    "passiveText": "Vào trận với 20 nộ."
+  }
+]
