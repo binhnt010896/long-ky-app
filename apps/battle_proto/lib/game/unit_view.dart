@@ -164,9 +164,7 @@ class UnitView extends PositionComponent
     size = mounted ? Vector2(140, 116) : Vector2(110, 100);
     final dir = unit.side == Side.player ? 1.0 : -1.0;
     for (final spot in troopLayout(unit)) {
-      final set = spot.hero
-          ? (mounted ? heroMounted : heroFoot)
-          : soldierSetFor(unit);
+      final set = spot.hero ? heroSetFor(unit) : soldierSetFor(unit);
       _figures.add(
         Figure(
           set: set,

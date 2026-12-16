@@ -25,6 +25,10 @@ flutter:
   assets:
     - assets/images/sprites/soldier-foot/
     - assets/images/sprites/soldier-tran-foot/
+    - assets/images/sprites/soldier-nguyen-foot/
+    - assets/images/sprites/soldier-nguyen-mounted/
+    - assets/images/sprites/hero-o-ma-nhi/
+    - assets/images/backgrounds/
     - assets/images/sprites/soldier-mounted/
     - assets/images/sprites/hero-foot/
     - assets/images/sprites/hero-mounted/

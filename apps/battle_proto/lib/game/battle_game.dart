@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:battle_engine/battle_engine.dart';
 
 import '../content.dart';
+
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -100,6 +101,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       for (final set in allSpriteSets)
         for (final i in [0, 4, 5, 6, 7]) set.frame(i),
       for (final v in allVfx) v.image,
+      RiverBackground.image,
     ]);
     world
       ..add(RiverBackground())
