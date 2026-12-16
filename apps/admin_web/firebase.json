@@ -6,7 +6,7 @@
     "trailingSlash": true,
     "redirects": [
       {
-        "regex": "^/eras/([^/]+)/?$",
+        "regex": "^/eras/([^/.]+)/?$",
         "destination": "/era/?slug=:1",
         "type": 301
       }
