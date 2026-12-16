@@ -28,5 +28,7 @@ GITHUB_OWNER = "binhnt010896"
 GITHUB_REPO = "long-ky-app"
 # Superadmin(s): Google sign-in, full rights incl. managing password admins.
 SUPERADMIN_EMAILS = "binhnt.010896@gmail.com"
-# Locks CORS to the deployed CMS's own origin (see EXECUTION.md's G5).
-CMS_ORIGIN = "https://long-ky-admin.web.app"
+# Locks CORS to the deployed admins' own origins (see EXECUTION.md's G5),
+# comma-separated: the Long Ký CMS and the Long Chiến admin
+# (apps/long_chien_admin, which saves content/long_chien through /commit).
+CMS_ORIGIN = "https://long-ky-admin.web.app,https://long-chien-admin.web.app,https://long-chien-admin.firebaseapp.com"

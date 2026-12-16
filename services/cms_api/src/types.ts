@@ -15,5 +15,6 @@ export interface Env {
   /** Service-account JSON for the Identity Toolkit admin API (create /
    * re-password / delete password admins). Only the /admins routes need it. */
   FIREBASE_SA_KEY?: string;
+  /** Comma-separated origins of the deployed admins allowed by CORS. */
   CMS_ORIGIN: string;
 }

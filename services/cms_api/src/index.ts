@@ -19,17 +19,17 @@ export const appDeps: { verify: IdTokenVerifier } = { verify: verifyFirebaseIdTo
 
 const app = new Hono<{ Bindings: Env; Variables: { user: CmsUser } }>();
 
-// CORS locked to the deployed CMS's own origin, plus any localhost origin
-// (any dev server port) so local dev can
-// talk to the live Worker without redeploying it every time.
+/** Whether a browser on [origin] may call this Worker: one of the deployed
+ * admins listed in CMS_ORIGIN (comma-separated: the Long Ký CMS and the Long
+ * Chiến admin), or any localhost port so local dev can talk to the live
+ * Worker without redeploying it every time. */
+export function allowedOrigin(origin: string, cmsOrigins: string): boolean {
+  const listed = cmsOrigins.split(',').map((o) => o.trim()).filter(Boolean);
+  return listed.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
 app.use('*', async (c, next) =>
-  cors({
-    origin: (origin) => {
-      if (origin === c.env.CMS_ORIGIN) return origin;
-      if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
-      return null;
-    },
-  })(c, next),
+  cors({ origin: (origin) => (allowedOrigin(origin, c.env.CMS_ORIGIN) ? origin : null) })(c, next),
 );
 
 // Every route below needs a signed-in, allowlisted caller. The CMS's own

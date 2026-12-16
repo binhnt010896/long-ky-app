@@ -23,7 +23,7 @@
       "effects": [
         {
           "type": "damage",
-          "power": 1.0,
+          "power": 1,
           "damageType": "physical"
         }
       ]
@@ -65,7 +65,7 @@
       "effects": [
         {
           "type": "damage",
-          "power": 1.0,
+          "power": 1,
           "damageType": "physical"
         }
       ]
@@ -114,7 +114,7 @@
       "effects": [
         {
           "type": "damage",
-          "power": 1.0,
+          "power": 1,
           "damageType": "physical"
         }
       ]
@@ -162,7 +162,7 @@
       "effects": [
         {
           "type": "damage",
-          "power": 1.0,
+          "power": 1,
           "damageType": "spiritual"
         }
       ]
@@ -211,7 +211,7 @@
       "effects": [
         {
           "type": "damage",
-          "power": 1.0,
+          "power": 1,
           "damageType": "physical"
         }
       ]

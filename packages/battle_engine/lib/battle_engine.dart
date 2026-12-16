@@ -7,6 +7,7 @@ export 'src/events.dart';
 export 'src/drops.dart';
 export 'src/gear.dart';
 export 'src/codec.dart';
+export 'src/content_calls.dart';
 export 'src/stage.dart';
 export 'src/simulate.dart';
 export 'src/skill.dart';

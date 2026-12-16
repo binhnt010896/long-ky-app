@@ -20,7 +20,21 @@ const contentFiles = ['heroes', 'enemies', 'gear', 'stages', 'game'];
 
 /// How the content files are written: two-space indent, trailing newline.
 String encodeContent(Object? json) =>
-    '${const JsonEncoder.withIndent('  ').convert(json)}\n';
+    '${const JsonEncoder.withIndent('  ').convert(normalizeJson(json))}\n';
+
+/// [json] with every whole-number double written as an int (`1.0` → `1`).
+///
+/// Compiled to JavaScript, Dart cannot tell `1.0` from `1`, so the canonical
+/// layout never depends on it: the command-line tool and the browser build
+/// write byte-identical files. Readers accept either.
+Object? normalizeJson(Object? json) => switch (json) {
+  final double d when d.isFinite && d == d.truncateToDouble() => d.toInt(),
+  final Map<String, Object?> m => {
+    for (final e in m.entries) e.key: normalizeJson(e.value),
+  },
+  final List<Object?> l => [for (final x in l) normalizeJson(x)],
+  _ => json,
+};
 
 /// A problem found in the content. Errors stop the content from loading;
 /// warnings do not.

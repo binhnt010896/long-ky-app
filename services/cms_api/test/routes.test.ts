@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import app, { appDeps } from '../src/index';
+import app, { allowedOrigin, appDeps } from '../src/index';
 import { verifyFirebaseIdToken } from '../src/auth';
 import type { Env } from '../src/types';
 
@@ -48,5 +48,21 @@ describe('routes', () => {
   it('refuses unauthenticated calls', async () => {
     const res = await app.request('/me', {}, testEnv);
     expect(res.status).toBe(401);
+  });
+
+  it('allows CORS only from the listed admins and localhost', async () => {
+    const listed = 'https://long-ky-admin.web.app, https://long-chien-admin.web.app';
+    expect(allowedOrigin('https://long-ky-admin.web.app', listed)).toBe(true);
+    expect(allowedOrigin('https://long-chien-admin.web.app', listed)).toBe(true);
+    expect(allowedOrigin('http://localhost:3050', listed)).toBe(true);
+    expect(allowedOrigin('https://evil.web.app', listed)).toBe(false);
+    expect(allowedOrigin('https://long-chien-admin.web.app.evil.com', listed)).toBe(false);
+
+    const preflight = await app.request(
+      '/content',
+      { method: 'OPTIONS', headers: { Origin: 'https://long-chien-admin.web.app', 'Access-Control-Request-Method': 'GET' } },
+      testEnv,
+    );
+    expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://long-chien-admin.web.app');
   });
 });

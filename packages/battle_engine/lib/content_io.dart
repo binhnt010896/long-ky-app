@@ -2,4 +2,5 @@
 library;
 
 export 'src/content_api.dart';
+export 'src/content_calls.dart' show ApiResult;
 export 'src/content_io.dart';

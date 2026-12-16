@@ -4,8 +4,8 @@
     "name": "Mũ trụ",
     "slot": "helm",
     "base": {
-      "hp": 20.0,
-      "resist": 4.0
+      "hp": 20,
+      "resist": 4
     },
     "perLevel": {
       "hp": 1.5,
@@ -18,11 +18,11 @@
     "name": "Giáp trụ",
     "slot": "armour",
     "base": {
-      "hp": 30.0,
-      "armour": 5.0
+      "hp": 30,
+      "armour": 5
     },
     "perLevel": {
-      "hp": 2.0,
+      "hp": 2,
       "armour": 0.4
     },
     "note": "Máu và giáp"
@@ -32,7 +32,7 @@
     "name": "Đao thép",
     "slot": "weapon",
     "base": {
-      "attack": 8.0,
+      "attack": 8,
       "crit": 0.01
     },
     "perLevel": {
@@ -46,7 +46,7 @@
     "name": "Ngựa chiến",
     "slot": "mount",
     "base": {
-      "speed": 2.0
+      "speed": 2
     },
     "perLevel": {
       "speed": 0.08
@@ -58,9 +58,9 @@
     "name": "Voi chiến",
     "slot": "mount",
     "base": {
-      "hp": 40.0,
-      "armour": 4.0,
-      "speed": -8.0
+      "hp": 40,
+      "armour": 4,
+      "speed": -8
     },
     "perLevel": {
       "hp": 2.5,
@@ -73,7 +73,7 @@
     "name": "Binh thư yếu lược",
     "slot": "book",
     "base": {
-      "spirit": 8.0,
+      "spirit": 8,
       "energyGain": 0.05
     },
     "perLevel": {
@@ -87,7 +87,7 @@
     "name": "Bội đao Ô Mã Nhi",
     "slot": "weapon",
     "base": {
-      "attack": 12.0,
+      "attack": 12,
       "crit": 0.03
     },
     "perLevel": {
@@ -102,12 +102,12 @@
     "name": "Mũ trụ thủy quân Nguyên",
     "slot": "helm",
     "base": {
-      "hp": 30.0,
-      "armour": 2.0,
-      "resist": 6.0
+      "hp": 30,
+      "armour": 2,
+      "resist": 6
     },
     "perLevel": {
-      "hp": 2.0,
+      "hp": 2,
       "armour": 0.15,
       "resist": 0.4
     },
@@ -119,7 +119,7 @@
     "name": "Kế cọc Bạch Đằng",
     "slot": "book",
     "base": {
-      "spirit": 10.0,
+      "spirit": 10,
       "energyGain": 0.08
     },
     "perLevel": {

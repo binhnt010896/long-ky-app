@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "long-ky-app"
+  },
+  "targets": {
+    "long-ky-app": {
+      "hosting": {
+        "long-chien-admin": [
+          "long-chien-admin"
+        ]
+      }
+    }
+  }
+}

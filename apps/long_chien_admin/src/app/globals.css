@@ -178,3 +178,18 @@ input[aria-invalid='true'] { border-color: var(--error); }
 .dialog p { color: var(--muted); margin: 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); z-index: 10; }
+
+/* --------------------------------------------------------------- sign-in */
+
+.account { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); }
+.account span { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account + .health { margin-top: 4px; }
+.sign-in { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.sign-in-card { width: min(380px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 28px; }
+.sign-in-card .brand { text-align: center; padding-bottom: 4px; }
+.sign-in-card .brand strong { font-size: 24px; }
+.sign-in-card form { display: flex; flex-direction: column; gap: 12px; }
+.sign-in-card input[type='password'] { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; outline: none; }
+.sign-in-card input[type='password']:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn.wide { width: 100%; justify-content: center; }
+.or { text-align: center; color: var(--muted); font-size: 12px; }

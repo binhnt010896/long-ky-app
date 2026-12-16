@@ -40,7 +40,7 @@ export function SettingsPage() {
   };
 
   const save = async () => {
-    const r = await useStore.getState().save('game', draft);
+    const r = await useStore.getState().save('game', draft, 'content(long-chien): update the starter set (game)');
     setIssues(r.issues);
     if (r.ok) reset();
     toast(r.ok ? 'Đã lưu' : 'Chưa lưu: còn lỗi');

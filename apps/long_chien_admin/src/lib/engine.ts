@@ -1,42 +1,76 @@
-import 'server-only';
-
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+'use client';
 
 /**
- * Runs one call of the battle_engine content CLI (packages/battle_engine/
- * bin/content_cli.dart). Every content rule and the battle simulator live in
- * Dart; this admin never re-implements them.
- *
- * Uses the compiled .bin/content-cli (built by `npm run engine`), or falls
- * back to `dart run`, which is much slower.
+ * The battle_engine content calls, compiled to JavaScript
+ * (packages/battle_engine/web/long_chien_engine.dart → public/engine). Every
+ * rule, the canonical file layout and the simulator come from there.
  */
-export type Command = 'load' | 'check' | 'save' | 'simulate';
+import type { Json, Meta } from './schema';
 
-const appDir = process.cwd();
-const exe = join(appDir, '.bin/content-cli');
-const engineDir = resolve(appDir, '../../packages/battle_engine');
-
-export async function runEngine(command: Command, body?: unknown): Promise<Response> {
-  const [cmd, args] = existsSync(exe)
-    ? [exe, [command]]
-    : ['dart', ['run', 'battle_engine:content_cli', command]];
-  const child = spawn(cmd, args, { cwd: existsSync(exe) ? appDir : engineDir });
-  let out = '';
-  let err = '';
-  child.stdout.setEncoding('utf8').on('data', (d: string) => (out += d));
-  child.stderr.setEncoding('utf8').on('data', (d: string) => (err += d));
-  child.stdin.end(body === undefined ? '' : JSON.stringify(body));
-  const code = await new Promise<number | null>((done, fail) => {
-    child.on('error', fail);
-    child.on('close', done);
-  });
-  const line = out.trim().split('\n').pop() ?? '';
-  try {
-    const r = JSON.parse(line) as { status: number; body: unknown };
-    return Response.json(r.body, { status: r.status });
-  } catch {
-    return Response.json({ error: `content CLI failed (exit ${code}): ${err || out}`.trim() }, { status: 500 });
-  }
+export interface Issue {
+  /** `collection/id`, e.g. `stages/tran-nguyen-05`. */
+  where: string;
+  message: string;
+  error: boolean;
 }
+
+export interface SimResult {
+  runs: number;
+  wins: number;
+  winRate: number;
+  outOfRoundsRate: number;
+  roundsPerWin: number;
+}
+
+type Files = Record<string, Json>;
+type Answer<T> = { status: number; body: T & { error?: string; issues?: Issue[] } };
+
+interface RawEngine {
+  load(files: string): string;
+  check(files: string, drafts: string): string;
+  save(files: string, name: string, file: string): string;
+  simulate(files: string, request: string): string;
+}
+
+declare global {
+  // Set by long-chien-engine.js.
+  var longChienEngine: RawEngine | undefined;
+}
+
+let loading: Promise<RawEngine> | null = null;
+
+function raw(): Promise<RawEngine> {
+  loading ??= new Promise((resolve, reject) => {
+    if (globalThis.longChienEngine) return resolve(globalThis.longChienEngine);
+    const s = document.createElement('script');
+    s.src = '/engine/long-chien-engine.js';
+    s.onload = () => (globalThis.longChienEngine ? resolve(globalThis.longChienEngine) : reject(new Error('engine did not start')));
+    s.onerror = () => {
+      loading = null;
+      reject(new Error('could not load /engine/long-chien-engine.js'));
+    };
+    document.head.appendChild(s);
+  });
+  return loading;
+}
+
+const call = <T>(json: string) => JSON.parse(json) as Answer<T>;
+const str = JSON.stringify;
+
+export const engine = {
+  async load(files: Files) {
+    return call<{ files: Files; issues: Issue[]; meta: Meta }>((await raw()).load(str(files)));
+  },
+  async check(files: Files, drafts: Files) {
+    return call<{ issues: Issue[] }>((await raw()).check(str(files), str(drafts)));
+  },
+  /** 200 with the canonical JSON and its file text, or 422 with the issues. */
+  async save(files: Files, name: string, file: Json) {
+    return call<{ file: Json; text: string; issues: Issue[] }>((await raw()).save(str(files), name, str(file)));
+  },
+  async simulate(files: Files, request: { stage: string; runs?: number; gearLevel?: number; files?: Files }) {
+    // Yield first so the "running" state paints before the battles block.
+    await new Promise((r) => setTimeout(r, 0));
+    return call<SimResult>((await raw()).simulate(str(files), str(request)));
+  },
+};

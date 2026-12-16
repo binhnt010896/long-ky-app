@@ -2,14 +2,15 @@
   "name": "long-chien-admin",
   "private": true,
   "version": "0.1.0",
-  "description": "Long Chiến admin: edits content/long_chien with the game's own rules (via the battle_engine content CLI).",
+  "description": "Long Chiến admin: edits content/long_chien. Static site on Firebase Hosting; content rules run in the browser (battle_engine compiled to JS); reads and commits through services/cms_api.",
   "scripts": {
     "engine": "node scripts/build-engine.mjs",
     "predev": "npm run engine",
     "dev": "next dev -H 127.0.0.1 -p 3050",
     "prebuild": "npm run engine",
     "build": "next build",
-    "start": "next start -H 127.0.0.1 -p 3050",
+    "start": "npx serve out -l 3050",
+    "deploy": "npm run build && firebase deploy --only hosting:long-chien-admin",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -17,10 +18,10 @@
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
     "@radix-ui/react-dialog": "1.1.15",
+    "firebase": "11.10.0",
     "next": "15.5.29",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "server-only": "0.0.1",
     "zustand": "5.0.8"
   },
   "devDependencies": {

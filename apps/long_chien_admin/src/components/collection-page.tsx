@@ -93,11 +93,11 @@ export function CollectionPage({ col }: { col: Collection }) {
     if (!draft) return;
     clearTimeout(timer.current);
     setSaving(true);
-    const r = await save(col.file, listWith(draft, index));
+    const r = await save(col.file, listWith(draft, index), `content(long-chien): ${index == null ? 'add' : 'update'} ${draft.name} (${col.file})`);
     setSaving(false);
     setDraftIssues(r.issues);
     if (!r.ok) {
-      toast(`Chưa lưu: còn ${r.issues.filter((i) => i.error).length} lỗi`);
+      toast(r.stale ? 'Chưa lưu: nội dung trên GitHub vừa thay đổi' : `Chưa lưu: còn ${r.issues.filter((i) => i.error).length} lỗi`);
       return;
     }
     setDirty(false);
@@ -117,6 +117,7 @@ export function CollectionPage({ col }: { col: Collection }) {
     const r = await save(
       col.file,
       items.filter((_, i) => i !== index),
+      `content(long-chien): remove ${draft.name} (${col.file})`,
     );
     if (!r.ok) {
       setDraftIssues(r.issues);
