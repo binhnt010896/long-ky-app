@@ -569,6 +569,37 @@
       }
     },
     {
+      "id": "le-chan",
+      "name": {
+        "vi": "Lê Chân",
+        "en": "Lê Chân"
+      },
+      "epithet": {
+        "vi": "Nữ tướng trấn giữ An Biên",
+        "en": "The general of An Biên"
+      },
+      "bio": {
+        "vi": "Nữ tướng của Hai Bà Trưng. Chuyện đời bà chủ yếu được biết qua thần tích và truyền thuyết. Theo đó, bà quê ở làng An Biên (nay thuộc Đông Triều, Quảng Ninh); cha bà bị Thái thú Tô Định giết hại, bà ra vùng ven biển lập làng mới, lấy tên quê cũ là An Biên (nay thuộc Hải Phòng). Khi Hai Bà Trưng khởi nghĩa năm 40, bà đem quân theo về, được giao nắm binh quyền và trấn giữ miền biển. Các nguồn kể khác nhau về cái chết của bà; năm mất không rõ. Bà được thờ ở đền Nghè, Hải Phòng.",
+        "en": "A general of the Trưng sisters. Her life is known mainly from temple records and legend. They say she came from the village of An Biên (in today's Đông Triều, Quảng Ninh); after the governor Su Ding had her father killed, she went to the coast and founded a new village, naming it An Biên after her old home (in today's Hải Phòng). When the Trưng sisters rose in the year 40 she brought her troops to join them, and was given command of troops and charge of the coast. Sources differ on how she died, and the year is unknown. She is worshipped at the Nghè temple in Hải Phòng."
+      },
+      "lifespan": {
+        "vi": "Không rõ",
+        "en": "Unknown"
+      },
+      "avatar": {
+        "id": "le-chan-avatar",
+        "type": "image",
+        "flagship": "people/le-chan/avatar.png",
+        "reduced": "people/le-chan/avatar.png"
+      },
+      "fullBody": {
+        "id": "le-chan-full",
+        "type": "image",
+        "flagship": "people/le-chan/full.png",
+        "reduced": "people/le-chan/full.png"
+      }
+    },
+    {
       "id": "thi-sach",
       "name": {
         "vi": "Thi Sách",
@@ -1187,6 +1218,37 @@
         "type": "image",
         "flagship": "eras/ngo-quyen/characters/duong-dinh-nghe-full.png",
         "reduced": "eras/ngo-quyen/characters/duong-dinh-nghe-full.png"
+      }
+    },
+    {
+      "id": "dinh-cong-tru",
+      "name": {
+        "vi": "Đinh Công Trứ",
+        "en": "Đinh Công Trứ"
+      },
+      "epithet": {
+        "vi": "Thứ sử Hoan Châu, thân phụ Đinh Tiên Hoàng",
+        "en": "Governor of Hoan Châu, father of Đinh Tiên Hoàng"
+      },
+      "bio": {
+        "vi": "Người động Hoa Lư, châu Đại Hoàng (nay thuộc Ninh Bình), cha của Đinh Bộ Lĩnh. Ông là nha tướng của Dương Đình Nghệ, được cử làm Thứ sử Hoan Châu (vùng Nghệ An – Hà Tĩnh ngày nay), và tiếp tục giữ chức ấy dưới thời Ngô Quyền. Ông mất khi Đinh Bộ Lĩnh còn nhỏ; vợ ông là bà họ Đàm đưa con về quê. Năm sinh và năm mất không rõ.",
+        "en": "A man of the Hoa Lư grotto in Đại Hoàng (in today's Ninh Bình), father of Đinh Bộ Lĩnh. He was an officer of Dương Đình Nghệ, was made governor of Hoan Châu (around today's Nghệ An and Hà Tĩnh), and kept the post under Ngô Quyền. He died while Đinh Bộ Lĩnh was still young, and his wife, of the Đàm family, took their son back to her home village. The years of his birth and death are unknown."
+      },
+      "avatar": {
+        "id": "dinh-cong-tru-avatar",
+        "type": "image",
+        "flagship": "people/dinh-cong-tru/avatar.png",
+        "reduced": "people/dinh-cong-tru/avatar.png"
+      },
+      "fullBody": {
+        "id": "dinh-cong-tru-full",
+        "type": "image",
+        "flagship": "people/dinh-cong-tru/full.png",
+        "reduced": "people/dinh-cong-tru/full.png"
+      },
+      "lifespan": {
+        "vi": "Không rõ",
+        "en": "Unknown"
       }
     },
     {
@@ -2645,6 +2707,37 @@
         "type": "image",
         "flagship": "eras/tay-son/characters/ngo-thi-nham-full.png",
         "reduced": "eras/tay-son/characters/ngo-thi-nham-full.png"
+      }
+    },
+    {
+      "id": "dang-tien-dong",
+      "name": {
+        "vi": "Đặng Tiến Đông",
+        "en": "Đặng Tiến Đông"
+      },
+      "epithet": {
+        "vi": "Đô đốc Tây Sơn",
+        "en": "Tây Sơn commander"
+      },
+      "bio": {
+        "vi": "Sinh năm 1738 ở Phú Xuyên (nay thuộc Hà Nội), con một vị quận công thời Lê – Trịnh. Ông từng làm quan cho nhà Lê – Trịnh, rồi theo Tây Sơn; một đạo sắc năm 1787 phong ông làm Đô đốc Đồng tri. Nhà sử học Phan Huy Lê cho rằng ông chính là “Đô đốc Long”, người chỉ huy cánh quân đánh đồn Khương Thượng ở Đống Đa đầu năm 1789. Ý kiến khác cho rằng đó là Đặng Văn Long hoặc một tướng khác, nên đến nay vẫn chưa xác định được. Năm mất của ông không rõ.",
+        "en": "Born in 1738 in Phú Xuyên (in today's Hà Nội), the son of a duke of the Lê–Trịnh era. He held office under the Lê–Trịnh before joining the Tây Sơn; a decree of 1787 gave him the rank of Đô đốc Đồng tri. The historian Phan Huy Lê argued that he was \"Đô đốc Long\", the commander who attacked the Khương Thượng fort at Đống Đa in early 1789. Others say it was Đặng Văn Long or another general, and the question is still unsettled. The year of his death is unknown."
+      },
+      "lifespan": {
+        "vi": "1738 – không rõ",
+        "en": "1738 – unknown"
+      },
+      "avatar": {
+        "id": "dang-tien-dong-avatar",
+        "type": "image",
+        "flagship": "people/dang-tien-dong/avatar.png",
+        "reduced": "people/dang-tien-dong/avatar.png"
+      },
+      "fullBody": {
+        "id": "dang-tien-dong-full",
+        "type": "image",
+        "flagship": "people/dang-tien-dong/full.png",
+        "reduced": "people/dang-tien-dong/full.png"
       }
     },
     {
