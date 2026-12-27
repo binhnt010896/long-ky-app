@@ -64,6 +64,13 @@ final nguyenSoldierSpear = SpriteSet(
   Vector2(112, 48),
 );
 
+/// Taller than the others, for the raised staff.
+final nguyenSoldierMage = SpriteSet(
+  'soldier-nguyen-mage',
+  0.38,
+  Vector2(112, 64),
+);
+
 /// Heroes on foot with their own sheets, by hero id. Khánh Dư's is taller, for
 /// the raised sabre.
 final heroFootSets = {
@@ -73,16 +80,28 @@ final heroFootSets = {
   'tran-nhan-tong': SpriteSet('hero-tran-nhan-tong', 0.35, Vector2(144, 72)),
   'tran-quang-khai': SpriteSet('hero-tran-quang-khai', 0.35, Vector2(144, 72)),
   'tran-nhat-duat': SpriteSet('hero-tran-nhat-duat', 0.35, Vector2(144, 72)),
+  'tran-quoc-toan': SpriteSet('hero-tran-quoc-toan', 0.35, Vector2(144, 72)),
+};
+
+/// Heroes on horseback with their own sheets, by hero id.
+final heroMountedSets = {
+  'tran-quoc-toan': heroMounted,
+  'tran-nhat-duat': SpriteSet(
+    'hero-tran-nhat-duat-mounted',
+    0.45,
+    Vector2(176, 96),
+  ),
 };
 
 final allSpriteSets = [
   ...heroFootSets.values,
-  heroMounted,
+  ...heroMountedSets.values,
   soldierFoot,
   soldierMounted,
   tranSoldierFoot,
   nguyenSoldierFoot,
   nguyenSoldierSpear,
+  nguyenSoldierMage,
   nguyenSoldierMounted,
 ];
 
@@ -92,9 +111,8 @@ SpriteSet soldierSetFor(Unit u) {
     return u.side == Side.player ? soldierMounted : nguyenSoldierMounted;
   }
   if (u.side == Side.player) return tranSoldierFoot;
-  // Enemy officers (Thuật sĩ) have no sheet of their own yet.
   return switch (u.binhChung) {
-    BinhChung.thuatSi => soldierFoot,
+    BinhChung.thuatSi => nguyenSoldierMage,
     BinhChung.thuongBinh => nguyenSoldierSpear,
     _ => nguyenSoldierFoot,
   };
@@ -142,27 +160,18 @@ List<FigureSpot> troopLayout(Unit u) {
         ];
 }
 
-/// Every hero on foot except Trần Quốc Toản, who has his own sheet mounted.
-/// The rest (Trần Quốc Toản on foot, Trần Nhật Duật mounted) borrow a
-/// recoloured one until their sheets are generated.
-bool hasOwnSprite(Unit u) => isMounted(u)
-    ? u.def.id == 'tran-quoc-toan'
-    : heroFootSets.containsKey(u.def.id);
+/// The sheet drawn for this hero in this form, if there is one yet.
+SpriteSet? _ownSet(Unit u) =>
+    (isMounted(u) ? heroMountedSets : heroFootSets)[u.def.id];
 
-/// The sprite set for a unit's hero figure.
+/// The sprite set for a unit's hero figure; heroes without a sheet of their
+/// own borrow one.
 SpriteSet heroSetFor(Unit u) =>
-    isMounted(u) ? heroMounted : heroFootSets[u.def.id] ?? heroFoot;
+    _ownSet(u) ?? (isMounted(u) ? heroMounted : heroFoot);
 
 /// Colour filter for a hero figure; null keeps the sprite as drawn.
-ColorFilter? heroFilter(Unit u) {
-  if (hasOwnSprite(u)) return null;
-  final tint = switch (u.def.id) {
-    'tran-quoc-toan' => const Color(0xFFFFE0C8),
-    'tran-nhat-duat' => const Color(0xFFE6CCFF),
-    _ => const Color(0xFFFFFFFF),
-  };
-  return troopFilter(tint, 0.15);
-}
+ColorFilter? heroFilter(Unit u) =>
+    _ownSet(u) == null ? troopFilter(const Color(0xFFFFFFFF), 0.15) : null;
 
 /// Colour filter for rank-and-file soldiers: duller than heroes, tinted by
 /// army, so the hero stands out in the squad.
@@ -171,16 +180,14 @@ ColorFilter? soldierFilter(Unit u) {
   if (set == tranSoldierFoot ||
       set == nguyenSoldierFoot ||
       set == nguyenSoldierSpear ||
+      set == nguyenSoldierMage ||
       set == nguyenSoldierMounted) {
     return null; // drawn as soldiers
   }
   if (u.side == Side.player) {
     return troopFilter(const Color(0xFFFFD9BE), 0.55);
   }
-  final tint = u.binhChung == BinhChung.thuatSi
-      ? const Color(0xFFC79BFF)
-      : const Color(0xFFA6BAF0);
-  return troopFilter(tint, 0.6);
+  return troopFilter(const Color(0xFFA6BAF0), 0.6);
 }
 
 /// Desaturates by [desat] (0..1), then multiplies by [tint].

@@ -1,13 +1,14 @@
 """Cut a generated 4x2 sprite sheet into game-size sprites and measure them.
 
-Usage: python3 process.py <sheet.png> <out_dir> <canvas_w> <canvas_h> <target_h> [feet_x_frac]
+Usage: python3 process.py <sheet.png> <out_dir> <canvas_w> <canvas_h> <target_h> [feet_x_frac] [colours]
 
 - Keys out the magenta background (and its anti-aliased mixes).
 - Removes drawn grid lines and ground lines.
 - Assigns each connected shape to the frame whose cell holds its centre, so a
   sword or spear drawn past its cell stays with its own frame.
 - Scales every frame by one factor (set by the idle height), anchors the feet,
-  quantizes all frames to one shared 32-colour palette.
+  quantizes all frames to one shared 32-colour palette (more
+  if a small bright part, such as a steel tip, takes on the skin colour).
 - Writes frames, a 1x sheet, a 4x preview, idle/attack GIFs, and a report.
 - Also builds an "idle-from-one-frame" loop: frame 0 with the upper body
   bobbing 1 px, to compare against the model's own idle frames.
@@ -20,6 +21,7 @@ from scipy import ndimage
 src, out = sys.argv[1], sys.argv[2]
 CW, CH, TARGET_H = int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 FEET_X = float(sys.argv[6]) if len(sys.argv) > 6 else 0.4
+COLOURS = int(sys.argv[7]) if len(sys.argv) > 7 else 32
 os.makedirs(out, exist_ok=True)
 
 im = Image.open(src).convert("RGB")
@@ -105,11 +107,11 @@ def bob(frame, dy):
     return Image.fromarray(a)
 sprites += [bob(sprites[0], d) for d in (0, 1, 1, 0)]  # frames 8..11
 
-# shared 32-colour palette over every frame
+# shared palette over every frame
 strip = Image.new("RGBA", (CW * len(sprites), CH))
 for i, s in enumerate(sprites):
     strip.alpha_composite(s, (i * CW, 0))
-q = strip.convert("RGB").quantize(colors=32, method=Image.Quantize.MEDIANCUT).convert("RGB")
+q = strip.convert("RGB").quantize(colors=COLOURS, method=Image.Quantize.MEDIANCUT).convert("RGB")
 q.putalpha(strip.getchannel("A"))
 sprites = [q.crop((i * CW, 0, (i + 1) * CW, CH)) for i in range(len(sprites))]
 for i, s in enumerate(sprites[:8]):

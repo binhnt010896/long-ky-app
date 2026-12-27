@@ -1,6 +1,6 @@
 """Trims the generated effects and brings them to one loudness (macOS, numpy).
 
-    /usr/bin/python3 docs/battle/sound/level_sfx.py
+    /usr/bin/python3 docs/battle/sound/level_sfx.py [name ...]
 
 Reads raw/*.wav, writes apps/battle_proto/assets/audio/<name>.m4a. Each effect
 starts on its hit, and its loudest 50 ms sits at TARGET dBFS, so a volume in
@@ -10,6 +10,7 @@ import glob
 import os
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 
@@ -20,9 +21,9 @@ OUT = os.path.join(HERE, "../../../apps/battle_proto/assets/audio")
 RATE = 44100
 TARGET = -9.0
 # Sounds that should sit lower than a hit, and how much of each to keep (s).
-OFFSET = {"click": -6, "tide": -3, "heal": -2, "defeat": -1}
+OFFSET = {"click": -6, "tide": -3, "heal": -2, "morale": -4, "defeat": -1}
 KEEP = {"slash": 0.6, "clash": 0.7, "spear": 0.7, "shield": 0.6, "click": 0.2,
-        "bind": 0.8, "defeat": 0.9, "stakes": 1.2, "hooves": 1.0, "morale": 1.3}
+        "bind": 0.8, "defeat": 0.9, "stakes": 1.2, "hooves": 1.0}
 
 
 def read(path):
@@ -44,6 +45,8 @@ def loudness(x, win=RATE // 20):
 with tempfile.TemporaryDirectory() as tmp:
     for src in sorted(glob.glob(f"{HERE}/raw/*.wav")):
         name = os.path.basename(src)[:-4]
+        if sys.argv[1:] and name not in sys.argv[1:]:
+            continue
         flat = f"{tmp}/{name}.wav"
         subprocess.run(["afconvert", "-f", "WAVE", "-d", f"LEI16@{RATE}", "-c", "1", src, flat], check=True)
         x = read(flat).copy()
