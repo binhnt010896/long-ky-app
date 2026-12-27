@@ -8,6 +8,7 @@ const meta = {
   binhChung: [],
   gearSlots: [],
   damageTypes: [],
+  fields: [],
   statuses: [],
   stagesPerChapter: 20,
 };

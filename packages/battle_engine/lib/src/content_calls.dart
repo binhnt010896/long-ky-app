@@ -6,6 +6,7 @@ library;
 
 import 'codec.dart';
 import 'drops.dart' show stagesPerChapter;
+import 'field.dart';
 import 'gear.dart';
 import 'simulate.dart';
 import 'status.dart';
@@ -98,6 +99,7 @@ abstract final class ContentCalls {
     'classes': _opts(HeroClass.values, (c) => c.label),
     'binhChung': _opts(BinhChung.values, (b) => b.label),
     'gearSlots': _opts(GearSlot.values, (s) => s.label),
+    'fields': _opts(FieldKind.values, (f) => f.label),
     'damageTypes': _opts(DamageType.values, (d) => d.label),
     'statuses': [
       for (final s in StatusKind.values)

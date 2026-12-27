@@ -4,6 +4,7 @@ library;
 import 'dart:math';
 
 import 'events.dart';
+import 'field.dart';
 import 'skill.dart';
 import 'status.dart';
 import 'types.dart';
@@ -26,9 +27,13 @@ double binhChungModifier(BinhChung attacker, BinhChung defender) {
 }
 
 class Battle {
-  Battle({required List<Unit> player, required List<Unit> enemy, int seed = 1})
-    : units = List.unmodifiable([...player, ...enemy]),
-      _rng = Random(seed) {
+  Battle({
+    required List<Unit> player,
+    required List<Unit> enemy,
+    int seed = 1,
+    this.field = FieldKind.plain,
+  }) : units = List.unmodifiable([...player, ...enemy]),
+       _rng = Random(seed) {
     for (final u in units) {
       if (u.def.passive == Passive.startEnergy20) u.energy = 20;
       // A little jitter so equal speeds don't always tie the same way.
@@ -39,6 +44,7 @@ class Battle {
   }
 
   final List<Unit> units;
+  final FieldKind field;
   final Random _rng;
 
   /// Events up to the first turn, for example a stun from nothing (empty in
@@ -70,6 +76,9 @@ class Battle {
   /// The current round, from 1 to [maxRounds].
   int get round => roundAt(clock);
 
+  /// The tide this round, or null away from a river.
+  Tide? get tide => field == FieldKind.river ? Tide.at(round) : null;
+
   /// Battles stop at this many actions and count as a loss for the player,
   /// so a stalemate can't run forever.
   static const actionLimit = 300;
@@ -92,6 +101,7 @@ class Battle {
   double speedOf(Unit u) {
     var s = u.stats.speed.toDouble();
     if (alliesOf(u).any((a) => a.def.passive == Passive.commander)) s *= 1.05;
+    if (u.side == Tide.fleet && (tide?.low ?? false)) s *= Tide.lowTideSpeed;
     return s;
   }
 
@@ -330,6 +340,9 @@ class Battle {
     dmg *= mod;
     if (actor.has(StatusKind.moraleUp)) dmg *= 1.2;
     if (actor.has(StatusKind.moraleDown)) dmg *= 0.8;
+    if (actor.side == Tide.fleet && (tide?.high ?? false)) {
+      dmg *= Tide.highTideDamage;
+    }
     final crit = _rng.nextDouble() < actor.stats.crit;
     if (crit) dmg *= 1.5;
     dmg *= empower;
@@ -496,10 +509,14 @@ class Battle {
       }
       final before = round;
       clock += elapsed;
-      if (round != before) ev.add(RoundStarted(round));
       for (final u in alive) {
         u.av -= elapsed;
       }
+      for (var r = before + 1; r <= round; r++) {
+        _startRound(r, ev);
+      }
+      // The stakes may have ended the battle or felled whoever was next.
+      if (!next.alive || _winner != null) continue;
       if (_startTurn(next, ev)) {
         _current = next;
         next.switchedThisTurn = false;
@@ -507,6 +524,24 @@ class Battle {
         return;
       }
       if (next.alive) next.av = _fullTurn(next);
+    }
+  }
+
+  void _startRound(int r, List<BattleEvent> ev) {
+    ev.add(RoundStarted(r));
+    if (field != FieldKind.river) return;
+    final tide = Tide.at(r);
+    ev.add(TideChanged(tide));
+    if (!tide.turning) return;
+    final struck = aliveOn(Tide.fleet).toList();
+    ev.add(StakesStruck(struck));
+    for (final u in struck) {
+      _takeDamage(
+        u,
+        (u.maxHp * Tide.stakesShare).round(),
+        ev,
+        type: DamageType.physical,
+      );
     }
   }
 

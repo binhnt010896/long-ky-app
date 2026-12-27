@@ -5,7 +5,8 @@
     "number": 5,
     "name": "Màn 5 · Sông Bạch Đằng, 1288",
     "intro": "Ô Mã Nhi dẫn hạm đội Nguyên rút về theo sông Bạch Đằng. Nước triều sắp rút.",
-    "enemyPower": 1.57,
+    "field": "river",
+    "enemyPower": 1.66,
     "enemies": [
       {
         "unit": "bo-binh-nguyen",

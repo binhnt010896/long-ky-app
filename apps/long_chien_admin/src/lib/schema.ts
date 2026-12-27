@@ -17,6 +17,7 @@ export interface Meta {
   binhChung: Opt[];
   gearSlots: Opt[];
   damageTypes: Opt[];
+  fields: Opt[];
   statuses: (Opt & { buff: boolean })[];
   stagesPerChapter: number;
 }
@@ -348,6 +349,7 @@ export const stages: Collection = {
     num('number', 'Màn số', { integer: true, help: '1–20. Màn 5, 10, 15, 20 là màn boss' }),
     text('name', 'Tên'),
     text('intro', 'Lời dẫn', { multiline: true }),
+    choice('field', 'Chiến trường', (c) => c.meta.fields.filter((f) => f.value !== 'plain'), { noneLabel: 'Đồng bằng' }),
     num('enemyPower', 'Sức mạnh địch', { help: 'Nhân mọi chỉ số địch. Dùng Mô phỏng để chỉnh' }),
     {
       kind: 'list',

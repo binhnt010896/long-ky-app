@@ -2,6 +2,7 @@
 library;
 
 import 'drops.dart';
+import 'field.dart';
 import 'gear.dart';
 import 'types.dart';
 import 'unit.dart';
@@ -22,6 +23,7 @@ class StageDef {
     required this.chapter,
     required this.number,
     this.enemyPower = 1.0,
+    this.field = FieldKind.plain,
     this.drops = const [],
   });
   final String id;
@@ -38,6 +40,9 @@ class StageDef {
 
   /// Multiplies every enemy's stats; the main difficulty dial per stage.
   final double enemyPower;
+
+  /// Where the battle is fought; decides its special rule.
+  final FieldKind field;
   final String name;
   final String intro;
   final List<StageSlot> enemies;

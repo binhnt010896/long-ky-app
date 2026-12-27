@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import 'drops.dart';
+import 'field.dart';
 import 'gear.dart';
 import 'skill.dart';
 import 'stage.dart';
@@ -319,6 +320,7 @@ Map<String, Object?> stageToJson(StageDef s) => {
   'number': s.number,
   'name': s.name,
   'intro': s.intro,
+  if (s.field != FieldKind.plain) 'field': s.field.name,
   'enemyPower': s.enemyPower,
   'enemies': [
     for (final e in s.enemies)
@@ -708,6 +710,9 @@ class _Reader {
       chapter: chapter,
       number: number,
       enemyPower: power,
+      field: m['field'] == null
+          ? FieldKind.plain
+          : FieldKind.values.byName(_req(m, 'field')),
       enemies: enemies,
       drops: drops,
     );

@@ -60,6 +60,7 @@ SimResult simulateStage(
         power: enemyPower ?? stage.enemyPower,
       ),
       seed: seed,
+      field: stage.field,
     );
     while (!b.isOver) {
       ai.play(b, ai.choose(b));

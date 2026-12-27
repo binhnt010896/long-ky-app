@@ -1,6 +1,7 @@
 /// What happened during a battle, in order, for the UI to animate.
 library;
 
+import 'field.dart';
 import 'skill.dart';
 import 'status.dart';
 import 'types.dart';
@@ -142,4 +143,17 @@ class BattleEnded extends BattleEvent {
 class RoundStarted extends BattleEvent {
   const RoundStarted(this.round);
   final int round;
+}
+
+/// The tide moved with the new round (river battles only).
+class TideChanged extends BattleEvent {
+  const TideChanged(this.tide);
+  final Tide tide;
+}
+
+/// The falling tide bares the stakes under the fleet. The [Damaged] events
+/// that follow, with no source, are the stakes.
+class StakesStruck extends BattleEvent {
+  const StakesStruck(this.targets);
+  final List<Unit> targets;
 }

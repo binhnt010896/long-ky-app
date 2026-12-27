@@ -4,6 +4,7 @@ library;
 export 'src/ai.dart';
 export 'src/battle.dart';
 export 'src/events.dart';
+export 'src/field.dart';
 export 'src/drops.dart';
 export 'src/gear.dart';
 export 'src/codec.dart';

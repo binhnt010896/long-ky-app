@@ -14,6 +14,8 @@ dependencies:
   battle_engine:
     path: ../../packages/battle_engine
   flame: ^1.38.2
+  flame_audio: ^2.12.2
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -27,10 +29,16 @@ flutter:
     - assets/images/sprites/soldier-tran-foot/
     - assets/images/sprites/soldier-nguyen-foot/
     - assets/images/sprites/soldier-nguyen-mounted/
+    - assets/images/sprites/soldier-nguyen-spear/
     - assets/images/sprites/hero-o-ma-nhi/
+    - assets/images/sprites/hero-tran-khanh-du/
+    - assets/images/sprites/hero-tran-nhan-tong/
+    - assets/images/sprites/hero-tran-quang-khai/
+    - assets/images/sprites/hero-tran-nhat-duat/
     - assets/images/backgrounds/
     - assets/images/sprites/soldier-mounted/
     - assets/images/sprites/hero-foot/
     - assets/images/sprites/hero-mounted/
     - assets/images/vfx/
+    - assets/audio/
     - assets/long_chien/

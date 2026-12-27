@@ -42,12 +42,16 @@ class _BattleProtoAppState extends State<BattleProtoApp> {
       ),
       home: Scaffold(
         backgroundColor: const Color(0xFF15121C),
-        body: GameWidget<BattleGame>(
-          game: _game,
-          overlayBuilderMap: {'hud': (context, game) => Hud(game)},
-          initialActiveOverlays: const ['hud'],
-          loadingBuilder: (_) =>
-              const Center(child: CircularProgressIndicator()),
+        // Browsers hold sound back until the first tap.
+        body: Listener(
+          onPointerUp: (_) => _game.audio.unlock(),
+          child: GameWidget<BattleGame>(
+            game: _game,
+            overlayBuilderMap: {'hud': (context, game) => Hud(game)},
+            initialActiveOverlays: const ['hud'],
+            loadingBuilder: (_) =>
+                const Center(child: CircularProgressIndicator()),
+          ),
         ),
       ),
     );

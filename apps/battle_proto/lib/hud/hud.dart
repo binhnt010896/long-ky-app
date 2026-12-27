@@ -1,12 +1,15 @@
 import 'package:battle_engine/battle_engine.dart';
 
 import '../content.dart';
+
 import 'package:flutter/material.dart';
 
+import '../game/audio.dart';
 import '../game/battle_game.dart';
 import '../game/look.dart';
 import 'describe.dart';
 import 'gear_panel.dart';
+import 'settings_panel.dart';
 
 const _panel = Color(0xE01B1724);
 const _ink = Color(0xFFF5F0E6);
@@ -115,6 +118,10 @@ class _TopBar extends StatelessWidget {
                   _RoundTag(game.battle.round),
                 ],
               ),
+              if (game.battle.tide != null) ...[
+                const SizedBox(height: 5),
+                _TideMeter(game.battle.tide!),
+              ],
             ],
           ),
         ),
@@ -148,12 +155,18 @@ class _TopBar extends StatelessWidget {
                 ),
                 onPressed: game.battle.isOver
                     ? null
-                    : () => game.setPaused(!game.hud.paused),
+                    : () {
+                        game.audio.play(Sfx.click);
+                        game.setPaused(!game.hud.paused);
+                      },
               ),
               _Toggle(
                 label: '×2',
                 on: game.hud.fast,
-                onTap: () => game.setFast(!game.hud.fast),
+                onTap: () {
+                  game.audio.play(Sfx.click);
+                  game.setFast(!game.hud.fast);
+                },
               ),
               IconButton(
                 tooltip: 'Trang bị',
@@ -164,6 +177,7 @@ class _TopBar extends StatelessWidget {
                   size: 20,
                 ),
                 onPressed: () async {
+                  game.audio.play(Sfx.click);
                   final next = await showGearPanel(
                     context,
                     game.gear,
@@ -177,6 +191,15 @@ class _TopBar extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.refresh, color: _muted, size: 20),
                 onPressed: game.restart,
+              ),
+              IconButton(
+                tooltip: 'Cài đặt',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.settings, color: _muted, size: 20),
+                onPressed: () {
+                  game.audio.play(Sfx.click);
+                  showSettingsPanel(context, game.audio);
+                },
               ),
               IconButton(
                 tooltip: 'Nhật ký',
@@ -217,6 +240,65 @@ class _RoundTag extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w800,
         ),
+      ),
+    );
+  }
+}
+
+/// Where the tide stands: one bar per level, and how long until the stakes.
+class _TideMeter extends StatelessWidget {
+  const _TideMeter(this.tide);
+  final Tide tide;
+
+  static const _water = Color(0xFF7FD6F2);
+
+  static String _pct(double v) => '${((v - 1).abs() * 100).round()}%';
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = tide.turning
+        ? ('Triều rút: cọc đâm thuyền!', _gold)
+        : tide.high
+        ? ('Triều cao · địch mạnh', _water)
+        : tide.low
+        ? ('Triều thấp · địch chậm', _gold)
+        : ('Triều lên · cọc sau ${tide.roundsToStakes} lượt', _water);
+    return Tooltip(
+      message:
+          'Triều lên 3 lượt rồi rút 3 lượt.\n'
+          'Triều cao: địch gây thêm ${_pct(Tide.highTideDamage)} sát thương.\n'
+          'Bắt đầu rút: cọc lấy ${(Tide.stakesShare * 100).round()}% '
+          'máu tối đa của mọi quân địch.\n'
+          'Triều thấp: địch chậm đi ${_pct(Tide.lowTideSpeed)}.',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            tide.falling ? Icons.south : Icons.north,
+            size: 12,
+            color: color,
+          ),
+          const SizedBox(width: 3),
+          for (var i = 1; i <= Tide.maxLevel; i++)
+            Container(
+              width: 12,
+              height: 7,
+              margin: const EdgeInsets.only(right: 2),
+              decoration: BoxDecoration(
+                color: i <= tide.level ? _water : const Color(0x33FFFFFF),
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

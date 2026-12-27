@@ -12,6 +12,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/foundation.dart';
 
+import 'audio.dart';
 import 'background.dart';
 import 'look.dart';
 import 'unit_view.dart';
@@ -59,6 +60,8 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   final double slow;
   final bool fullEnergy;
   final hud = HudState();
+  final audio = GameAudio();
+  final _river = RiverBackground();
 
   /// What each hero wears, by hero id. Changed in the gear panel.
   Map<String, Loadout> gear = content.starterGear();
@@ -88,6 +91,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   /// The action being animated, and what it has already shown.
   SkillDef? _skill;
   bool _landed = false;
+  bool _clash = false;
   final _shown = <(Unit, VfxSheet)>{};
 
   @override
@@ -101,11 +105,14 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       for (final set in allSpriteSets)
         for (final i in [0, 4, 5, 6, 7]) set.frame(i),
       for (final v in allVfx) v.image,
-      RiverBackground.image,
+      ...RiverBackground.images,
     ]);
     world
-      ..add(RiverBackground())
+      ..add(_river)
       ..add(feel);
+    await _river.loaded;
+    await audio.load();
+    unawaited(audio.start());
     await restart();
   }
 
@@ -130,7 +137,10 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         power: currentStage.enemyPower,
       ),
       seed: Random().nextInt(1 << 31),
+      field: currentStage.field,
     );
+    _river.reset(battle.tide);
+    audio.setQuiet(false);
     for (final u in battle.units) {
       if (fullEnergy) u.energy = Unit.maxEnergy;
       final v = UnitView(u);
@@ -191,6 +201,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   void setPaused(bool paused) {
     hud.paused = paused;
     paused ? pauseEngine() : resumeEngine();
+    audio.setPaused(paused);
     hud.update();
   }
 
@@ -247,6 +258,9 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       await _play(ai.play(battle, choice));
     }
     if (gen != _generation) return;
+    audio
+      ..setQuiet(true)
+      ..play(battle.winner == Side.player ? Sfx.win : Sfx.lose);
     lastDrop = null;
     if (battle.winner == Side.player) {
       lastDrop = rollDrop(currentStage, _loot);
@@ -264,8 +278,12 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
 
   Future<void> _play(List<BattleEvent> events) async {
     var i = 0;
+    // The stakes strike the whole fleet at once.
+    var stakes = false;
     while (i < events.length) {
       final e = events[i];
+      if (e is StakesStruck) stakes = true;
+      if (e is TurnStarted) stakes = false;
       if (e is ActionUsed) {
         var j = i + 1;
         while (j < events.length && events[j] is! ActionResolved) {
@@ -275,7 +293,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         i = j + 1;
         continue;
       }
-      await _show(e);
+      await _show(e, quick: stakes);
       i++;
     }
     for (final v in views.values) {
@@ -310,12 +328,14 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         ..bannerNote = ult ? skill.note : null
         ..bannerSide = a.actor.side;
       hud.update();
+      if (ult) audio.play(Sfx.ultimate);
       await wait(ult ? 0.9 : 0.45);
     }
 
     final hitsEnemies = skill.target.hitsEnemies;
     final melee = hitsEnemies && a.actor.binhChung != BinhChung.thuatSi;
     if (melee && a.targets.isNotEmpty) {
+      if (a.actor.binhChung == BinhChung.kyBinh) audio.play(Sfx.hooves);
       // Speeds up into contact; the hit-stop then holds it there.
       await actor.moveTo(
         _strikePoint(a.actor, a.targets),
@@ -336,6 +356,15 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       hud.update();
     }
     await wait(0.15);
+  }
+
+  /// What a blow from [src] sounds like. Blades take turns, so a long fight
+  /// doesn't repeat one sound.
+  Sfx _hitSound(Unit src, bool spirit) {
+    if (spirit) return Sfx.spirit;
+    if (src.binhChung == BinhChung.thuongBinh) return Sfx.spear;
+    if (!_landed) _clash = !_clash;
+    return _clash ? Sfx.clash : Sfx.slash;
   }
 
   /// Where a melee attacker stands to hit [targets].
@@ -371,6 +400,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
             e.target,
             flip: src.side == Side.enemy,
           );
+          audio.play(e.crit ? Sfx.crit : _hitSound(src, spirit));
           final slot = _skill?.slot;
           if (!_landed || e.crit) {
             _land(
@@ -421,11 +451,13 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         await wait(quick ? 0.05 : 0.35);
       case Healed():
         _fx(vfxHeal, e.target);
+        audio.play(Sfx.heal);
         final v = views[e.target]!..heal(e.amount);
         _float('+${e.amount}', _above(v), const Color(0xFF81C784));
         await wait(0.05);
       case ShieldGained():
         _fx(vfxShield, e.target);
+        audio.play(Sfx.shield);
         _float(
           'Khiên',
           _above(views[e.target]!),
@@ -437,8 +469,10 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         switch (e.kind) {
           case StatusKind.stun || StatusKind.energyLock:
             _fx(vfxBind, e.target);
+            audio.play(Sfx.bind);
           case StatusKind.moraleUp || StatusKind.empowered:
             _fx(vfxMorale, e.target);
+            audio.play(Sfx.morale);
           default:
         }
         final (_, color) = statusBadge(e.kind);
@@ -490,6 +524,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       case Defeated():
         _log('${e.unit.name} ngã xuống');
         _fx(vfxDefeat, e.unit);
+        audio.play(Sfx.defeat);
         views[e.unit]!
           ..shownHp = 0
           ..fadeOut();
@@ -514,6 +549,35 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
           );
         }
         hud.update();
+      case TideChanged(:final tide):
+        _river.flowTo(tide);
+        audio.play(Sfx.tide);
+        if (tide.high) {
+          _log('Triều cao: quân Nguyên mạnh hơn');
+          _float(
+            'Triều cao!',
+            Vector2(worldWidth / 2, 140),
+            const Color(0xFF7FD6F2),
+            size: 14,
+          );
+          await wait(0.3);
+        } else if (tide.low && tide.level == 1) {
+          _log('Triều thấp: quân Nguyên chậm lại');
+        }
+      case StakesStruck():
+        _shown.clear();
+        _log('Triều rút! Cọc nhọn đâm thủng thuyền giặc');
+        _float(
+          'Triều rút!',
+          Vector2(worldWidth / 2, 130),
+          const Color(0xFFF2C14E),
+          size: 20,
+        );
+        await wait(0.5);
+        audio.play(Sfx.stakes);
+        _river.wreck();
+        _land(HitPower.ultimate, Vector2(655, 200));
+        await wait(0.15);
       case TurnStarted(ultimate: true):
         // A full bar fires straight away, out of turn.
         _float(

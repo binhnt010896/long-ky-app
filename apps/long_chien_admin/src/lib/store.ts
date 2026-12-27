@@ -33,7 +33,7 @@ interface State extends Ctx {
   simulate: (stage: string, drafts: Record<string, Json>, gearLevel?: number) => Promise<SimResult>;
 }
 
-const emptyMeta: Meta = { tiers: [], classes: [], binhChung: [], gearSlots: [], damageTypes: [], statuses: [], stagesPerChapter: 20 };
+const emptyMeta: Meta = { tiers: [], classes: [], binhChung: [], gearSlots: [], damageTypes: [], fields: [], statuses: [], stagesPerChapter: 20 };
 
 export const useStore = create<State>((set, get) => ({
   files: {},
