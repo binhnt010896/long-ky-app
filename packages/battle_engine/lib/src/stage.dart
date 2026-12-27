@@ -14,6 +14,29 @@ class StageSlot {
   final BinhChung? binhChung;
 }
 
+/// The card shown after a won battle: what really happened there. The campaign
+/// is its own branch of history, so this is where players learn the real one.
+class HistoryCard {
+  const HistoryCard({
+    required this.title,
+    required this.result,
+    required this.text,
+    required this.source,
+  });
+
+  /// Where and when.
+  final String title;
+
+  /// Who really won.
+  final String result;
+
+  /// How it went, short enough to read in about 20 seconds.
+  final String text;
+
+  /// The work the facts were read in. Every card must name one.
+  final String source;
+}
+
 class StageDef {
   const StageDef({
     required this.id,
@@ -25,6 +48,7 @@ class StageDef {
     this.enemyPower = 1.0,
     this.field = FieldKind.plain,
     this.drops = const [],
+    this.history,
   });
   final String id;
   final int chapter;
@@ -45,6 +69,9 @@ class StageDef {
   final FieldKind field;
   final String name;
   final String intro;
+
+  /// What really happened, or null while nobody has written it.
+  final HistoryCard? history;
   final List<StageSlot> enemies;
 }
 

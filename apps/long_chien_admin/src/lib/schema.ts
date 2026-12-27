@@ -349,6 +349,20 @@ export const stages: Collection = {
     num('number', 'Màn số', { integer: true, help: '1–20. Màn 5, 10, 15, 20 là màn boss' }),
     text('name', 'Tên'),
     text('intro', 'Lời dẫn', { multiline: true }),
+    {
+      kind: 'object',
+      key: 'history',
+      label: 'Thẻ sử thật (hiện sau khi thắng)',
+      help: 'Chuyện thật đã xảy ra, đọc trong khoảng 20 giây. Chỉ ghi điều đã đọc trong nguồn; không chắc thì ghi "không rõ" hoặc bỏ qua',
+      optional: true,
+      template: () => ({ title: '', result: '', text: '', source: '' }),
+      fields: [
+        text('title', 'Ở đâu, khi nào'),
+        text('result', 'Thực tế ai thắng'),
+        text('text', 'Diễn biến', { multiline: true }),
+        text('source', 'Nguồn', { help: 'Bắt buộc: tên sách, quyển' }),
+      ],
+    },
     choice('field', 'Chiến trường', (c) => c.meta.fields.filter((f) => f.value !== 'plain'), { noneLabel: 'Đồng bằng' }),
     num('enemyPower', 'Sức mạnh địch', { help: 'Nhân mọi chỉ số địch. Dùng Mô phỏng để chỉnh' }),
     {

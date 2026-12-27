@@ -95,6 +95,26 @@ void main() {
       expect(errors(f), contains(contains('already has a stage 5')));
     });
 
+    test('a history card without a source is an error', () {
+      final f = edit((f) {
+        final stage = (f['stages']! as List).first as Map;
+        (stage['history'] as Map)['source'] = ' ';
+      });
+      expect(errors(f), contains(contains('history card has no source')));
+    });
+
+    test('a stage without a history card is only a warning', () {
+      final f = edit((f) {
+        ((f['stages']! as List).first as Map).remove('history');
+      });
+      final r = GameData.readContent(f);
+      expect(r.data, isNotNull);
+      expect(
+        r.issues.where((i) => !i.error).map((i) => i.message),
+        contains('no history card'),
+      );
+    });
+
     test('a sixth starter is only a warning', () {
       final f = edit((f) {
         final hd = (f['heroes']! as List).firstWhere(

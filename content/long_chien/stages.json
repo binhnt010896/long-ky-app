@@ -5,6 +5,12 @@
     "number": 5,
     "name": "Màn 5 · Sông Bạch Đằng, 1288",
     "intro": "Ô Mã Nhi dẫn hạm đội Nguyên rút về theo sông Bạch Đằng. Nước triều sắp rút.",
+    "history": {
+      "title": "Sông Bạch Đằng, mồng 8 tháng 3 âm lịch, 1288",
+      "result": "Đại Việt thắng",
+      "text": "Hưng Đạo Vương cho đóng cọc sẵn dưới sông, phủ cỏ lên che. Lúc triều lên, quân ta khiêu chiến rồi giả thua, nhử thuyền Nguyên đuổi theo. Nước rút, thuyền Nguyên mắc cạn hết; quân ta thu hơn 400 chiếc. Đỗ Hành bắt được Ô Mã Nhi, dâng lên Thượng hoàng. Thượng hoàng mời ông ta ngồi cùng, trò chuyện và uống rượu.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
     "field": "river",
     "enemyPower": 1.66,
     "enemies": [

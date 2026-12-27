@@ -739,46 +739,105 @@ class _Result extends StatelessWidget {
     return ColoredBox(
       color: const Color(0x99000000),
       child: Center(
-        child: _Box(
-          border: won ? _gold : const Color(0xFF8C8C8C),
-          padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                won ? 'Chiến thắng' : 'Thất bại',
-                style: TextStyle(
-                  color: won ? _gold : _ink,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
+        // Scrolls when the window is too short for the card and the loot.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: _Box(
+            border: won ? _gold : const Color(0xFF8C8C8C),
+            padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  won ? 'Chiến thắng' : 'Thất bại',
+                  style: TextStyle(
+                    color: won ? _gold : _ink,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                timedOut
-                    ? 'Hết ${Battle.maxRounds} lượt mà chưa phá được địch'
-                    : 'Lượt ${game.battle.round}/${Battle.maxRounds}'
-                          '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
-                style: const TextStyle(color: _muted, fontSize: 13),
-              ),
-              if (won) ...[
-                const SizedBox(height: 10),
-                const Text(
-                  'Bạch Đằng, 1288: nước triều rút, thuyền Nguyên mắc cọc,\n'
-                  'Ô Mã Nhi bị bắt sống.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: _ink, fontSize: 13),
+                const SizedBox(height: 6),
+                Text(
+                  timedOut
+                      ? 'Hết ${Battle.maxRounds} lượt mà chưa phá được địch'
+                      : 'Lượt ${game.battle.round}/${Battle.maxRounds}'
+                            '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
+                  style: const TextStyle(color: _muted, fontSize: 13),
                 ),
-                const SizedBox(height: 12),
-                _Loot(game: game),
+                if (won) ...[
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      if (currentStage.history case final h?) _History(h),
+                      _Loot(game: game),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: game.restart,
+                  child: Text(won ? 'Đánh lại để săn đồ' : 'Đánh lại'),
+                ),
               ],
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: game.restart,
-                child: Text(won ? 'Đánh lại để săn đồ' : 'Đánh lại'),
-              ),
-            ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What really happened at this battle.
+class _History extends StatelessWidget {
+  const _History(this.card);
+  final HistoryCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 360,
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFE3C8),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Color(0xFF2B2118), fontSize: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Chuyện thật trong sử',
+              style: TextStyle(
+                color: Color(0xFF9A2B22),
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              card.title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+            Text(
+              card.result,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(card.text, style: const TextStyle(height: 1.45)),
+            const SizedBox(height: 8),
+            Text(
+              'Nguồn: ${card.source}',
+              style: const TextStyle(
+                color: Color(0xFF6B5A45),
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
         ),
       ),
     );

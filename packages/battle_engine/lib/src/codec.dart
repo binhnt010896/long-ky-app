@@ -320,6 +320,13 @@ Map<String, Object?> stageToJson(StageDef s) => {
   'number': s.number,
   'name': s.name,
   'intro': s.intro,
+  if (s.history case final h?)
+    'history': {
+      'title': h.title,
+      'result': h.result,
+      'text': h.text,
+      'source': h.source,
+    },
   if (s.field != FieldKind.plain) 'field': s.field.name,
   'enemyPower': s.enemyPower,
   'enemies': [
@@ -644,6 +651,22 @@ class _Reader {
     );
   }
 
+  HistoryCard? _history(Map<String, Object?>? m) {
+    if (m == null) return null;
+    String part(String key) {
+      final v = (m[key] as String?)?.trim() ?? '';
+      if (v.isEmpty) throw FormatException('the history card has no $key');
+      return v;
+    }
+
+    return HistoryCard(
+      title: part('title'),
+      result: part('result'),
+      text: part('text'),
+      source: part('source'),
+    );
+  }
+
   StageDef _stage(
     Map<String, Object?> m,
     Map<String, UnitDef> units,
@@ -707,6 +730,7 @@ class _Reader {
       id: _id(m),
       name: _name(m),
       intro: (m['intro'] as String?) ?? '',
+      history: _history(m['history'] as Map<String, Object?>?),
       chapter: chapter,
       number: number,
       enemyPower: power,
@@ -722,6 +746,7 @@ class _Reader {
     if (s.isBossStage && drops.isEmpty) {
       _warn(where, 'boss stage with no gear drops');
     }
+    if (s.history == null) _warn(where, 'no history card');
     return s;
   }
 
