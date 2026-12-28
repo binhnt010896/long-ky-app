@@ -171,5 +171,6 @@ class SkillDef {
   }
 }
 
-/// Skill power multiplier at a skill level from 1 to 100: +2% per level.
+/// What a skill level from 1 to 100 multiplies damage, bleeding, healing,
+/// shields and energy by: +2% per level.
 double skillLevelMultiplier(int level) => 1 + 0.02 * (level.clamp(1, 100) - 1);

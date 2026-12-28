@@ -284,15 +284,16 @@ class Battle {
             : 0;
         _addStatus(t, e.kind, e.turns, ev, amount: amount);
       case EnergyEffect():
+        final amount = (e.amount * lvl).round();
         switch (e.mode) {
           case EnergyMode.burn:
-            _addEnergy(t, -min(e.amount, t.energy), ev, force: true);
+            _addEnergy(t, -min(amount, t.energy), ev, force: true);
           case EnergyMode.drain:
-            final taken = min(e.amount, t.energy);
+            final taken = min(amount, t.energy);
             _addEnergy(t, -taken, ev, force: true);
             _addEnergy(actor, taken, ev);
           case EnergyMode.give:
-            _addEnergy(t, e.amount, ev);
+            _addEnergy(t, amount, ev);
         }
       case EnergyLockEffect():
         _addStatus(t, StatusKind.energyLock, e.turns, ev);

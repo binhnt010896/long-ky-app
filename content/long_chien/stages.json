@@ -1,5 +1,155 @@
 [
   {
+    "id": "tran-nguyen-01",
+    "chapter": 7,
+    "number": 1,
+    "name": "Màn 1 · Ải Nội Bàng, 1285",
+    "intro": "Thoát Hoan chia quân đánh các cửa ải biên giới. Hãy giữ lấy ải Nội Bàng.",
+    "history": {
+      "title": "Các ải biên giới, 26 tháng 12 âm lịch, năm Giáp Thân",
+      "result": "Quân Nguyên thắng",
+      "text": "Vua Nguyên sai con là Thoát Hoan đem quân, mượn cớ đi đánh Chiêm Thành để sang cướp nước ta. Thượng hoàng hỏi kế bô lão ở thềm Diên Hồng, muôn người như một đều nói: “Đánh!”. Ngày 26 tháng Chạp, giặc đánh các ải Nội Bàng, Thiết Lược, Chi Lăng. Quân ta đánh không lợi, phải lui về bến Vạn Kiếp.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "enemyPower": 1.35,
+    "level": 1,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-02",
+    "chapter": 7,
+    "number": 2,
+    "name": "Màn 2 · Vạn Kiếp, 1285",
+    "intro": "Ô Mã Nhi kéo quân đánh Vạn Kiếp, nơi quân các vương họp lại dưới quyền Hưng Đạo Vương.",
+    "history": {
+      "title": "Vạn Kiếp và núi Phả Lại, mồng 6 tháng Giêng âm lịch, 1285",
+      "result": "Quân Nguyên thắng",
+      "text": "Các vương đem 20 vạn quân về họp ở Vạn Kiếp, theo lệnh Hưng Đạo Vương. Mồng 6 tháng Giêng, Ô Mã Nhi đánh vào Vạn Kiếp và núi Phả Lại, quân ta tan vỡ. Mấy hôm sau, giặc bắt được quân ta, thấy người nào cũng xăm hai chữ “Sát Thát” trên cánh tay. Chúng giận lắm, giết rất nhiều người.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "enemyPower": 1.62,
+    "level": 3,
+    "enemies": [
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-03",
+    "chapter": 7,
+    "number": 3,
+    "name": "Màn 3 · Cửa Hàm Tử, 1285",
+    "intro": "Hai quân gặp nhau ở cửa Hàm Tử. Trong quân Trần Nhật Duật có những người Tống sang theo ta.",
+    "history": {
+      "title": "Cửa Hàm Tử, tháng 4 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Nhà Tống mất, nhiều người Tống sang theo ta, Trần Nhật Duật thu nhận họ. Ở Hàm Tử, họ mặc áo Tống, cầm cung tên ra trận. Thượng hoàng sợ các quân nhầm họ với giặc, phải sai người dặn trước. Quân Nguyên trông thấy đều kinh hãi, bảo nhau: “Có người Tống đến giúp!”, vì thế mà thua. Công phá giặc Nguyên, Nhật Duật lập được nhiều hơn cả.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 1.77,
+    "level": 5,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-04",
+    "chapter": 7,
+    "number": 4,
+    "name": "Màn 4 · Chương Dương, 1285",
+    "intro": "Trần Quang Khải và Trần Quốc Toản đánh Chương Dương, mở đường về lại kinh thành.",
+    "history": {
+      "title": "Kinh thành và Chương Dương, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Mồng 10 tháng 5 âm lịch, tin thắng trận về tới chỗ vua: Trần Quang Khải, Trần Quốc Toản cùng Trần Thông, Nguyễn Khả Lạp, Nguyễn Truyền đem dân binh các lộ đánh bại giặc ở kinh thành và Chương Dương. Quân Nguyên tan vỡ, Thoát Hoan chạy qua sông Lô. Tháng 6, hai vua về lại kinh thành, Quang Khải làm thơ nhắc Chương Dương và Hàm Tử.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 1.71,
+    "level": 7,
+    "enemies": [
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
     "id": "tran-nguyen-05",
     "chapter": 7,
     "number": 5,
@@ -12,7 +162,8 @@
       "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
     },
     "field": "river",
-    "enemyPower": 1.66,
+    "enemyPower": 1.72,
+    "level": 8,
     "enemies": [
       {
         "unit": "bo-binh-nguyen",

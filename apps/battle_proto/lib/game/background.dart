@@ -8,18 +8,22 @@ import 'package:flame/effects.dart';
 
 import 'look.dart';
 
-/// The Bạch Đằng river at dusk, drawn in tide steps: river-0 is low water with
-/// the stakes bare; from river-4 up they are hidden under it.
-/// Built by docs/battle/sprite-test/build_river.py.
-class RiverBackground extends SpriteComponent with HasGameReference {
-  RiverBackground()
+/// The scene behind a battle: a mountain pass on land, or the river at dusk.
+///
+/// The river is drawn in tide steps: river-0 is low water with the stakes bare;
+/// from river-4 up they are hidden under it. Without a tide it stays high and
+/// empty. Built by build_pass.py and build_river.py in docs/battle/sprite-test.
+class Battlefield extends SpriteComponent with HasGameReference {
+  Battlefield()
     : super(size: Vector2(worldWidth, worldHeight), priority: -1000) {
     paint.filterQuality = FilterQuality.none;
   }
 
   static const _steps = 6;
   static const _stepTime = 0.14;
+  static const _pass = 'backgrounds/pass.png';
   static final images = [
+    _pass,
     for (var i = 0; i <= _steps; i++) 'backgrounds/river-$i.png',
     RiverShip.afloat,
     RiverShip.wrecked,
@@ -31,6 +35,7 @@ class RiverBackground extends SpriteComponent with HasGameReference {
     RiverShip(Vector2(800, 200)),
   ];
   late final List<Sprite> _water;
+  late final Sprite _land;
   int _step = _steps, _goal = _steps;
   double _t = 0;
 
@@ -40,7 +45,8 @@ class RiverBackground extends SpriteComponent with HasGameReference {
       for (var i = 0; i <= _steps; i++)
         Sprite(game.images.fromCache('backgrounds/river-$i.png')),
     ];
-    sprite = _water[_step];
+    _land = Sprite(game.images.fromCache(_pass));
+    sprite = _land;
     await parent!.addAll(_ships);
   }
 
@@ -51,12 +57,15 @@ class RiverBackground extends SpriteComponent with HasGameReference {
       ? t.level
       : _steps - Tide.maxLevel + t.level;
 
-  /// Back to the first round: ships afloat, water where [tide] has it.
-  void reset(Tide? tide) {
+  /// Sets the scene for a battle's first round: water where [tide] has it, and
+  /// the fleet afloat if it is a fleet that came.
+  void reset(FieldKind field, Tide? tide) {
     _step = _goal = _stepFor(tide);
-    sprite = _water[_step];
+    sprite = field == FieldKind.plain ? _land : _water[_step];
     for (final s in _ships) {
-      s.refloat();
+      s
+        ..refloat()
+        ..isVisible = field == FieldKind.river;
     }
   }
 
@@ -83,7 +92,7 @@ class RiverBackground extends SpriteComponent with HasGameReference {
 }
 
 /// One of the invaders' ships out on the river, [at] its waterline.
-class RiverShip extends SpriteComponent with HasGameReference {
+class RiverShip extends SpriteComponent with HasGameReference, HasVisibility {
   RiverShip(this.at)
     : super(
         position: at.clone(),

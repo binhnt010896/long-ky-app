@@ -363,8 +363,9 @@ export const stages: Collection = {
         text('source', 'Nguồn', { help: 'Bắt buộc: tên sách, quyển' }),
       ],
     },
-    choice('field', 'Chiến trường', (c) => c.meta.fields.filter((f) => f.value !== 'plain'), { noneLabel: 'Đồng bằng' }),
+    choice('field', 'Chiến trường', (c) => c.meta.fields.filter((f) => f.value !== 'plain'), { noneLabel: 'Trên bộ' }),
     num('enemyPower', 'Sức mạnh địch', { help: 'Nhân mọi chỉ số địch. Dùng Mô phỏng để chỉnh' }),
+    num('level', 'Cấp nên có', { integer: true, help: 'Cấp trang bị và kỹ năng mà màn này được cân theo; người chơi thấy số này. Mô phỏng dùng cấp này' }),
     {
       kind: 'list',
       key: 'enemies',
@@ -399,6 +400,7 @@ export const stages: Collection = {
       name: `Màn ${n}`,
       intro: '',
       enemyPower: 1.0,
+      level: 10,
       enemies: [{ unit: list(c, 'enemies')[0]?.id ?? null, slot: 'front0' }],
     };
   },
@@ -410,7 +412,7 @@ export const collections = [heroes, enemies, gear, stages];
 
 /** game.json: one object, not a list. */
 export const gameFields = (c: Ctx): Field[] => [
-  num('starterGearLevel', 'Cấp trang bị khởi đầu', { integer: true, help: 'Cấp mà các màn đầu được cân theo; Mô phỏng dùng cấp này' }),
+  num('starterGearLevel', 'Cấp trang bị khởi đầu', { integer: true, help: 'Cấp trang bị của người chơi mới' }),
   {
     kind: 'object',
     key: 'starterSet',

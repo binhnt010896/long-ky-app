@@ -46,6 +46,7 @@ class StageDef {
     required this.chapter,
     required this.number,
     this.enemyPower = 1.0,
+    this.level = defaultLevel,
     this.field = FieldKind.plain,
     this.drops = const [],
     this.history,
@@ -65,6 +66,11 @@ class StageDef {
   /// Multiplies every enemy's stats; the main difficulty dial per stage.
   final double enemyPower;
 
+  /// The gear and skill level [enemyPower] is tuned for, shown to players as
+  /// advice.
+  final int level;
+  static const defaultLevel = 10;
+
   /// Where the battle is fought; decides its special rule.
   final FieldKind field;
   final String name;
@@ -75,22 +81,31 @@ class StageDef {
   final List<StageSlot> enemies;
 }
 
-/// Builds a side's units. [gear] maps a hero id to what that hero wears.
+/// How far a hero has been trained.
+class HeroGrowth {
+  const HeroGrowth({this.stage = HeroStage.binhThuong, this.skillLevel = 1});
+  final HeroStage stage;
+  final int skillLevel;
+
+  static const start = HeroGrowth();
+}
+
+/// Builds a side's units. [gear] maps a hero id to what that hero wears, and
+/// [growth] to how far that hero is trained.
 List<Unit> buildSide(
   List<StageSlot> slots,
   Side side, {
-  HeroStage stage = HeroStage.binhThuong,
-  int skillLevel = 1,
   double power = 1.0,
   Map<String, Loadout> gear = const {},
+  Map<String, HeroGrowth> growth = const {},
 }) => [
   for (final s in slots)
     Unit(
       s.def,
       side: side,
       slot: s.slot,
-      stage: stage,
-      skillLevel: skillLevel,
+      stage: (growth[s.def.id] ?? HeroGrowth.start).stage,
+      skillLevel: (growth[s.def.id] ?? HeroGrowth.start).skillLevel,
       binhChung: s.binhChung,
       power: power,
       gear: gear[s.def.id] ?? Loadout.none,

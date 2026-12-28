@@ -4,13 +4,16 @@ import 'package:flutter/services.dart';
 
 import 'content.dart';
 import 'game/battle_game.dart';
+import 'home/home_screen.dart';
 import 'hud/hud.dart';
 import 'landscape.dart';
 import 'map/stage_map.dart';
 import 'progress_store.dart';
 
-/// Long Chiến — prototype: the chapter map, and the battles fought from it
-/// with the five starter heroes.
+/// Long Chiến — prototype: the citadel, where the army grows; the chapter map;
+/// and the battles fought from it with the five starter heroes.
+///
+/// `?rich=1` in the URL starts with plenty to spend and saves nothing.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadContent();
@@ -18,7 +21,13 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  runApp(BattleProtoApp(await ProgressStore.load()));
+  runApp(
+    BattleProtoApp(
+      Uri.base.queryParameters['rich'] == '1'
+          ? ProgressStore.rich()
+          : await ProgressStore.load(),
+    ),
+  );
 }
 
 class BattleProtoApp extends StatefulWidget {
@@ -54,10 +63,11 @@ class _BattleProtoAppState extends State<BattleProtoApp> {
           child: GameWidget<BattleGame>(
             game: _game,
             overlayBuilderMap: {
+              BattleGame.homeOverlay: (context, game) => HomeScreen(game),
               BattleGame.mapOverlay: (context, game) => StageMap(game),
               BattleGame.hudOverlay: (context, game) => Hud(game),
             },
-            initialActiveOverlays: const [BattleGame.mapOverlay],
+            initialActiveOverlays: const [BattleGame.homeOverlay],
             loadingBuilder: (_) =>
                 const Center(child: CircularProgressIndicator()),
           ),

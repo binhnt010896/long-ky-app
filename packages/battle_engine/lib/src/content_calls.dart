@@ -65,7 +65,7 @@ abstract final class ContentCalls {
     );
   }
 
-  /// Auto battles on a stage. [body]: {stage, runs?, gearLevel?, files?}
+  /// Auto battles on a stage. [body]: {stage, runs?, level?, files?}
   /// where files holds unsaved drafts.
   static ApiResult simulate(
     Map<String, Object?> files,
@@ -87,7 +87,7 @@ abstract final class ContentCalls {
       r.data!,
       stage,
       runs: ((body['runs'] as num?) ?? 300).toInt().clamp(10, 2000),
-      gearLevel: (body['gearLevel'] as num?)?.toInt(),
+      level: (body['level'] as num?)?.toInt(),
     );
     return (status: 200, body: sim.toJson());
   }

@@ -39,21 +39,31 @@ class SimResult {
 }
 
 /// The starters' default line-up against [stage], [runs] times, with every
-/// starter wearing the starter set at [gearLevel] (default: the tuned level).
+/// starter's gear and skills at [level] (default: the one the stage is tuned
+/// for).
 /// [enemyPower] overrides the stage's own.
 SimResult simulateStage(
   GameData data,
   StageDef stage, {
   int runs = 500,
-  int? gearLevel,
+  int? level,
   double? enemyPower,
 }) {
   const ai = BattleAi();
-  final gear = data.starterGear(gearLevel);
+  final at = level ?? stage.level;
+  final gear = data.starterGear(at);
+  final growth = {
+    for (final l in data.lineup) l.def.id: HeroGrowth(skillLevel: at),
+  };
   var wins = 0, timeouts = 0, rounds = 0;
   for (var seed = 0; seed < runs; seed++) {
     final b = Battle(
-      player: buildSide(data.starterLineup, Side.player, gear: gear),
+      player: buildSide(
+        data.starterLineup,
+        Side.player,
+        gear: gear,
+        growth: growth,
+      ),
       enemy: buildSide(
         stage.enemies,
         Side.enemy,

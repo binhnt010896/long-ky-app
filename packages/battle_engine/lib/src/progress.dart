@@ -11,10 +11,10 @@ import 'types.dart';
 /// The three stars of a stage. Each is earned on its own and kept for good,
 /// but only a won battle earns any.
 ///
-/// Tuned on Bạch Đằng (chapter 7, stage 5), 1000 battles per gear level: of
-/// the wins, 69% / 87% / 99% are [fast] and 12% / 51% / 90% are [fewLosses]
-/// with level 10 / 20 / 30 gear. With that gear nobody wins there without
-/// losing someone, so that is not a goal.
+/// Tuned on Bạch Đằng (chapter 7, stage 5). Of 400 battles there with gear and
+/// skills at level 8 / 12 / 16, 87% / 99% / 100% are won, 53% / 98% / 100% are
+/// [fast] and 4% / 48% / 83% are [fewLosses]. Losing nobody is too rare at
+/// those levels to be a goal.
 enum StarGoal {
   win,
   fast,

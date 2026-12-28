@@ -1,5 +1,6 @@
 // Checks the real game content in content/long_chien.
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:battle_engine/battle_engine.dart';
 import 'package:battle_engine/content_io.dart';
@@ -61,12 +62,60 @@ void main() {
     }
   });
 
-  test('first boss stage is beatable but not trivial with starter gear', () {
+  test('every stage is beatable at its level, and a boss is no walkover', () {
     final data = GameData.fromJson(files);
-    final stage = data.stagesInOrder.firstWhere((s) => s.isBossStage);
-    final r = simulateStage(data, stage, runs: 300);
-    expect(r.winRate, inInclusiveRange(0.55, 0.9));
-    expect(r.outOfRoundsRate, lessThan(0.05));
+    for (final stage in data.stages) {
+      final r = simulateStage(data, stage, runs: 200);
+      expect(
+        r.winRate,
+        stage.isBossStage
+            ? inInclusiveRange(0.55, 0.9)
+            : greaterThanOrEqualTo(0.75),
+        reason: stage.name,
+      );
+      expect(r.outOfRoundsRate, lessThan(0.05), reason: stage.name);
+    }
+  });
+
+  test('a new player who spends what they win gets through every stage', () {
+    final data = GameData.fromJson(files);
+    const ai = BattleAi();
+    for (var seed = 0; seed < 20; seed++) {
+      final army = PlayerArmy(data);
+      final progress = CampaignProgress();
+      final rng = Random(seed);
+      StageDef? before;
+      for (final stage in data.stagesInOrder) {
+        for (var tries = 1; !progress.won(stage); tries++) {
+          expect(tries, lessThan(15), reason: 'stuck on ${stage.name}');
+          final b = Battle(
+            player: army.muster(),
+            enemy: buildSide(
+              stage.enemies,
+              Side.enemy,
+              power: stage.enemyPower,
+            ),
+            seed: rng.nextInt(1 << 30),
+            field: stage.field,
+          );
+          while (!b.isOver) {
+            ai.play(b, ai.choose(b));
+          }
+          if (b.winner == Side.player) {
+            army.collect(stage, progress.record(stage, starsFor(b)));
+          } else if (before != null) {
+            army.collect(before, const {}); // wins an earlier stage again
+          }
+          while (army.upgradeTeamGear()) {}
+          while (army.heroes
+              .where((h) => army.upgradeSkills(h.id))
+              .isNotEmpty) {
+            // Trains everyone until the Binh thư runs out.
+          }
+        }
+        before = stage;
+      }
+    }
   });
 
   group('content checks', () {
@@ -92,7 +141,7 @@ void main() {
 
     test('drop chances above 100% are an error', () {
       final f = edit((f) {
-        final stage = (f['stages']! as List).first as Map;
+        final stage = (f['stages']! as List).last as Map;
         for (final d in stage['drops'] as List) {
           (d as Map)['chance'] = 0.5;
         }
@@ -107,7 +156,7 @@ void main() {
         copy['id'] = 'copy';
         stages.add(copy);
       });
-      expect(errors(f), contains(contains('already has a stage 5')));
+      expect(errors(f), contains(contains('already has a stage 1')));
     });
 
     test('a history card without a source is an error', () {

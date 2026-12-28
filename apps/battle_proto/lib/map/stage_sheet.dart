@@ -81,6 +81,8 @@ class _StageSheet extends StatelessWidget {
                       ),
                       heading('Sao'),
                       StarGoals(held: progress.stars(stage)),
+                      heading('Nên có'),
+                      _Advice(stage, game.store.army),
                       heading('Quân địch'),
                       Wrap(
                         spacing: 6,
@@ -90,9 +92,19 @@ class _StageSheet extends StatelessWidget {
                             _Enemy(game, u),
                         ],
                       ),
+                      heading('Thưởng mỗi trận thắng'),
+                      Row(
+                        children: [
+                          for (final r in [Resource.iron, Resource.binhThu])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 16),
+                              child: Amount(r, winReward(stage)[r], gain: true),
+                            ),
+                        ],
+                      ),
                       if (stage.drops.isNotEmpty) ...[
                         heading('Chiến lợi phẩm có thể rơi'),
-                        DropList(stage: stage, armory: game.armory),
+                        DropList(stage: stage, armory: game.store.army.armory),
                       ],
                     ],
                   ),
@@ -124,6 +136,31 @@ class _StageSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The level the stage is made for, next to the player's own.
+class _Advice extends StatelessWidget {
+  const _Advice(this.stage, this.army);
+  final StageDef stage;
+  final PlayerArmy army;
+
+  @override
+  Widget build(BuildContext context) {
+    final (gear, skill) = (army.averageGearLevel, army.averageSkillLevel);
+    final short = gear < stage.level || skill < stage.level;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: 'Trang bị và kỹ năng cấp ${stage.level}. '),
+          TextSpan(
+            text: 'Đội đang có: trang bị cấp $gear, kỹ năng cấp $skill.',
+            style: TextStyle(color: short ? const Color(0xFFFFB074) : _muted),
+          ),
+        ],
+      ),
+      style: const TextStyle(color: _ink, fontSize: 13),
     );
   }
 }

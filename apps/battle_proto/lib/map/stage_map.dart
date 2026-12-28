@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import '../content.dart';
 import '../game/audio.dart';
 import '../game/battle_game.dart';
-import '../hud/gear_panel.dart';
+import '../hud/parts.dart';
 import '../hud/settings_panel.dart';
 import 'stage_sheet.dart';
 import 'troop.dart';
@@ -79,19 +79,7 @@ class _StageMapState extends State<StageMap>
   Future<void> _open(int number, StageDef? stage) async {
     game.audio.play(Sfx.click);
     if (stage == null) {
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            width: min(320, MediaQuery.sizeOf(context).width - 32),
-            duration: const Duration(seconds: 2),
-            content: Text(
-              'Màn $number sắp ra mắt',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
+      showNote(context, 'Màn $number sắp ra mắt');
       return;
     }
     final fight = await showStageSheet(context, game, stage);
@@ -460,8 +448,8 @@ class _ArrowPainter extends CustomPainter {
   bool shouldRepaint(_ArrowPainter old) => false;
 }
 
-/// The chapter's name, how much of it is done, and the gear and settings
-/// buttons.
+/// The chapter's name, how much of it is done, and the way back to
+/// the citadel.
 class _Header extends StatelessWidget {
   const _Header({required this.game});
   final BattleGame game;
@@ -469,6 +457,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = game.store.progress;
+    final army = game.store.army;
     final won = progress.stagesWon(content, currentChapter);
     final stars = progress.starsIn(content, currentChapter);
     BoxDecoration box() => BoxDecoration(
@@ -530,19 +519,26 @@ class _Header extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: 'Trang bị',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.shield_outlined, color: _muted, size: 20),
-            onPressed: () async {
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: _ink,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            icon: const Icon(Icons.fort, size: 18),
+            label: Badge(
+              isLabelVisible: army.canForge || army.canTrain,
+              backgroundColor: _gold,
+              smallSize: 8,
+              offset: const Offset(13, -3),
+              child: const Text(
+                'Về thành',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              ),
+            ),
+            onPressed: () {
               game.audio.play(Sfx.click);
-              final next = await showGearPanel(
-                context,
-                game.gear,
-                game.armory,
-                inBattle: false,
-              );
-              if (next != null) game.gear = next;
+              game.toHome();
             },
           ),
           IconButton(

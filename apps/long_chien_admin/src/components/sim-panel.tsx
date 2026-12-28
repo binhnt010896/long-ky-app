@@ -9,7 +9,6 @@ import { useStore, type SimResult } from '@/lib/store';
 /** Runs 300 auto battles of the starters on a stage, with unsaved changes. */
 export function SimPanel({ stageId, drafts }: { stageId: string; drafts: () => Record<string, Json> }) {
   const simulate = useStore((s) => s.simulate);
-  const game = useStore((s) => s.files.game) as { starterGearLevel?: number } | undefined;
   const [level, setLevel] = useState<number | undefined>();
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<{ stage: string; r: SimResult }>();
@@ -34,9 +33,9 @@ export function SimPanel({ stageId, drafts }: { stageId: string; drafts: () => R
         <Flask size={20} />
         <h3>Mô phỏng: 5 tướng khởi đầu đánh 300 trận tự động</h3>
         <label className="sim-level">
-          <span>Cấp trang bị</span>
+          <span>Cấp trang bị và kỹ năng</span>
           <select value={level ?? ''} onChange={(e) => setLevel(e.target.value === '' ? undefined : Number(e.target.value))}>
-            <option value="">Khởi đầu ({game?.starterGearLevel ?? 10})</option>
+            <option value="">Theo màn</option>
             {[1, 10, 20, 30, 50, 100].map((l) => (
               <option key={l} value={l}>
                 Cấp {l}
@@ -58,7 +57,7 @@ export function SimPanel({ stageId, drafts }: { stageId: string; drafts: () => R
           </div>
           <p className="help">
             {r.winRate < 0.55
-              ? 'Khó: người chơi khó qua với trang bị này.'
+              ? 'Khó: người chơi khó qua ở cấp này.'
               : r.winRate > 0.9
                 ? 'Dễ: gần như luôn thắng.'
                 : 'Vừa: trong khoảng 55–90% của một màn cân bằng.'}

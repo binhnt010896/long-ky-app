@@ -8,7 +8,6 @@ import '../game/audio.dart';
 import '../game/battle_game.dart';
 import '../game/look.dart';
 import 'describe.dart';
-import 'gear_panel.dart';
 import 'parts.dart';
 import 'settings_panel.dart';
 
@@ -171,21 +170,6 @@ class _TopBar extends StatelessWidget {
             onTap: () {
               game.audio.play(Sfx.click);
               game.setFast(!game.hud.fast);
-            },
-          ),
-          IconButton(
-            tooltip: 'Trang bị',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.shield_outlined, color: _muted, size: 20),
-            onPressed: () async {
-              game.audio.play(Sfx.click);
-              final next = await showGearPanel(
-                context,
-                game.gear,
-                game.armory,
-                inBattle: true,
-              );
-              if (next != null) await game.setGear(next);
             },
           ),
           IconButton(
@@ -412,7 +396,7 @@ class _UnitCard extends StatelessWidget {
                   ),
                 ),
                 if (u.side == Side.player && u.def.isHero) ...[
-                  _TierTag(u.def.tier),
+                  TierTag(u.def.tier),
                   const SizedBox(width: 6),
                 ],
                 BinhChungTag(u.binhChung, label: true),
@@ -719,6 +703,8 @@ class _Result extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = game.battle.winner == Side.player;
+    final army = game.store.army;
+    final canUpgrade = army.canForge || army.canTrain;
     final timedOut = game.battle.endReason == EndReason.outOfRounds;
     final fallen = game.battle.units.where(
       (u) => u.side == Side.player && !u.alive,
@@ -761,16 +747,41 @@ class _Result extends StatelessWidget {
                             held: game.store.progress.stars(game.stage),
                             added: game.newStars,
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 16,
+                            children: [
+                              for (final r in Resource.values)
+                                if (game.lastPaid[r] > 0)
+                                  Amount(r, game.lastPaid[r], gain: true),
+                            ],
+                          ),
                           const SizedBox(height: 14),
                           Wrap(
                             spacing: 12,
                             runSpacing: 12,
                             alignment: WrapAlignment.center,
                             children: [
-                              if (game.stage.history case final h?) _History(h),
+                              if (game.stage.history case final h?)
+                                HistoryPage(h),
                               if (game.stage.drops.isNotEmpty)
                                 _Loot(game: game),
                             ],
+                          ),
+                        ] else ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Màn này nên có trang bị và kỹ năng '
+                            'cấp ${game.stage.level}.\n'
+                            'Đội đang có: trang bị cấp '
+                            '${army.averageGearLevel}, '
+                            'kỹ năng cấp ${army.averageSkillLevel}.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
                           ),
                         ],
                       ],
@@ -784,88 +795,30 @@ class _Result extends StatelessWidget {
                   alignment: WrapAlignment.center,
                   children: [
                     // The likelier next step stands out.
-                    if (won) ...[
-                      FilledButton(
-                        onPressed: game.toMap,
-                        child: const Text('Về bản đồ'),
+                    for (final (label, go, main) in [
+                      if (won) ('Về bản đồ', game.toMap, true),
+                      (
+                        canUpgrade ? 'Về thành nâng cấp' : 'Về thành',
+                        game.toHome,
+                        !won && canUpgrade,
                       ),
-                      OutlinedButton(
-                        onPressed: game.restart,
-                        child: Text(
-                          game.stage.drops.isEmpty
-                              ? 'Đánh lại'
-                              : 'Đánh lại để săn đồ',
-                        ),
+                      (
+                        won && game.stage.drops.isNotEmpty
+                            ? 'Đánh lại để săn đồ'
+                            : 'Đánh lại',
+                        game.restart,
+                        !won && !canUpgrade,
                       ),
-                    ] else ...[
-                      FilledButton(
-                        onPressed: game.restart,
-                        child: const Text('Đánh lại'),
-                      ),
-                      OutlinedButton(
-                        onPressed: game.toMap,
-                        child: const Text('Về bản đồ'),
-                      ),
-                    ],
+                      if (!won) ('Về bản đồ', game.toMap, false),
+                    ])
+                      main
+                          ? FilledButton(onPressed: go, child: Text(label))
+                          : OutlinedButton(onPressed: go, child: Text(label)),
                   ],
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// What really happened at this battle.
-class _History extends StatelessWidget {
-  const _History(this.card);
-  final HistoryCard card;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 340,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFE3C8),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Color(0xFF2B2118), fontSize: 13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Chuyện thật trong sử',
-              style: TextStyle(
-                color: Color(0xFF9A2B22),
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              card.title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-            ),
-            Text(
-              card.result,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(card.text, style: const TextStyle(height: 1.45)),
-            const SizedBox(height: 8),
-            Text(
-              'Nguồn: ${card.source}',
-              style: const TextStyle(
-                color: Color(0xFF6B5A45),
-                fontSize: 11,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -895,8 +848,7 @@ class _Loot extends StatelessWidget {
                       'không rơi gì'
                 : game.lastDropNew
                 ? 'Chiến lợi phẩm mới: ${drop.name}'
-                : 'Chiến lợi phẩm: ${drop.name} '
-                      '(bản thứ ${game.armory.copies(drop)})',
+                : 'Đã có ${drop.name}: đổi thành $spareGearIron sắt',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: drop == null ? _muted : _gold,
@@ -910,7 +862,7 @@ class _Loot extends StatelessWidget {
               style: const TextStyle(color: _ink, fontSize: 11),
             ),
           const SizedBox(height: 8),
-          DropList(stage: game.stage, armory: game.armory),
+          DropList(stage: game.stage, armory: game.store.army.armory),
         ],
       ),
     );
@@ -966,39 +918,6 @@ class _Box extends StatelessWidget {
         border: Border.all(color: border ?? const Color(0x33FFFFFF)),
       ),
       child: child,
-    );
-  }
-}
-
-/// A hero's rarity, D to SS. Gold for S and SS.
-class _TierTag extends StatelessWidget {
-  const _TierTag(this.tier);
-  final Tier tier;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (tier) {
-      Tier.ss => const Color(0xFFFF7A59),
-      Tier.s => _gold,
-      Tier.a => const Color(0xFFB98CFF),
-      Tier.b => const Color(0xFF6FB7FF),
-      Tier.c => const Color(0xFF7FD48A),
-      Tier.d => _muted,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      decoration: BoxDecoration(
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(3),
-      ),
-      child: Text(
-        tier.label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
     );
   }
 }

@@ -30,7 +30,7 @@ interface State extends Ctx {
    * content was loaded (`stale`: reload, then redo the change).
    */
   save: (name: string, json: Json, message: string) => Promise<{ ok: boolean; issues: Issue[]; stale?: boolean }>;
-  simulate: (stage: string, drafts: Record<string, Json>, gearLevel?: number) => Promise<SimResult>;
+  simulate: (stage: string, drafts: Record<string, Json>, level?: number) => Promise<SimResult>;
 }
 
 const emptyMeta: Meta = { tiers: [], classes: [], binhChung: [], gearSlots: [], damageTypes: [], fields: [], statuses: [], stagesPerChapter: 20 };
@@ -79,8 +79,8 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 
-  simulate: async (stage, drafts, gearLevel) => {
-    const r = await engine.simulate(get().files, { stage, runs: 300, gearLevel, files: drafts });
+  simulate: async (stage, drafts, level) => {
+    const r = await engine.simulate(get().files, { stage, runs: 300, level, files: drafts });
     if (r.status !== 200) {
       const errors = (r.body.issues ?? []).filter((i) => i.error).map((i) => i.message);
       throw new Error(errors.length ? errors.join('; ') : (r.body.error ?? `HTTP ${r.status}`));

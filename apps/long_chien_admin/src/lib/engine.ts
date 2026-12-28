@@ -68,7 +68,7 @@ export const engine = {
   async save(files: Files, name: string, file: Json) {
     return call<{ file: Json; text: string; issues: Issue[] }>((await raw()).save(str(files), name, str(file)));
   },
-  async simulate(files: Files, request: { stage: string; runs?: number; gearLevel?: number; files?: Files }) {
+  async simulate(files: Files, request: { stage: string; runs?: number; level?: number; files?: Files }) {
     // Yield first so the "running" state paints before the battles block.
     await new Promise((r) => setTimeout(r, 0));
     return call<SimResult>((await raw()).simulate(str(files), str(request)));

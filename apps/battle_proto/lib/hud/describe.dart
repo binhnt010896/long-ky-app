@@ -48,3 +48,27 @@ String describeSkill(SkillDef s) {
   }
   return '$who · ${parts.join(' · ')}';
 }
+
+/// One line describing what a piece adds, e.g. "+170 máu · +34 kháng".
+String describeGear(GearStats g) {
+  String n(double v) => v.round() > 0 ? '+${v.round()}' : '${v.round()}';
+  String pct(double v) => '+${(v * 100).toStringAsFixed(1)}%';
+  return [
+    if (g.hp.round() != 0) '${n(g.hp)} máu',
+    if (g.attack.round() != 0) '${n(g.attack)} công',
+    if (g.spirit.round() != 0) '${n(g.spirit)} tinh thần',
+    if (g.armour.round() != 0) '${n(g.armour)} giáp',
+    if (g.resist.round() != 0) '${n(g.resist)} kháng',
+    if (g.speed.round() != 0) '${n(g.speed)} tốc',
+    if (g.crit > 0) '${pct(g.crit)} chí mạng',
+    if (g.energyGain > 0) '${pct(g.energyGain)} nộ',
+  ].join(' · ');
+}
+
+/// Short label for a worn piece, for the unit card.
+String gearTag(Gear g) => switch (g.def.slot) {
+  GearSlot.mount => '${g.def.name.split(' ').first} ${g.level}',
+  GearSlot.book => 'Sách ${g.level}',
+  GearSlot.weapon => '${g.def.name.split(' ').first} ${g.level}',
+  _ => '${g.def.slot.label} ${g.level}',
+};

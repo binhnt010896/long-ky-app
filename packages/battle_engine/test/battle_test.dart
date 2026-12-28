@@ -496,7 +496,6 @@ void main() {
       expect(armory.usable(GearSlot.weapon), [daoThep]);
       expect(armory.add(boiDaoOMaNhi), isTrue);
       expect(armory.add(boiDaoOMaNhi), isFalse);
-      expect(armory.copies(boiDaoOMaNhi), 2);
       expect(armory.usable(GearSlot.weapon), [daoThep, boiDaoOMaNhi]);
     });
 

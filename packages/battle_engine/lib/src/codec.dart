@@ -82,7 +82,7 @@ class GameData {
     required this.stages,
     required this.lineup,
     required this.starterSet,
-    this.starterGearLevel = 10,
+    this.starterGearLevel = 1,
   });
 
   /// Playable heroes.
@@ -99,7 +99,7 @@ class GameData {
   /// The piece of each slot a new player has.
   final Map<GearSlot, GearDef> starterSet;
 
-  /// The gear level the early stages are tuned for.
+  /// The gear level a new player starts with.
   final int starterGearLevel;
 
   Iterable<UnitDef> get units => [...heroes, ...enemies];
@@ -145,8 +145,8 @@ class GameData {
     book: _piece(GearSlot.book, level),
   );
 
-  /// What each starter in the line-up wears at [level] (default: the tuned
-  /// level).
+  /// What each starter in the line-up wears at [level] (default: what a new
+  /// player has).
   Map<String, Loadout> starterGear([int? level]) => {
     for (final l in lineup)
       l.def.id: starterLoadout(level ?? starterGearLevel, mount: l.mount),
@@ -329,6 +329,7 @@ Map<String, Object?> stageToJson(StageDef s) => {
     },
   if (s.field != FieldKind.plain) 'field': s.field.name,
   'enemyPower': s.enemyPower,
+  'level': s.level,
   'enemies': [
     for (final e in s.enemies)
       {
@@ -683,6 +684,10 @@ class _Reader {
     }
     final power = _req<num>(m, 'enemyPower').toDouble();
     if (power <= 0) throw const FormatException('enemy power must be above 0');
+    final level = (m['level'] as num?)?.toInt() ?? StageDef.defaultLevel;
+    if (level < 1 || level > maxGearLevel) {
+      throw const FormatException('stage level must be 1–$maxGearLevel');
+    }
 
     final enemies = <StageSlot>[];
     for (final e in _req<List<Object?>>(m, 'enemies')) {
@@ -734,6 +739,7 @@ class _Reader {
       chapter: chapter,
       number: number,
       enemyPower: power,
+      level: level,
       field: m['field'] == null
           ? FieldKind.plain
           : FieldKind.values.byName(_req(m, 'field')),

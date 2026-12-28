@@ -4,7 +4,10 @@ library;
 import 'types.dart';
 
 enum FieldKind {
-  plain('Đồng bằng'),
+  plain('Trên bộ'),
+
+  /// Beside a river, out of the tide's reach: no special rule.
+  bank('Bến sông'),
 
   /// The tide rule; see [Tide].
   river('Sông · thủy triều');

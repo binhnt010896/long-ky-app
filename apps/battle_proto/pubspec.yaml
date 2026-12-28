@@ -1,5 +1,5 @@
 name: battle_proto
-description: Long Chiến prototype (phase 2 of the design doc). The chapter map and its battles, with the five starters.
+description: Long Chiến prototype (phase 2 of the design doc). The citadel, the chapter map and its battles, with the five starters.
 publish_to: none
 version: 0.1.0
 resolution: workspace
@@ -47,3 +47,4 @@ flutter:
     - assets/long_chien/
     - assets/maps/
     - assets/images/maps/
+    - assets/images/home/

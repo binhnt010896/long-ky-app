@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:battle_engine/battle_engine.dart';
 
 import '../content.dart';
+import '../home/home_screen.dart' show homeImage;
 import '../progress_store.dart';
 
 import 'package:flame/components.dart';
@@ -58,25 +59,24 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         ),
       );
 
-  /// Overlay names: the chapter map, and the bar and panels over a battle.
-  static const mapOverlay = 'map', hudOverlay = 'hud';
+  /// Overlay names: the citadel, the chapter map, and the bar and panels over a
+  /// battle.
+  static const homeOverlay = 'home', mapOverlay = 'map', hudOverlay = 'hud';
+  static const _screens = [homeOverlay, mapOverlay, hudOverlay];
 
   final ProgressStore store;
   final double slow;
   final bool fullEnergy;
   final hud = HudState();
   final audio = GameAudio();
-  final _river = RiverBackground();
-
-  /// What each hero wears, by hero id. Changed in the gear panel.
-  Map<String, Loadout> gear = content.starterGear();
-
-  /// Gear the player owns. Kept for the session only (no saving yet).
-  final armory = Armory(content.gear);
+  final _field = Battlefield();
 
   /// What the last won battle dropped, for the result screen.
   GearDef? lastDrop;
   bool lastDropNew = false;
+
+  /// What the last won battle paid.
+  Purse lastPaid = Purse.empty;
   final _loot = Random();
 
   /// The stars the last won battle earned for the first time.
@@ -116,13 +116,14 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       for (final set in allSpriteSets)
         for (final i in [0, 4, 5, 6, 7]) set.frame(i),
       for (final v in allVfx) v.image,
-      ...RiverBackground.images,
+      ...Battlefield.images,
       chapterMap.image,
+      homeImage,
     ]);
     world
-      ..add(_river)
+      ..add(_field)
       ..add(feel);
-    await _river.loaded;
+    await _field.loaded;
     await audio.load();
     audio.setQuiet(true); // until a battle starts
     unawaited(audio.start());
@@ -135,20 +136,30 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     stage = next;
     resumeEngine();
     final started = restart();
-    overlays
-      ..remove(mapOverlay)
-      ..add(hudOverlay);
+    _open(hudOverlay);
     return started;
   }
 
-  /// Leaves the battle, finished or not, for the map.
-  void toMap() {
+  /// Opens the chapter map, leaving any battle, finished or not.
+  void toMap() => _leaveFor(mapOverlay);
+
+  /// Opens the citadel, leaving any battle, finished or not.
+  void toHome() => _leaveFor(homeOverlay);
+
+  void _leaveFor(String screen) {
     _clear();
     audio.setQuiet(true);
-    overlays
-      ..remove(hudOverlay)
-      ..add(mapOverlay);
+    _open(screen);
     pauseEngine();
+  }
+
+  void _open(String screen) {
+    overlays
+      ..removeAll([
+        for (final s in _screens)
+          if (s != screen) s,
+      ])
+      ..add(screen);
   }
 
   /// Ends the running battle; see [wait].
@@ -168,12 +179,12 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   Future<void> restart() async {
     _clear();
     battle = Battle(
-      player: buildSide(content.starterLineup, Side.player, gear: gear),
+      player: store.army.muster(),
       enemy: buildSide(stage.enemies, Side.enemy, power: stage.enemyPower),
       seed: Random().nextInt(1 << 31),
       field: stage.field,
     );
-    _river.reset(battle.tide);
+    _field.reset(stage.field, battle.tide);
     audio.setQuiet(false);
     for (final u in battle.units) {
       if (fullEnergy) u.energy = Unit.maxEnergy;
@@ -224,12 +235,6 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         flip: flip,
       ),
     );
-  }
-
-  /// Puts on new gear and starts the battle again.
-  Future<void> setGear(Map<String, Loadout> next) {
-    gear = next;
-    return restart();
   }
 
   void setPaused(bool paused) {
@@ -296,13 +301,13 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       ..setQuiet(true)
       ..play(battle.winner == Side.player ? Sfx.win : Sfx.lose);
     lastDrop = null;
-    newStars = store.record(stage, starsFor(battle));
     if (battle.winner == Side.player) {
       lastDrop = rollDrop(stage, _loot);
-      if (lastDrop != null) {
-        lastDropNew = armory.add(lastDrop!);
-        _log('Chiến lợi phẩm: ${lastDrop!.name}');
-      }
+      final got = store.recordWin(stage, starsFor(battle), lastDrop);
+      newStars = got.newStars;
+      lastPaid = got.paid;
+      lastDropNew = got.newGear;
+      if (lastDrop != null) _log('Chiến lợi phẩm: ${lastDrop!.name}');
     }
     hud
       ..phase = Phase.over
@@ -587,7 +592,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         }
         hud.update();
       case TideChanged(:final tide):
-        _river.flowTo(tide);
+        _field.flowTo(tide);
         audio.play(Sfx.tide);
         if (tide.high) {
           _log('Triều cao: quân Nguyên mạnh hơn');
@@ -612,7 +617,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         );
         await wait(0.5);
         audio.play(Sfx.stakes);
-        _river.wreck();
+        _field.wreck();
         _land(HitPower.ultimate, Vector2(655, 200));
         await wait(0.15);
       case TurnStarted(ultimate: true):

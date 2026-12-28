@@ -1,12 +1,11 @@
-# Long Chiến — combat prototype
+# Long Chiến — prototype
 
-Phase 2 of the Long Chiến design doc: one stage played end to end, to
-find out whether the combat is fun before any progression is built.
+A citadel to grow the army in, a chapter map, and automatic 5v5 battles.
 
-**Stage:** the first boss stage in `content/long_chien/stages.json`, now
-chapter 7, stage 5 (Sông Bạch Đằng). The five starter heroes (Trần Khánh Dư,
-Trần Quốc Toản, Trần Nhật Duật, Trần Nhân Tông, Trần Quang Khải) fight Ô Mã
-Nhi and four Nguyên units. Trần Hưng Đạo is S tier and not a starter.
+**Playable:** chapter 7, stages 1–5 (Ải Nội Bàng, Vạn Kiếp, Cửa Hàm Tử, Chương
+Dương, Sông Bạch Đằng), with the five starter heroes: Trần Khánh Dư, Trần Quốc
+Toản, Trần Nhật Duật, Trần Nhân Tông and Trần Quang Khải. Stage 5's boss is Ô Mã
+Nhi.
 
 **Content** (heroes, enemies, gear, stages, starter line-up) is read at
 start-up from `content/long_chien/*.json` (linked into `assets/long_chien`)
@@ -19,7 +18,23 @@ cd apps/battle_proto && flutter run -d chrome
 
 Or start `battle_proto` from `.claude/launch.json` (web server on port 3040).
 
-## What's in it
+## The citadel
+
+The first screen (`lib/home/`). Everything is earned by winning; the rules,
+prices and rewards are in `packages/battle_engine/lib/src/growth.dart`.
+
+- **Lò Rèn** (smithy): levels gear with iron (Sắt), one piece or the whole team
+  at a time, and changes what each hero wears. The slot keeps its level.
+- **Giảng Võ Đường** (martial hall): levels skills with Binh thư, and raises a
+  hero to Chiến Tướng and Thần Thoại with Hào khí.
+- **Quốc Sử Viện** (history office): the history cards of the stages won.
+- **Chiêu Hiền** (recruiting): not built yet.
+- **The gate**: the chapter map.
+
+A win always pays iron and Binh thư; each new star pays Hào khí as well. Stars,
+gear, training and resources are saved on the device.
+
+## Battles
 
 - 5v5 side view, front row of 2 and back row of 3, turn bar showing the next 8
   actions.
@@ -36,25 +51,21 @@ Or start `battle_proto` from `.claude/launch.json` (web server on port 3040).
 - Statuses: stun, bleed, morale up/down, energy lock, shield, taunt.
 - The six Trần kits from the doc's hero table, minus the river and boat
   mechanics.
-- Top-right buttons: **pause** (you can still hover over units while
-  paused), **×2**, **gear**, **restart** and **log** (opens the full battle
-  log; hidden by default).
+- Top-right buttons: **map**, **pause** (you can still hover over units while
+  paused), **×2**, **restart**, **settings** and **log** (hidden by default).
 - **Unit card:** shows only while the pointer is over a unit (or after a tap
   on touch screens). It lists buffs (Có lợi) and debuffs (Bất lợi), with turns
   left and what each does.
 - **Boss gear drops.** Stages 5, 10, 15 and 20 of a chapter are boss stages.
   Each win on Bạch Đằng (chapter 7, stage 5) can drop one of Ô Mã Nhi's three
   pieces (15% / 15% / 8%), shown on the result screen. Boss pieces stay locked
-  in the gear screen until they drop. Owned gear lasts only until the page
-  reloads (no saving yet).
+  in the smithy until they drop; a second copy turns into 200 iron.
 - **20-round limit.** The top bar shows "Lượt N/20". If the enemy still
   stands when round 20 ends, you lose. Round 1 is 15 time units on the turn
   timeline and later rounds 10, so each unit acts about once per round.
-- **Gear** (shield button in the top bar): helm, armour, weapon, mount (horse
-  or elephant) and strategy book for each hero, levels 1–100. The team starts
-  with level-10 gear, which is what the stage is balanced for. Applying new
-  gear restarts the battle. The catalog is in
-  `packages/battle_engine/lib/src/gear.dart`.
+- **Gear:** helm, armour, weapon, mount (horse or elephant) and strategy book for
+  each hero, levels 1–100. Each stage says which gear and skill level it is made
+  for.
 
 ## How units look
 
@@ -72,21 +83,16 @@ are in `lib/game/look.dart` (`troopLayout`).
   pre-rendered from [Pixel VFX Codex](https://github.com/888wing/pixel-vfx-codex)
   (MIT). How to regenerate them is in `docs/battle/vfx/README.md`.
 
-Two URL switches help when checking effects:
+URL switches for testing:
 
 - `?slow=0.25` plays everything at a quarter speed.
 - `?ult=1` starts every unit with its ultimate ready.
+- `?rich=1` starts a new player with plenty to spend, and saves nothing.
 
 ## What's placeholder
 
-- Only Trần Hưng Đạo (on foot) and Trần Quốc Toản (mounted) have real
-  sprites, from the sprite test. Every other hero borrows one of them,
-  recoloured.
-- Trần foot soldiers have their own sheet (`soldier-tran-foot`). Every other
-  soldier (Trần cavalry, all Nguyên units) is still a hero sprite, dulled and
-  tinted by army, until its sheet is generated.
-- The background is drawn in code.
-- No sound, no ultimate cut-ins, no portraits.
+- No ultimate cut-ins or portraits.
+- Rewards and upgrade prices are a first draft.
 - The heal and shield effects use Western magic circles; Đại Việt motifs
   (a Đông Sơn drum face, river stakes) would replace them.
 
@@ -96,8 +102,8 @@ All combat rules are in `packages/battle_engine` (pure Dart, no Flutter):
 
 ```bash
 cd packages/battle_engine && dart test
-dart run tool/balance.dart [stageId] [gearLevel]   # win rate around the set enemy power, 1,000 AI battles each
+dart run tool/balance.dart [stageId] [level]   # win rate around the set enemy power, 1,000 AI battles each
 ```
 
-The stage's `enemyPower` of 1.25 gives the auto-battling player about a 77%
-win rate.
+`test/content_test.dart` keeps every stage winnable at its level, and plays 20 new
+players through the campaign to make sure nobody gets stuck.

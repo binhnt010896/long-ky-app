@@ -11,18 +11,16 @@ import os
 import numpy as np
 from PIL import Image
 
+from scene import H, W, lengthen, load, save
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../../apps/battle_proto/assets/images/backgrounds")
-W, H = 480, 270
 SHORE = 125        # shoreline row at high tide; the back row stands at 139
 FALL = 18          # rows the shoreline retreats by low tide
 rng = np.random.default_rng(1288)
 
 # --- the scene on its own pixel grid (one art pixel is 5.733 source pixels)
-src = np.asarray(Image.open(f"{HERE}/raw/bach-dang-river-generated.png").convert("RGB"))
-cx = np.clip(((np.arange(W) + 0.5) * 5.733 + 0.4).astype(int), 0, src.shape[1] - 1)
-cy = np.clip(((np.arange(267) + 0.5) * 5.733 + 0.4).astype(int), 0, src.shape[0] - 1)
-art = src[np.ix_(cy, cx)].astype(int)
+art = load(f"{HERE}/raw/bach-dang-river-generated.png")
 
 water = (art[..., 2] > art[..., 0] + 40) & (art[..., 1] > art[..., 0] + 20)
 rows = np.nonzero(water.mean(1) > 0.5)[0]
@@ -32,31 +30,7 @@ water = water[shore - SHORE:]
 horizon -= shore - SHORE
 
 # --- lengthen the bank by doubling its quietest seams, so pixels stay square
-bank = art[SHORE + 3:].copy()
-need = H - (SHORE + 3) - len(bank)
-used = np.zeros(bank.shape[:2])
-while need > 0:
-    e = np.abs(np.diff(bank, axis=0, prepend=bank[:1])).sum(2) + \
-        np.abs(np.diff(bank, axis=0, append=bank[-1:])).sum(2) + used
-    cost = e.copy()
-    for x in range(1, W):
-        p = np.pad(cost[:, x - 1], 1, constant_values=1e9)
-        cost[:, x] += np.minimum(np.minimum(p[:-2], p[1:-1]), p[2:])
-    seam = np.zeros(W, int)
-    seam[-1] = cost[:, -1].argmin()
-    for x in range(W - 2, -1, -1):
-        y = seam[x + 1]
-        lo = max(0, y - 1)
-        seam[x] = lo + cost[lo:y + 2, x].argmin()
-    n = len(bank)
-    keep = np.arange(n)[:, None]
-    idx = np.where(np.arange(n + 1)[:, None] <= seam, np.arange(n + 1)[:, None],
-                   np.arange(n + 1)[:, None] - 1)
-    used = np.take_along_axis(used, idx, 0)
-    used[seam, np.arange(W)] += 260
-    used[seam + 1, np.arange(W)] += 260
-    bank = np.take_along_axis(bank, idx[..., None].repeat(3, 2), 0)
-    need -= 1
+bank = lengthen(art[SHORE + 3:], H - (SHORE + 3))
 art = np.concatenate([art[:SHORE + 3], bank])
 water = np.concatenate([water[:SHORE + 3], np.zeros((H - SHORE - 3, W), bool)])
 
@@ -107,8 +81,7 @@ for step in range(7):
         for dx in range(-2, 6):            # ripple round the foot
             if 0 <= x + dx < W and water[y + 1, x + dx] and (im[y + 1, x + dx] == art[y + 1, x + dx]).all():
                 im[y + 1, x + dx] = FOAM
-    Image.fromarray(im.clip(0, 255).astype(np.uint8)).quantize(220, dither=0) \
-        .save(f"{OUT}/river-{step}.png", optimize=True)
+    save(im, f"{OUT}/river-{step}.png")
 
 # --- the ship, keyed off magenta and shrunk to the sprites' pixel size
 sheet = np.asarray(Image.open(f"{HERE}/raw/ship-nguyen-generated.png").convert("RGB")).astype(int)

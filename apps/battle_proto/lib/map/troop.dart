@@ -20,6 +20,11 @@ class Troop {
       ),
   ], facingLeft: unit.side == Side.enemy);
 
+  /// [unit] alone, without the soldiers.
+  factory Troop.leader(Unit unit) => Troop([
+    (set: heroSetFor(unit), at: Offset.zero, filter: heroFilter(unit)),
+  ], facingLeft: unit.side == Side.enemy);
+
   /// The squad that stands for [stage]: its general's, or its first one.
   factory Troop.ofStage(StageDef stage) {
     final enemies = buildSide(stage.enemies, Side.enemy);
@@ -89,10 +94,11 @@ class TroopPainter extends CustomPainter {
       ..save()
       ..translate(size.width / 2, feetY)
       ..scale(scale);
+    final alone = troop.figures.length == 1;
     final ground = Rect.fromCenter(
       center: const Offset(0, -2),
-      width: 96,
-      height: 34,
+      width: alone ? 48 : 96,
+      height: alone ? 14 : 34,
     );
     canvas.drawOval(
       ground,

@@ -29,25 +29,25 @@ GearDef? rollDrop(StageDef stage, Random rng) {
 }
 
 /// The gear a player owns. Starter gear is always owned; boss gear has to
-/// drop first. Extra copies are counted: they are meant to pay for levels
-/// once gear levelling is designed.
+/// drop first. One copy is enough for every hero to wear it.
 class Armory {
-  Armory(this.catalog);
+  Armory(this.catalog, [Iterable<String> owned = const []])
+    : _owned = {
+        for (final g in catalog)
+          if (!g.isStarter && owned.contains(g.id)) g.id,
+      };
 
   /// Every piece of gear in the game.
   final List<GearDef> catalog;
-  final Map<String, int> _copies = {};
+  final Set<String> _owned;
 
-  bool owns(GearDef g) => g.isStarter || (_copies[g.id] ?? 0) > 0;
+  bool owns(GearDef g) => g.isStarter || _owned.contains(g.id);
 
-  int copies(GearDef g) => _copies[g.id] ?? 0;
+  /// Ids of the boss gear that has dropped.
+  Iterable<String> get dropped => _owned;
 
-  /// Adds one copy. Returns true when it is the first.
-  bool add(GearDef g) {
-    final n = (_copies[g.id] ?? 0) + 1;
-    _copies[g.id] = n;
-    return n == 1;
-  }
+  /// Takes in a dropped piece. Returns true when it is the first copy.
+  bool add(GearDef g) => _owned.add(g.id);
 
   /// The pieces of [slot] the player can wear.
   List<GearDef> usable(GearSlot slot) =>
