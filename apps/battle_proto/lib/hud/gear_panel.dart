@@ -1,6 +1,7 @@
 import 'package:battle_engine/battle_engine.dart';
 
 import '../content.dart';
+
 import 'package:flutter/material.dart';
 
 const _panel = Color(0xF21B1724);
@@ -33,20 +34,23 @@ String gearTag(Gear g) => switch (g.def.slot) {
 };
 
 /// Edits every hero's gear. Returns the new gear, or null when cancelled.
+/// [inBattle] when putting it on starts the running battle again.
 Future<Map<String, Loadout>?> showGearPanel(
   BuildContext context,
   Map<String, Loadout> gear,
-  Armory armory,
-) {
+  Armory armory, {
+  required bool inBattle,
+}) {
   return showDialog<Map<String, Loadout>>(
     context: context,
     barrierColor: const Color(0xAA000000),
-    builder: (_) => _GearPanel(Map.of(gear), armory),
+    builder: (_) => _GearPanel(Map.of(gear), armory, inBattle: inBattle),
   );
 }
 
 class _GearPanel extends StatefulWidget {
-  const _GearPanel(this.gear, this.armory);
+  const _GearPanel(this.gear, this.armory, {required this.inBattle});
+  final bool inBattle;
   final Map<String, Loadout> gear;
   final Armory armory;
 
@@ -72,7 +76,11 @@ class _GearPanelState extends State<_GearPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final bare = Unit(def, side: Side.player, slot: content.starterLineup[hero].slot);
+    final bare = Unit(
+      def,
+      side: Side.player,
+      slot: content.starterLineup[hero].slot,
+    );
     final worn = Unit(
       def,
       side: Side.player,
@@ -81,7 +89,7 @@ class _GearPanelState extends State<_GearPanel> {
     );
     return Dialog(
       backgroundColor: _panel,
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: const BorderSide(color: Color(0x55FFFFFF)),
@@ -89,7 +97,7 @@ class _GearPanelState extends State<_GearPanel> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 860, maxHeight: 520),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -106,7 +114,8 @@ class _GearPanelState extends State<_GearPanel> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Màn này cân cho trang bị cấp ${content.starterGearLevel}. '
+                      '${widget.inBattle ? 'Màn này' : 'Các màn đầu'} cân cho trang bị '
+                      'cấp ${content.starterGearLevel}. '
                       'Mỗi món lên được tới cấp $maxGearLevel.',
                       style: const TextStyle(color: _muted, fontSize: 12),
                     ),
@@ -138,7 +147,7 @@ class _GearPanelState extends State<_GearPanel> {
                   children: [
                     SizedBox(
                       width: 170,
-                      child: Column(
+                      child: ListView(
                         children: [
                           for (var i = 0; i < heroes.length; i++)
                             _HeroTab(
@@ -187,7 +196,9 @@ class _GearPanelState extends State<_GearPanel> {
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => Navigator.pop(context, gear),
-                    child: const Text('Áp dụng và đánh lại'),
+                    child: Text(
+                      widget.inBattle ? 'Áp dụng và đánh lại' : 'Áp dụng',
+                    ),
                   ),
                 ],
               ),

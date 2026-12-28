@@ -1,12 +1,12 @@
 {
-    "name": "battle_proto",
-    "short_name": "battle_proto",
+    "name": "Long Chiến",
+    "short_name": "Long Chiến",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#15121C",
+    "theme_color": "#15121C",
+    "description": "Long Chiến",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {

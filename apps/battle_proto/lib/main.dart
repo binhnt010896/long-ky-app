@@ -5,9 +5,12 @@ import 'package:flutter/services.dart';
 import 'content.dart';
 import 'game/battle_game.dart';
 import 'hud/hud.dart';
+import 'landscape.dart';
+import 'map/stage_map.dart';
+import 'progress_store.dart';
 
-/// Long Chiến — combat prototype. One stage: the five starter heroes
-/// against the first boss.
+/// Long Chiến — prototype: the chapter map, and the battles fought from it
+/// with the five starter heroes.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadContent();
@@ -15,18 +18,20 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  runApp(const BattleProtoApp());
+  runApp(BattleProtoApp(await ProgressStore.load()));
 }
 
 class BattleProtoApp extends StatefulWidget {
-  const BattleProtoApp({super.key});
+  const BattleProtoApp(this.store, {super.key});
+  final ProgressStore store;
 
   @override
   State<BattleProtoApp> createState() => _BattleProtoAppState();
 }
 
 class _BattleProtoAppState extends State<BattleProtoApp> {
-  final _game = BattleGame(
+  late final _game = BattleGame(
+    widget.store,
     slow: double.tryParse(Uri.base.queryParameters['slow'] ?? '') ?? 1,
     fullEnergy: Uri.base.queryParameters['ult'] == '1',
   );
@@ -40,6 +45,7 @@ class _BattleProtoAppState extends State<BattleProtoApp> {
         brightness: Brightness.dark,
         colorSchemeSeed: const Color(0xFFF2C14E),
       ),
+      builder: (_, child) => LandscapeFrame(child: child!),
       home: Scaffold(
         backgroundColor: const Color(0xFF15121C),
         // Browsers hold sound back until the first tap.
@@ -47,8 +53,11 @@ class _BattleProtoAppState extends State<BattleProtoApp> {
           onPointerUp: (_) => _game.audio.unlock(),
           child: GameWidget<BattleGame>(
             game: _game,
-            overlayBuilderMap: {'hud': (context, game) => Hud(game)},
-            initialActiveOverlays: const ['hud'],
+            overlayBuilderMap: {
+              BattleGame.mapOverlay: (context, game) => StageMap(game),
+              BattleGame.hudOverlay: (context, game) => Hud(game),
+            },
+            initialActiveOverlays: const [BattleGame.mapOverlay],
             loadingBuilder: (_) =>
                 const Center(child: CircularProgressIndicator()),
           ),
