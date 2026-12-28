@@ -47,7 +47,7 @@
           "amount": 15
         }
       ],
-      "note": "His 1284 call to arms, read to the army before the second invasion."
+      "note": "Bài hịch ông viết để khích lệ các tỳ tướng đánh giặc."
     },
     "ultimate": {
       "name": "Cọc Bạch Đằng",
@@ -64,7 +64,7 @@
           "push": 0.3
         }
       ],
-      "note": "The stakes of 1288: the tide falls and the Nguyên fleet is caught."
+      "note": "Sông Bạch Đằng, 1288: nước triều rút, thuyền Nguyên mắc cọc."
     },
     "passive": "commander",
     "passiveText": "Đồng đội hành động nhanh hơn 5% khi ông còn đứng."
@@ -117,7 +117,7 @@
           "scope": "self"
         }
       ],
-      "note": "Too young for the war council, he crushed the orange he was given."
+      "note": "Còn nhỏ tuổi, không được dự bàn việc quân, ông tức giận bóp nát quả cam trong tay."
     },
     "ultimate": {
       "name": "Phá cường địch",
@@ -129,7 +129,7 @@
           "damageType": "physical"
         }
       ],
-      "note": "His banner: \"Phá cường địch, báo hoàng ân\"."
+      "note": "Sáu chữ trên cờ của ông: “Phá cường địch, báo hoàng ân”."
     },
     "passive": "energyOnAllyFall",
     "passiveText": "Nhận 25 nộ khi một đồng đội ngã."
@@ -197,7 +197,7 @@
           "turns": 2
         }
       ],
-      "note": "Vân Đồn, 1288: he sank the Nguyên supply fleet."
+      "note": "Ông chờ đoàn thuyền lương Nguyên đi tới, đánh bại rồi thu được vô số lương thực, khí giới."
     }
   },
   {
@@ -243,7 +243,7 @@
           "amount": 20
         }
       ],
-      "note": "The 1284 Diên Hồng conference: the elders answered \"Đánh!\"."
+      "note": "Thượng hoàng hỏi kế bô lão ở thềm Diên Hồng, muôn người như một đều nói: “Đánh!”"
     },
     "ultimate": {
       "name": "Sát Thát",
@@ -259,7 +259,7 @@
           "turns": 2
         }
       ],
-      "note": "Soldiers tattooed \"Sát Thát\" (kill the Mongols) on their arms."
+      "note": "Quân ta xăm hai chữ “Sát Thát” (giết giặc Thát) lên cánh tay."
     },
     "passive": "sharedMorale",
     "passiveText": "Tăng sĩ khí lên ông thì lan ra cả đội."
@@ -327,7 +327,7 @@
           "turns": 1
         }
       ],
-      "note": "\"Chương Dương cướp giáo giặc\": his poem on the 1285 victory."
+      "note": "“Đoạt sáo Chương Dương độ” (cướp giáo ở bến Chương Dương): thơ ông làm năm 1285."
     },
     "passive": "shieldOnKill",
     "passiveText": "Nhận khiên sau khi hạ một địch."
@@ -383,7 +383,7 @@
           "turns": 2
         }
       ],
-      "note": "He spoke the languages of the peoples around Đại Việt."
+      "note": "Ông nói được tiếng nhiều nước và hiểu phong tục của họ."
     },
     "ultimate": {
       "name": "Hàm Tử",
@@ -396,7 +396,7 @@
           "bonusPerDebuff": 0.3
         }
       ],
-      "note": "Hàm Tử, 1285: his victory over Toa Đô's fleet."
+      "note": "Hàm Tử, 1285: thấy người Tống trong quân ông, quân Nguyên kinh hãi mà thua."
     },
     "passive": "startEnergy20",
     "passiveText": "Vào trận với 20 nộ."

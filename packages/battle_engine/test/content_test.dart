@@ -46,6 +46,21 @@ void main() {
     }
   });
 
+  test('skill notes are in Vietnamese', () {
+    final vietnamese = RegExp(
+      '[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]',
+    );
+    for (final file in ['heroes', 'enemies']) {
+      for (final u in (files[file]! as List).cast<Map<String, Object?>>()) {
+        for (final key in ['basic', 'skill', 'ultimate']) {
+          final note = (u[key] as Map?)?['note'] as String?;
+          if (note == null) continue;
+          expect(note, contains(vietnamese), reason: '${u['id']} $key');
+        }
+      }
+    }
+  });
+
   test('first boss stage is beatable but not trivial with starter gear', () {
     final data = GameData.fromJson(files);
     final stage = data.stagesInOrder.firstWhere((s) => s.isBossStage);

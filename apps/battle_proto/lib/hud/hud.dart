@@ -687,6 +687,7 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 12),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
         decoration: BoxDecoration(
           color: const Color(0xD0120F18),
@@ -711,6 +712,7 @@ class _Banner extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   note!,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: _gold,
                     fontSize: 12,
