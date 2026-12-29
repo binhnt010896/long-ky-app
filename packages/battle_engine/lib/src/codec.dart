@@ -130,6 +130,13 @@ class GameData {
     return null;
   }
 
+  /// The stages that drop [hero]'s shards, in play order.
+  List<({StageDef stage, ShardDrop drop})> shardSources(UnitDef hero) => [
+    for (final s in stagesInOrder)
+      for (final d in s.shards)
+        if (d.hero.id == hero.id) (stage: s, drop: d),
+  ];
+
   List<StageSlot> get starterLineup => [
     for (final l in lineup) StageSlot(l.def, l.slot),
   ];
@@ -293,6 +300,14 @@ Map<String, Object?> unitToJson(UnitDef u, {required bool hero}) => {
   if (u.era.isNotEmpty) 'origin': u.era,
   if (hero) 'tier': u.tier.label,
   if (hero) 'starter': u.starter,
+  if (u.joins case final j?)
+    'joins': {
+      'chapter': ?j.chapter,
+      'stage': ?j.stage,
+      'stars': ?j.stars,
+      'trial': ?j.trial,
+    },
+  'mount': ?u.mount,
   if (!hero) 'named': u.isHero,
   'class': u.heroClass.name,
   'binhChung': [for (final b in u.binhChung) b.name],
@@ -341,6 +356,11 @@ Map<String, Object?> stageToJson(StageDef s) => {
   if (s.drops.isNotEmpty)
     'drops': [
       for (final d in s.drops) {'gear': d.gear.id, 'chance': d.chance},
+    ],
+  if (s.shards.isNotEmpty)
+    'shards': [
+      for (final d in s.shards)
+        {'hero': d.hero.id, 'chance': d.chance, 'count': d.count},
     ],
 };
 
@@ -423,11 +443,24 @@ class _Reader {
       for (final u in [...heroes, ...enemies]) u.id: u,
     };
     final gearById = {for (final g in gear) g.id: g};
+    final heroIds = {for (final h in heroes) h.id};
+    for (final h in heroes) {
+      if (h.starter && h.joins != null) {
+        _err('heroes/${h.id}', 'a starter cannot also join later');
+      }
+      final mount = h.mount;
+      if (mount != null && gearById[mount]?.slot != GearSlot.mount) {
+        _err('heroes/${h.id}', '"$mount" is not a mount');
+      }
+    }
 
     final stages = <StageDef>[];
     for (final (i, m) in _list('stages').indexed) {
       final where = _where('stages', m, i);
-      final s = _try(where, () => _stage(m, allUnits, gearById, where));
+      final s = _try(
+        where,
+        () => _stage(m, allUnits, heroIds, gearById, where),
+      );
       if (s == null) continue;
       if (stages.any((x) => x.id == s.id)) _err(where, 'id is used twice');
       final same = _find(
@@ -450,6 +483,13 @@ class _Reader {
           'gear/${g.id}',
           'boss gear that no stage drops yet, so players cannot get it',
         );
+      }
+    }
+
+    for (final h in heroes.where((h) => !h.starter)) {
+      if (h.joins == null &&
+          !stages.any((s) => s.shards.any((d) => d.hero.id == h.id))) {
+        _warn('heroes/${h.id}', 'players have no way to recruit this hero');
       }
     }
 
@@ -529,7 +569,29 @@ class _Reader {
       isHero: hero || (m['named'] as bool? ?? false),
       tier: hero ? Tier.parse(_req(m, 'tier')) : Tier.c,
       starter: hero && (m['starter'] as bool? ?? false),
+      joins: hero ? _joining(m['joins'] as Map<String, Object?>?) : null,
+      mount: hero ? m['mount'] as String? : null,
     );
+  }
+
+  Joining? _joining(Map<String, Object?>? m) {
+    if (m == null) return null;
+    int whole(String k) {
+      final n = _req<num>(m, k).toInt();
+      if (n < 1) throw FormatException('"$k" must be 1 or more');
+      return n;
+    }
+
+    final trial = (m['trial'] as String?)?.trim() ?? '';
+    if (trial.isNotEmpty) return Joining.trial(trial);
+    if (m['stars'] != null) return Joining.stars(whole('stars'));
+    final stage = whole('stage');
+    if (stage > stagesPerChapter) {
+      throw const FormatException(
+        'the stage a hero joins on must be from 1 to $stagesPerChapter',
+      );
+    }
+    return Joining.stage(whole('chapter'), stage);
   }
 
   Stats _stats(Map<String, Object?> m) {
@@ -671,6 +733,7 @@ class _Reader {
   StageDef _stage(
     Map<String, Object?> m,
     Map<String, UnitDef> units,
+    Set<String> heroIds,
     Map<String, GearDef> gear,
     String where,
   ) {
@@ -731,6 +794,35 @@ class _Reader {
         'drop chances add up to ${(total * 100).round()}%, more than 100%',
       );
     }
+    final shards = <ShardDrop>[];
+    for (final d in (m['shards'] as List<Object?>?) ?? const []) {
+      final dm = d! as Map<String, Object?>;
+      final id = _req<String>(dm, 'hero');
+      final hero = units[id];
+      if (hero == null) throw FormatException('no unit has the id "$id"');
+      if (hero.starter || !heroIds.contains(id)) {
+        throw FormatException('${hero.name} is not a hero players recruit');
+      }
+      if (shards.any((x) => x.hero.id == id)) {
+        throw FormatException('${hero.name} drops shards twice');
+      }
+      final chance = _req<num>(dm, 'chance').toDouble();
+      if (chance <= 0 || chance > 1) {
+        throw FormatException(
+          'the shard chance for $id must be above 0 and at most 1',
+        );
+      }
+      final count = (dm['count'] as num?)?.toInt() ?? 1;
+      if (count < 1) throw FormatException('shards of $id must be 1 or more');
+      shards.add(ShardDrop(hero, chance, count: count));
+    }
+    final shardTotal = shards.fold(0.0, (s, d) => s + d.chance);
+    if (shardTotal > 1 + 1e-9) {
+      throw FormatException(
+        'shard chances add up to ${(shardTotal * 100).round()}%, '
+        'more than 100%',
+      );
+    }
     final s = StageDef(
       id: _id(m),
       name: _name(m),
@@ -745,7 +837,11 @@ class _Reader {
           : FieldKind.values.byName(_req(m, 'field')),
       enemies: enemies,
       drops: drops,
+      shards: shards,
     );
+    if (shards.isNotEmpty && !s.isBossStage) {
+      _warn(where, 'drops shards but is not a boss stage (5, 10, 15 or 20)');
+    }
     if (drops.isNotEmpty && !s.isBossStage) {
       _warn(where, 'drops gear but is not a boss stage (5, 10, 15 or 20)');
     }

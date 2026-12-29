@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../game/audio.dart';
 import '../game/battle_game.dart';
-import '../hud/describe.dart';
 import '../hud/parts.dart';
-import '../map/troop.dart';
 import 'building_panel.dart';
+import 'hero_card.dart';
 
 const _ink = Color(0xFFF5F0E6);
 const _muted = Color(0xFFB3AAB8);
@@ -43,76 +42,31 @@ class _MartialHall extends StatelessWidget {
     first: first,
     note: (h) {
       final g = army.growthOf(h.id);
-      return '${g.stage.label} · kỹ năng ${g.skillLevel}';
+      final skill = 'kỹ năng ${g.skillLevel}';
+      return army.fights(h.id)
+          ? '${g.stage.label} · $skill'
+          : 'Dự bị · ${g.stage.label} · $skill';
     },
     page: _page,
   );
 
+  void _raise(bool Function(PlayerArmy) work) {
+    if (game.store.change(work)) game.audio.play(Sfx.morale);
+  }
+
   Widget _page(UnitDef hero) {
     final g = army.growthOf(hero.id);
-    final unit = army.muster().firstWhere((u) => u.def.id == hero.id);
+    final unit = army.unitOf(hero);
     final skill = army.skillUpgrade(hero.id);
     final next = army.promotion(hero.id);
+    final shards = army.promotionShards(hero.id);
     const effects = 'Sát thương, hồi máu, khiên, nộ';
     String percent(double x) => '${(x * 100).round()}%';
     String bonus(int level) => '+${percent(skillLevelMultiplier(level) - 1)}';
 
     return ListView(
       children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 150,
-              height: 96,
-              child: CustomPaint(
-                painter: TroopPainter(
-                  Troop.of(unit),
-                  images: game.images,
-                  feetY: 80,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          hero.name,
-                          style: const TextStyle(
-                            color: _ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      TierTag(hero.tier),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      for (final b in hero.binhChung) ...[
-                        BinhChungTag(b, label: true),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        hero.heroClass.label,
-                        style: const TextStyle(color: _muted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  _Stages(g.stage),
-                ],
-              ),
-            ),
-          ],
-        ),
+        HeroHeader(game, unit, below: _Stages(g.stage)),
         _Work(
           title: 'Kỹ năng cấp ${g.skillLevel}/${g.stage.skillCap}',
           text: skill == null
@@ -150,32 +104,29 @@ class _MartialHall extends StatelessWidget {
                     'Kỹ năng luyện được tới cấp ${next.stage.skillCap}.',
           button: next == null
               ? null
-              : PayButton(
-                  label: 'Thăng bậc',
-                  resource: Resource.haoKhi,
-                  cost: next.cost,
-                  purse: army.purse,
-                  onPay: () {
-                    if (game.store.change((a) => a.promote(hero.id))) {
-                      game.audio.play(Sfx.morale);
-                    }
-                  },
+              : Wrap(
+                  spacing: 8,
+                  children: [
+                    PayButton(
+                      label: 'Thăng bậc',
+                      resource: Resource.haoKhi,
+                      cost: next.cost,
+                      purse: army.purse,
+                      onPay: () => _raise((a) => a.promote(hero.id)),
+                    ),
+                    if (shards != null)
+                      ShardButton(
+                        label: 'Bằng mảnh',
+                        cost: shards,
+                        have: army.shardsOf(hero.id),
+                        onPay: () =>
+                            _raise((a) => a.promoteWithShards(hero.id)),
+                      ),
+                  ],
                 ),
         ),
         const SizedBox(height: 2),
-        for (final (kind, s) in [
-          ('Kỹ năng', hero.skill),
-          ('Tuyệt kỹ', hero.ultimate),
-        ])
-          if (s != null) _SkillLine(kind: kind, skill: s),
-        if (hero.passiveText.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Nội tại: ${hero.passiveText}',
-              style: const TextStyle(color: _muted, fontSize: 12),
-            ),
-          ),
+        HeroSkills(hero),
       ],
     );
   }
@@ -241,53 +192,6 @@ class _Work extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         ?button,
-      ],
-    ),
-  );
-}
-
-class _SkillLine extends StatelessWidget {
-  const _SkillLine({required this.kind, required this.skill});
-  final String kind;
-  final SkillDef skill;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '$kind ',
-                style: const TextStyle(color: _muted),
-              ),
-              TextSpan(
-                text: skill.name,
-                style: const TextStyle(
-                  color: _ink,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              TextSpan(
-                text: '  ${describeSkill(skill)}',
-                style: const TextStyle(color: _gold),
-              ),
-            ],
-          ),
-          style: const TextStyle(fontSize: 12),
-        ),
-        if (skill.note.isNotEmpty)
-          Text(
-            skill.note,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 12,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
       ],
     ),
   );

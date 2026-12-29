@@ -37,6 +37,39 @@ enum Passive {
 
   /// Morale up applied to this unit also goes to every ally (Trần Nhân Tông).
   sharedMorale,
+
+  /// Takes 20% of the damage aimed at Trần Hưng Đạo (Dã Tượng).
+  guardsHungDao,
+
+  /// Immune to morale down; morale up for every ally when he falls
+  /// (Trần Bình Trọng).
+  unbowed,
+
+  /// Immune to bleed (Phạm Ngũ Lão).
+  unfeltSpear,
+}
+
+/// How a hero who isn't a starter joins without shards: by winning a stage,
+/// by the campaign's star total, or in a trial of their own.
+class Joining {
+  const Joining.stage(int this.chapter, int this.stage)
+    : stars = null,
+      trial = null;
+  const Joining.stars(int this.stars)
+    : chapter = null,
+      stage = null,
+      trial = null;
+  const Joining.trial(String this.trial)
+    : chapter = null,
+      stage = null,
+      stars = null;
+
+  final int? chapter;
+  final int? stage;
+  final int? stars;
+
+  /// The trial's name. Trials don't exist yet, so nobody joins this way.
+  final String? trial;
 }
 
 class UnitDef {
@@ -55,6 +88,8 @@ class UnitDef {
     this.isHero = true,
     this.tier = Tier.c,
     this.starter = false,
+    this.joins,
+    this.mount,
   });
 
   /// Matches the shared people id for heroes, so portraits and bios line up.
@@ -70,6 +105,12 @@ class UnitDef {
 
   /// One of the five heroes every player starts with.
   final bool starter;
+
+  /// How a hero who isn't a starter joins besides collecting shards.
+  final Joining? joins;
+
+  /// The mount a recruit arrives on, by gear id; null for the starter mount.
+  final String? mount;
   final HeroClass heroClass;
 
   /// The one or two binh chủng this unit can switch between. The first is the

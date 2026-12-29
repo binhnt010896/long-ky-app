@@ -37,6 +37,10 @@ flutter:
     - assets/images/sprites/hero-tran-nhat-duat/
     - assets/images/sprites/hero-tran-nhat-duat-mounted/
     - assets/images/sprites/hero-tran-quoc-toan/
+    - assets/images/sprites/hero-da-tuong/
+    - assets/images/sprites/hero-da-tuong-mounted/
+    - assets/images/sprites/hero-tran-binh-trong/
+    - assets/images/sprites/hero-pham-ngu-lao/
     - assets/images/sprites/soldier-nguyen-mage/
     - assets/images/backgrounds/
     - assets/images/sprites/soldier-mounted/

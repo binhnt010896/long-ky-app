@@ -184,7 +184,9 @@ void main() {
         final hd = (f['heroes']! as List).firstWhere(
           (h) => (h as Map)['id'] == 'tran-hung-dao',
         ) as Map;
-        hd['starter'] = true;
+        hd
+          ..['starter'] = true
+          ..remove('joins');
       });
       final r = GameData.readContent(f);
       expect(r.data, isNotNull);

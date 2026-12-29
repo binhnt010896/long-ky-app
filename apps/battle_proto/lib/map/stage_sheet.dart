@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../content.dart';
 import '../game/battle_game.dart';
+import '../home/formation.dart';
 import '../hud/parts.dart';
 import 'troop.dart';
 
@@ -82,7 +83,10 @@ class _StageSheet extends StatelessWidget {
                       heading('Sao'),
                       StarGoals(held: progress.stars(stage)),
                       heading('Nên có'),
-                      _Advice(stage, game.store.army),
+                      ListenableBuilder(
+                        listenable: game.store,
+                        builder: (_, _) => _Advice(stage, game.store.army),
+                      ),
                       heading('Quân địch'),
                       Wrap(
                         spacing: 6,
@@ -102,9 +106,10 @@ class _StageSheet extends StatelessWidget {
                             ),
                         ],
                       ),
-                      if (stage.drops.isNotEmpty) ...[
+                      if (stage.drops.isNotEmpty ||
+                          stage.shards.isNotEmpty) ...[
                         heading('Chiến lợi phẩm có thể rơi'),
-                        DropList(stage: stage, armory: game.store.army.armory),
+                        DropList(stage: stage, army: game.store.army),
                       ],
                     ],
                   ),
@@ -120,6 +125,10 @@ class _StageSheet extends StatelessWidget {
                           : 'Thắng màn ${before.number} trước',
                       style: const TextStyle(color: _muted, fontSize: 12),
                     ),
+                  ),
+                  TextButton(
+                    onPressed: () => showFormation(context, game),
+                    child: const Text('Đội hình'),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),

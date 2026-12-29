@@ -110,8 +110,8 @@ class EnergyLockEffect extends Effect {
   final int turns;
 }
 
-/// Moves units on the timeline. Positive pushes back, as a share of a full
-/// turn; [toFront] moves them to act next.
+/// Moves units on the timeline by [push], a share of a full turn: positive is
+/// back, negative is forward. [toFront] moves them to act next.
 class TimelineEffect extends Effect {
   const TimelineEffect({this.push = 0, this.toFront = false, super.scope});
   final double push;

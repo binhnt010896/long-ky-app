@@ -35,41 +35,57 @@ class BinhChungTag extends StatelessWidget {
   }
 }
 
-/// What a boss can drop, with the chance per win; owned pieces are ticked.
+/// What a boss can drop, with the chance per win: gear, ticked once owned, and
+/// hero shards with how many the player holds.
 class DropList extends StatelessWidget {
-  const DropList({required this.stage, required this.armory, super.key});
+  const DropList({required this.stage, required this.army, super.key});
   final StageDef stage;
-  final Armory armory;
+  final PlayerArmy army;
 
   @override
   Widget build(BuildContext context) {
+    Widget line(IconData icon, bool have, String text, double chance) => Row(
+      children: [
+        Icon(icon, size: 14, color: have ? _gold : _muted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: _ink, fontSize: 12)),
+        ),
+        Text(
+          '${(chance * 100).round()}%',
+          style: const TextStyle(color: _muted, fontSize: 12),
+        ),
+      ],
+    );
     return Column(
       children: [
         for (final d in stage.drops)
-          Row(
-            children: [
-              Icon(
-                armory.owns(d.gear) ? Icons.check_circle : Icons.lock_outline,
-                size: 14,
-                color: armory.owns(d.gear) ? _gold : _muted,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  '${d.gear.name} · ${d.gear.slot.label}',
-                  style: const TextStyle(color: _ink, fontSize: 12),
-                ),
-              ),
-              Text(
-                '${(d.chance * 100).round()}%',
-                style: const TextStyle(color: _muted, fontSize: 12),
-              ),
-            ],
+          if (army.armory.owns(d.gear) case final have)
+            line(
+              have ? Icons.check_circle : Icons.lock_outline,
+              have,
+              '${d.gear.name} · ${d.gear.slot.label}',
+              d.chance,
+            ),
+        for (final d in stage.shards)
+          line(
+            shardIcon,
+            army.owns(d.hero.id),
+            '${d.count} mảnh ${d.hero.name} · ${shardCount(army, d.hero)}',
+            d.chance,
           ),
       ],
     );
   }
 }
+
+const shardIcon = Icons.extension;
+
+/// The shards held of [hero] and how many recruit them, or just the shards
+/// held once they are here.
+String shardCount(PlayerArmy army, UnitDef hero) => army.owns(hero.id)
+    ? 'có ${army.shardsOf(hero.id)}'
+    : '${army.shardsOf(hero.id)}/${shardsToRecruit(hero.tier)}';
 
 /// The three goals of a stage: gold stars for the ones held, and a note on
 /// the ones just won.
@@ -450,34 +466,93 @@ class PayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final can = purse.covers(cost);
-    const dark = Color(0xFF1B1408);
+    return _Pay(
+      label: label,
+      onPay: can ? onPay : null,
+      price: Amount(resource, cost[resource], color: _Pay.priceColor(can)),
+    );
+  }
+}
+
+/// Pays [cost] shards of a hero; greyed out while the player [have]s fewer.
+class ShardButton extends StatelessWidget {
+  const ShardButton({
+    required this.label,
+    required this.cost,
+    required this.have,
+    required this.onPay,
+    super.key,
+  });
+  final String label;
+  final int cost;
+  final int have;
+  final VoidCallback onPay;
+
+  @override
+  Widget build(BuildContext context) {
+    final can = have >= cost, color = _Pay.priceColor(can);
+    return _Pay(
+      label: label,
+      onPay: can ? onPay : null,
+      price: Semantics(
+        label: '$cost mảnh',
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(shardIcon, size: 16, color: color),
+            const SizedBox(width: 4),
+            Text(
+              '$cost',
+              style: TextStyle(
+                color: color,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pay extends StatelessWidget {
+  const _Pay({required this.label, required this.price, required this.onPay});
+  final String label;
+  final Widget price;
+
+  /// Null while the player can't pay.
+  final VoidCallback? onPay;
+
+  static const _dark = Color(0xFF1B1408);
+  static Color priceColor(bool can) => can ? _dark : const Color(0xFFE57373);
+
+  @override
+  Widget build(BuildContext context) {
     return FilledButton(
       style: FilledButton.styleFrom(
         backgroundColor: _gold,
-        foregroundColor: dark,
+        foregroundColor: _dark,
         disabledBackgroundColor: const Color(0x22FFFFFF),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         minimumSize: const Size(0, 38),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
-      onPressed: can ? onPay : null,
+      onPressed: onPay,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
             style: TextStyle(
-              color: can ? dark : _muted,
+              color: onPay == null ? _muted : _dark,
               fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(width: 8),
-          Amount(
-            resource,
-            cost[resource],
-            color: can ? dark : const Color(0xFFE57373),
-          ),
+          price,
         ],
       ),
     );

@@ -88,6 +88,9 @@ const passiveOpts: Opt[] = [
   { value: 'shieldOnKill', label: 'Khiên 15% máu sau khi hạ địch' },
   { value: 'startEnergy20', label: 'Vào trận với 20 nộ' },
   { value: 'sharedMorale', label: 'Tăng sĩ khí lan ra cả đội' },
+  { value: 'guardsHungDao', label: 'Chịu thay 20% sát thương nhắm vào Trần Hưng Đạo' },
+  { value: 'unbowed', label: 'Không bị giảm sĩ khí; khi ngã, cả đội tăng sĩ khí' },
+  { value: 'unfeltSpear', label: 'Không bị chảy máu' },
 ];
 
 const scopeOpts: Opt[] = [
@@ -110,6 +113,11 @@ const starters = (c: Ctx): Opt[] =>
   list(c, 'heroes')
     .filter((h) => h.starter === true)
     .map((h) => ({ value: String(h.id), label: String(h.name) }));
+
+const recruits = (c: Ctx): Opt[] =>
+  list(c, 'heroes')
+    .filter((h) => h.starter !== true)
+    .map((h) => ({ value: String(h.id), label: `${h.name} (${h.tier})` }));
 
 const gearOf =
   (slot: string | null, starterOnly = false) =>
@@ -186,7 +194,7 @@ export const effectUnion: ItemShape & { kind: 'union' } = {
     {
       type: 'timeline',
       label: 'Đẩy lượt',
-      fields: [num('push', 'Đẩy lùi', { optional: true, help: '0.3 = lùi 30% một lượt' }), bool('toFront', 'Đưa lên đánh ngay'), scope],
+      fields: [num('push', 'Đẩy lùi', { optional: true, help: '0.3 = lùi 30% một lượt; số âm = tới lượt sớm hơn' }), bool('toFront', 'Đưa lên đánh ngay'), scope],
       template: { type: 'timeline', push: 0.3 },
     },
     { type: 'dispel', label: 'Xoá có lợi', fields: [scope], template: { type: 'dispel' } },
@@ -232,12 +240,27 @@ const stats: Field = {
   ],
 };
 
+const joins: Field = {
+  kind: 'object',
+  key: 'joins',
+  label: 'Tự gia nhập (ngoài cách gom mảnh)',
+  help: 'Điền một cách: chương và màn, hoặc tổng số sao, hoặc thử thách. Tướng khởi đầu thì bỏ trống',
+  optional: true,
+  template: () => ({ stars: 30 }),
+  fields: [
+    num('chapter', 'Chương', { integer: true, optional: true }),
+    num('stage', 'Thắng màn số', { integer: true, optional: true }),
+    num('stars', 'Tổng số sao', { integer: true, optional: true }),
+    text('trial', 'Tên thử thách', { help: 'Thử thách chưa làm, nên tướng này chưa ai có được' }),
+  ],
+};
+
 const unitFields = (hero: boolean): Field[] => [
   text('id', 'Mã', { help: 'chữ thường, số, gạch nối; ví dụ son-tinh' }),
   text('name', 'Tên'),
   text('origin', 'Xuất thân', { help: 'Chỉ để hiển thị, ví dụ "Trần"' }),
   ...(hero
-    ? [choice('tier', 'Bậc', tierOpts, { help: 'D < C < B < A < S < SS. SS hiếm nhất' }), bool('starter', 'Tướng khởi đầu', 'Người chơi mới có sẵn')]
+    ? [choice('tier', 'Bậc', tierOpts, { help: 'D < C < B < A < S < SS. SS hiếm nhất' }), bool('starter', 'Tướng khởi đầu', 'Người chơi mới có sẵn'), joins, choice('mount', 'Thú cưỡi khi gia nhập', gearOf('mount'), { noneLabel: 'Theo bộ khởi đầu', help: 'Chỉ cho tướng chiêu mộ' })]
     : [bool('named', 'Tướng có tên', 'Tắt cho lính vô danh')]),
   choice('class', 'Lớp', classOpts),
   { kind: 'multi', key: 'binhChung', label: 'Binh chủng', options: binhOpts, help: '1 hoặc 2; cái đầu là mặc định' },
@@ -385,6 +408,22 @@ export const stages: Collection = {
       item: { kind: 'object', label: 'Món', fields: [choice('gear', 'Trang bị', gearOf(null)), num('chance', 'Tỉ lệ (0–1)', { help: '0.15 = 15%' })] },
       template: (c) => ({ gear: list(c, 'gear')[0]?.id ?? null, chance: 0.1 }),
       addLabel: 'Thêm đồ rơi',
+    },
+    {
+      kind: 'list',
+      key: 'shards',
+      label: 'Mảnh tướng boss rơi (mỗi trận thắng rơi của tối đa 1 tướng)',
+      item: {
+        kind: 'object',
+        label: 'Mảnh',
+        fields: [
+          choice('hero', 'Tướng', recruits),
+          num('chance', 'Tỉ lệ (0–1)', { help: 'Sau 3 trận thắng liền không có mảnh nào thì trận kế chắc chắn rơi' }),
+          num('count', 'Số mảnh', { integer: true }),
+        ],
+      },
+      template: (c) => ({ hero: recruits(c)[0]?.value ?? null, chance: 0.2, count: 2 }),
+      addLabel: 'Thêm mảnh tướng',
     },
   ],
   template: (c) => {

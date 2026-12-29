@@ -28,7 +28,13 @@ prices and rewards are in `packages/battle_engine/lib/src/growth.dart`.
 - **Giảng Võ Đường** (martial hall): levels skills with Binh thư, and raises a
   hero to Chiến Tướng and Thần Thoại with Hào khí.
 - **Quốc Sử Viện** (history office): the history cards of the stages won.
-- **Chiêu Hiền** (recruiting): not built yet.
+- **Chiêu Hiền** (recruiting): turns hero shards into heroes (D 10, C 20, B 40,
+  A 80, S 150, SS 300) and says where each hero's shards come from. Some heroes
+  also join by themselves for a first clear or a number of stars. A recruit
+  arrives at the team's average gear and skill level; spare shards raise their
+  stage.
+- **Đội hình** (team, top right, also on every stage's sheet): which five fight,
+  where they stand and the binh chủng they start as.
 - **The gate**: the chapter map.
 
 A win always pays iron and Binh thư; each new star pays Hào khí as well. Stars,
@@ -60,6 +66,8 @@ gear, training and resources are saved on the device.
   Each win on Bạch Đằng (chapter 7, stage 5) can drop one of Ô Mã Nhi's three
   pieces (15% / 15% / 8%), shown on the result screen. Boss pieces stay locked
   in the smithy until they drop; a second copy turns into 200 iron.
+- **Hero shards.** Boss stages also drop shards of one hero per win at most.
+  After three wins in a row without any, the next win is sure to drop some.
 - **20-round limit.** The top bar shows "Lượt N/20". If the enemy still
   stands when round 20 ends, you lose. Round 1 is 15 time units on the turn
   timeline and later rounds 10, so each unit acts about once per round.
@@ -92,7 +100,8 @@ URL switches for testing:
 ## What's placeholder
 
 - No ultimate cut-ins or portraits.
-- Rewards and upgrade prices are a first draft.
+- Rewards, upgrade prices and shard chances are a first draft.
+- Trần Hưng Đạo's trial isn't built, so nobody can recruit him yet.
 - The heal and shield effects use Western magic circles; Đại Việt motifs
   (a Đông Sơn drum face, river stakes) would replace them.
 

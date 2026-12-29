@@ -49,6 +49,7 @@ class StageDef {
     this.level = defaultLevel,
     this.field = FieldKind.plain,
     this.drops = const [],
+    this.shards = const [],
     this.history,
   });
   final String id;
@@ -62,6 +63,9 @@ class StageDef {
 
   /// What the boss can drop on each win; empty for ordinary stages.
   final List<GearDrop> drops;
+
+  /// Hero shards the boss can drop on each win, apart from [drops].
+  final List<ShardDrop> shards;
 
   /// Multiplies every enemy's stats; the main difficulty dial per stage.
   final double enemyPower;

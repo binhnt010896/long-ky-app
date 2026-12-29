@@ -29,10 +29,14 @@ Vector2 homeFor(Side side, Slot slot) {
 /// A sprite set: an idle frame and four attack frames, with the feet at
 /// [feetX] of the frame width (set by the sprite cutter).
 class SpriteSet {
-  const SpriteSet(this.folder, this.feetX, this.frameSize);
+  SpriteSet(this.folder, this.feetX, this.frameSize, {double? tall})
+    : tall = tall ?? frameSize.y;
   final String folder;
   final double feetX;
   final Vector2 frameSize;
+
+  /// How tall the figure stands; frames can have room above it.
+  final double tall;
 
   String frame(int i) => 'sprites/$folder/frame-$i.png';
 }
@@ -71,25 +75,50 @@ final nguyenSoldierMage = SpriteSet(
   Vector2(112, 64),
 );
 
-/// Heroes on foot with their own sheets, by hero id. Khánh Dư's is taller, for
-/// the raised sabre.
+/// Heroes on foot with their own sheets, by hero id. Some frames are taller than
+/// the hero, for a raised weapon.
 final heroFootSets = {
   'tran-hung-dao': heroFoot,
   'o-ma-nhi': SpriteSet('hero-o-ma-nhi', 0.35, Vector2(144, 72)),
-  'tran-khanh-du': SpriteSet('hero-tran-khanh-du', 0.35, Vector2(144, 96)),
+  'tran-khanh-du': SpriteSet(
+    'hero-tran-khanh-du',
+    0.35,
+    Vector2(144, 96),
+    tall: 72,
+  ),
   'tran-nhan-tong': SpriteSet('hero-tran-nhan-tong', 0.35, Vector2(144, 72)),
   'tran-quang-khai': SpriteSet('hero-tran-quang-khai', 0.35, Vector2(144, 72)),
   'tran-nhat-duat': SpriteSet('hero-tran-nhat-duat', 0.35, Vector2(144, 72)),
   'tran-quoc-toan': SpriteSet('hero-tran-quoc-toan', 0.35, Vector2(144, 72)),
+  'da-tuong': SpriteSet('hero-da-tuong', 0.35, Vector2(144, 96), tall: 72),
+  'tran-binh-trong': SpriteSet(
+    'hero-tran-binh-trong',
+    0.35,
+    Vector2(144, 96),
+    tall: 72,
+  ),
+  'pham-ngu-lao': SpriteSet(
+    'hero-pham-ngu-lao',
+    0.35,
+    Vector2(144, 96),
+    tall: 72,
+  ),
 };
 
-/// Heroes on horseback with their own sheets, by hero id.
+/// Heroes in the saddle with their own sheets, by hero id.
 final heroMountedSets = {
   'tran-quoc-toan': heroMounted,
   'tran-nhat-duat': SpriteSet(
     'hero-tran-nhat-duat-mounted',
     0.45,
     Vector2(176, 96),
+  ),
+  // On his elephant.
+  'da-tuong': SpriteSet(
+    'hero-da-tuong-mounted',
+    0.42,
+    Vector2(208, 128),
+    tall: 112,
   ),
 };
 
@@ -249,6 +278,7 @@ String statusNote(Status s) => switch (s.kind) {
   StatusKind.taunt => 'Kẻ địch phải đánh vào',
   StatusKind.moraleUp => '+20% sát thương',
   StatusKind.empowered => 'Đòn kế gây gấp đôi',
+  StatusKind.focused => 'Đòn kế chắc chắn chí mạng',
 };
 
 (String, Color) statusBadge(StatusKind k) => switch (k) {
@@ -260,4 +290,5 @@ String statusNote(Status s) => switch (s.kind) {
   StatusKind.taunt => ('!', const Color(0xFFFF9800)),
   StatusKind.moraleUp => ('↑', const Color(0xFF66BB6A)),
   StatusKind.empowered => ('2', const Color(0xFFFFC107)),
+  StatusKind.focused => ('◎', const Color(0xFFFFC107)),
 };

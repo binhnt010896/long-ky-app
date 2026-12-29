@@ -199,6 +199,23 @@
         "gear": "ke-coc-bach-dang",
         "chance": 0.08
       }
+    ],
+    "shards": [
+      {
+        "hero": "da-tuong",
+        "chance": 0.4,
+        "count": 2
+      },
+      {
+        "hero": "pham-ngu-lao",
+        "chance": 0.15,
+        "count": 2
+      },
+      {
+        "hero": "tran-binh-trong",
+        "chance": 0.15,
+        "count": 2
+      }
     ]
   }
 ]

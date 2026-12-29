@@ -9,8 +9,10 @@ import '../game/battle_game.dart';
 import '../hud/parts.dart';
 import '../hud/settings_panel.dart';
 import '../map/troop.dart';
+import 'formation.dart';
 import 'history_office.dart';
 import 'martial_hall.dart';
+import 'recruiting.dart';
 import 'smithy.dart';
 
 const _panel = Color(0xE01B1724);
@@ -113,7 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
       String name, {
       required VoidCallback onTap,
       bool ready = false,
-      bool closed = false,
     }) => Positioned.fromRect(
       rect: Rect.fromLTRB(
         at.left * scale,
@@ -121,12 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
         at.right * scale,
         at.bottom * scale,
       ),
-      child: _Building(
-        name: name,
-        ready: ready,
-        closed: closed,
-        onTap: () => _enter(onTap),
-      ),
+      child: _Building(name: name, ready: ready, onTap: () => _enter(onTap)),
     );
 
     return Stack(
@@ -146,8 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
         building(
           const Rect.fromLTRB(500, 10, 880, 268),
           'Chiêu Hiền',
-          closed: true,
-          onTap: () => showNote(context, 'Chiêu mộ tướng mới sắp ra mắt'),
+          ready: army.canRecruitAny,
+          onTap: () => showRecruiting(context, game),
         ),
         building(
           const Rect.fromLTRB(890, 60, 1290, 345),
@@ -202,16 +198,12 @@ class _Building extends StatefulWidget {
   const _Building({
     required this.name,
     required this.ready,
-    required this.closed,
     required this.onTap,
   });
   final String name;
 
   /// Something inside can be paid for now.
   final bool ready;
-
-  /// Not made yet.
-  final bool closed;
   final VoidCallback onTap;
 
   @override
@@ -226,8 +218,7 @@ class _BuildingState extends State<_Building> {
     button: true,
     label:
         '${widget.name}'
-        '${widget.closed ? ', sắp ra mắt' : ''}'
-        '${widget.ready ? ', có thể nâng cấp' : ''}',
+        '${widget.ready ? ', có việc làm được ngay' : ''}',
     excludeSemantics: true,
     child: MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -258,8 +249,8 @@ class _BuildingState extends State<_Building> {
       children: [
         Text(
           widget.name,
-          style: TextStyle(
-            color: widget.closed ? _muted : _ink,
+          style: const TextStyle(
+            color: _ink,
             fontSize: 13,
             height: 1.25,
             fontWeight: FontWeight.w900,
@@ -346,6 +337,15 @@ class _Header extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               PurseBar(game.store.army.purse),
+              IconButton(
+                tooltip: 'Đội hình',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.groups, color: _muted, size: 22),
+                onPressed: () {
+                  game.audio.play(Sfx.click);
+                  showFormation(context, game);
+                },
+              ),
               IconButton(
                 tooltip: 'Cài đặt',
                 visualDensity: VisualDensity.compact,

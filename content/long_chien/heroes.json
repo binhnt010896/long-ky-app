@@ -5,6 +5,9 @@
     "origin": "Trần",
     "tier": "S",
     "starter": false,
+    "joins": {
+      "trial": "Vạn Kiếp"
+    },
     "class": "muuSi",
     "binhChung": [
       "thuatSi",
@@ -400,5 +403,229 @@
     },
     "passive": "startEnergy20",
     "passiveText": "Vào trận với 20 nộ."
+  },
+  {
+    "id": "da-tuong",
+    "name": "Dã Tượng",
+    "origin": "Trần",
+    "tier": "D",
+    "starter": false,
+    "joins": {
+      "chapter": 7,
+      "stage": 10
+    },
+    "mount": "voi-chien",
+    "class": "tuongQuan",
+    "binhChung": [
+      "kyBinh",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 600,
+      "attack": 86,
+      "spirit": 45,
+      "armour": 56,
+      "resist": 32,
+      "speed": 92,
+      "crit": 0.08
+    },
+    "basic": {
+      "name": "Giáo",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Đi theo chủ tướng",
+      "target": "self",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunt",
+          "turns": 2,
+          "scope": "self"
+        }
+      ],
+      "note": "Quân ta thua, thuỷ quân tan hết, ông vẫn đi theo Hưng Đạo Vương. Ông nói Yết Kiêu chưa thấy Đại Vương thì tất không dời thuyền."
+    },
+    "ultimate": {
+      "name": "Voi chiến",
+      "target": "enemySingle",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.5,
+          "damageType": "physical"
+        },
+        {
+          "type": "status",
+          "status": "stun",
+          "turns": 1
+        }
+      ],
+      "note": "Truyền thuyết kể ông giỏi dùng voi chiến."
+    },
+    "passive": "guardsHungDao",
+    "passiveText": "Chịu thay 20% sát thương nhắm vào Trần Hưng Đạo."
+  },
+  {
+    "id": "tran-binh-trong",
+    "name": "Trần Bình Trọng",
+    "origin": "Trần",
+    "tier": "B",
+    "starter": false,
+    "joins": {
+      "chapter": 7,
+      "stage": 20
+    },
+    "class": "tuongQuan",
+    "binhChung": [
+      "boBinh",
+      "thuongBinh"
+    ],
+    "stats": {
+      "hp": 680,
+      "attack": 100,
+      "spirit": 60,
+      "armour": 68,
+      "resist": 42,
+      "speed": 96,
+      "crit": 0.08
+    },
+    "basic": {
+      "name": "Kiếm",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Giữ bãi Thiên Mạc",
+      "target": "self",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunt",
+          "turns": 2,
+          "scope": "self"
+        },
+        {
+          "type": "shield",
+          "power": 0.8,
+          "turns": 2,
+          "scope": "self"
+        }
+      ],
+      "note": "Năm 1285 ông đánh nhau với quân Nguyên ở bãi Đà Mạc, tức bãi Thiên Mạc."
+    },
+    "ultimate": {
+      "name": "Chặn hậu",
+      "target": "self",
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunt",
+          "turns": 2,
+          "scope": "self"
+        },
+        {
+          "type": "shield",
+          "power": 2,
+          "turns": 2,
+          "scope": "self"
+        },
+        {
+          "type": "timeline",
+          "push": -0.2,
+          "scope": "allies"
+        }
+      ],
+      "note": "Bị bắt, giặc hỏi có muốn làm vương không, ông quát: “Ta thà làm ma nước Nam, chứ không làm vương đất Bắc.”"
+    },
+    "passive": "unbowed",
+    "passiveText": "Không bị giảm sĩ khí. Khi ông ngã, cả đội được tăng sĩ khí."
+  },
+  {
+    "id": "pham-ngu-lao",
+    "name": "Phạm Ngũ Lão",
+    "origin": "Trần",
+    "tier": "B",
+    "starter": false,
+    "joins": {
+      "stars": 30
+    },
+    "class": "tuongQuan",
+    "binhChung": [
+      "thuongBinh",
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 620,
+      "attack": 118,
+      "spirit": 58,
+      "armour": 56,
+      "resist": 38,
+      "speed": 102,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Giáo",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Đan sọt Phù Ủng",
+      "target": "self",
+      "cooldown": 3,
+      "effects": [
+        {
+          "type": "status",
+          "status": "focused",
+          "turns": 3,
+          "scope": "self"
+        }
+      ],
+      "note": "Giai thoại: ngồi đan sọt bên đường, ông mải nghĩ việc quân đến nỗi bị giáo đâm mà không hay."
+    },
+    "ultimate": {
+      "name": "Múa giáo non sông",
+      "target": "enemyFrontRow",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1.1,
+          "damageType": "physical"
+        },
+        {
+          "type": "status",
+          "status": "bleed",
+          "turns": 2,
+          "power": 0.25
+        }
+      ],
+      "note": "“Hoành sóc giang sơn kháp kỷ thu” (cầm ngang ngọn giáo giữ non sông đã mấy thu): thơ của ông."
+    },
+    "passive": "unfeltSpear",
+    "passiveText": "Không bị chảy máu."
   }
 ]

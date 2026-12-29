@@ -100,11 +100,11 @@ class EnergyChanged extends BattleEvent {
 }
 
 class TimelineMoved extends BattleEvent {
-  const TimelineMoved(this.unit, {required this.toFront});
+  const TimelineMoved(this.unit, {required this.forward});
   final Unit unit;
 
-  /// True when moved to act next, false when pushed back.
-  final bool toFront;
+  /// True when moved up, false when pushed back.
+  final bool forward;
 }
 
 class HpPaid extends BattleEvent {

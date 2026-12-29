@@ -83,6 +83,10 @@ class Battle {
   /// so a stalemate can't run forever.
   static const actionLimit = 300;
 
+  /// Dã Tượng's lord, and the share of his damage Dã Tượng takes.
+  static const hungDaoId = 'tran-hung-dao';
+  static const guardShare = 0.2;
+
   Unit get current => _current!;
 
   /// Whether [current] is acting out of turn to fire its ultimate. A unit
@@ -201,6 +205,9 @@ class Battle {
       _removeStatus(actor, StatusKind.empowered, events);
     }
 
+    final sureCrit = hasDamage && actor.has(StatusKind.focused);
+    if (sureCrit) _removeStatus(actor, StatusKind.focused, events);
+
     var killed = false;
     for (final effect in skill.effects) {
       final scope = switch (effect.scope) {
@@ -210,7 +217,7 @@ class Battle {
       };
       for (final t in scope) {
         if (!t.alive) continue;
-        killed |= _apply(actor, t, effect, empower, events);
+        killed |= _apply(actor, t, effect, empower, sureCrit, events);
       }
     }
 
@@ -260,12 +267,13 @@ class Battle {
     Unit t,
     Effect e,
     double empower,
+    bool sureCrit,
     List<BattleEvent> ev,
   ) {
     final lvl = skillLevelMultiplier(actor.skillLevel);
     switch (e) {
       case DamageEffect():
-        return _damage(actor, t, e, empower, ev);
+        return _damage(actor, t, e, empower, sureCrit, ev);
       case HealEffect():
         final amount = (actor.stats.spirit * e.power * lvl).round();
         final healed = min(amount, t.maxHp - t.hp);
@@ -300,10 +308,10 @@ class Battle {
       case TimelineEffect():
         if (e.toFront) {
           t.av = 0;
-          ev.add(TimelineMoved(t, toFront: true));
-        } else if (e.push > 0) {
-          t.av += e.push * _fullTurn(t);
-          ev.add(TimelineMoved(t, toFront: false));
+          ev.add(TimelineMoved(t, forward: true));
+        } else if (e.push != 0) {
+          t.av = max(0, t.av + e.push * _fullTurn(t));
+          ev.add(TimelineMoved(t, forward: e.push < 0));
         }
       case DispelEffect():
         for (final s in t.statuses.where((s) => s.kind.isBuff).toList()) {
@@ -326,6 +334,7 @@ class Battle {
     Unit t,
     DamageEffect e,
     double empower,
+    bool sureCrit,
     List<BattleEvent> ev,
   ) {
     final stat = e.scalesWith == ScalesWith.attack
@@ -344,19 +353,35 @@ class Battle {
     if (actor.side == Tide.fleet && (tide?.high ?? false)) {
       dmg *= Tide.highTideDamage;
     }
-    final crit = _rng.nextDouble() < actor.stats.crit;
+    final crit = _rng.nextDouble() < actor.stats.crit || sureCrit;
     if (crit) dmg *= 1.5;
     dmg *= empower;
     dmg *= 0.95 + _rng.nextDouble() * 0.1;
-    return _takeDamage(
+    final total = max(1, dmg.round());
+    final guard = _guardOf(t);
+    final guarded = guard == null ? 0 : (total * guardShare).round();
+    var killed = _takeDamage(
       t,
-      max(1, dmg.round()),
+      total - guarded,
       ev,
       source: actor,
       crit: crit,
       modifier: mod,
       type: e.type,
     );
+    if (guarded > 0) {
+      killed |= _takeDamage(guard!, guarded, ev, source: actor, type: e.type);
+    }
+    return killed;
+  }
+
+  /// The ally who takes part of the damage aimed at [t], if any.
+  Unit? _guardOf(Unit t) {
+    if (t.def.id != hungDaoId) return null;
+    for (final a in alliesOf(t)) {
+      if (a.def.passive == Passive.guardsHungDao) return a;
+    }
+    return null;
   }
 
   bool _takeDamage(
@@ -407,6 +432,11 @@ class Battle {
         _addEnergy(ally, 25, ev);
       }
     }
+    if (t.def.passive == Passive.unbowed) {
+      for (final ally in alliesOf(t).toList()) {
+        _addStatus(ally, StatusKind.moraleUp, 2, ev);
+      }
+    }
     _checkWinner(ev);
   }
 
@@ -448,6 +478,10 @@ class Battle {
     List<BattleEvent> ev, {
     int amount = 0,
   }) {
+    if (kind == StatusKind.moraleDown && u.def.passive == Passive.unbowed ||
+        kind == StatusKind.bleed && u.def.passive == Passive.unfeltSpear) {
+      return;
+    }
     final existing = u.status(kind);
     if (existing != null) {
       existing.turns = max(existing.turns, turns);

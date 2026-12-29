@@ -37,7 +37,17 @@ String describeSkill(SkillDef s) {
       case EnergyLockEffect():
         parts.add('Khoá nộ ${e.turns} lượt');
       case TimelineEffect():
-        parts.add(e.toFront ? 'Hành động ngay' : 'Đẩy lùi lượt');
+        final everyone =
+            e.scope == EffectScope.allies && s.target != TargetRule.allyAll;
+        parts.add(
+          !e.toFront
+              ? e.push > 0
+                    ? 'Đẩy lùi lượt'
+                    : 'Cả đội tới lượt sớm hơn'
+              : everyone
+              ? 'Cả đội hành động ngay'
+              : 'Hành động ngay',
+        );
       case DispelEffect():
         parts.add('Xoá buff');
       case CleanseEffect():

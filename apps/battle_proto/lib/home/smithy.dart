@@ -40,7 +40,10 @@ class _Smithy extends StatelessWidget {
         Expanded(
           child: HeroPages(
             heroes: army.heroes,
-            note: (h) => describeLoadoutLevel(army.gearOf(h.id)),
+            note: (h) {
+              final level = describeLoadoutLevel(army.gearOf(h.id));
+              return army.fights(h.id) ? level : 'Dự bị · $level';
+            },
             page: _page,
           ),
         ),
@@ -74,8 +77,7 @@ class _Smithy extends StatelessWidget {
   }
 
   Widget _page(UnitDef hero) {
-    final units = army.muster();
-    final worn = units.firstWhere((u) => u.def.id == hero.id);
+    final worn = army.unitOf(hero);
     final bare = Unit(
       hero,
       side: Side.player,

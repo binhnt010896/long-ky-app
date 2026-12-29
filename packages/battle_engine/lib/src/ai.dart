@@ -71,10 +71,12 @@ class BattleAi {
       // Still worth it when the skill also deals damage.
       return s.effects.any((e) => e is DamageEffect);
     }
-    final empowers = s.effects.any(
-      (e) => e is StatusEffect && e.kind == StatusKind.empowered,
-    );
-    if (empowers) return !u.has(StatusKind.empowered) && u.hpShare > 0.35;
+    bool gives(StatusKind kind) =>
+        s.effects.any((e) => e is StatusEffect && e.kind == kind);
+    if (gives(StatusKind.focused)) return !u.has(StatusKind.focused);
+    if (gives(StatusKind.empowered)) {
+      return !u.has(StatusKind.empowered) && u.hpShare > 0.35;
+    }
     return true;
   }
 

@@ -95,13 +95,19 @@ int stageCost(HeroStage stage) => switch (stage) {
   HeroStage.thanThoai => 40,
 };
 
-/// Everything the player has besides campaign progress: heroes' gear and
-/// training, dropped gear, and what there is to spend.
+/// Shards that raise a hero to [stage] in place of hào khí: once as many as
+/// recruit them, then twice as many. Starters have no shards.
+int stageShards(Tier tier, HeroStage stage) =>
+    shardsToRecruit(tier) * stage.index;
+
+/// Everything the player has besides campaign progress: the heroes, their gear
+/// and training, who fights, shards, dropped gear, and what there is to spend.
 class PlayerArmy {
   /// A new player's army.
   PlayerArmy(this.data)
     : armory = Armory(data.gear),
-      _gear = data.starterGear();
+      _gear = data.starterGear(),
+      _lineup = [...data.starterLineup];
 
   /// Reads [toJson]'s output. Anything missing, damaged or no longer in the
   /// game falls back to what a new player has.
@@ -126,6 +132,9 @@ class PlayerArmy {
     }
     if (json['heroes'] case final Map<Object?, Object?> heroes) {
       final stages = HeroStage.values.asNameMap();
+      for (final h in data.heroes) {
+        if (!h.starter && heroes[h.id] is Map) army._outfit(h, 1);
+      }
       for (final id in army._gear.keys.toList()) {
         final h = heroes[id];
         if (h is! Map<Object?, Object?>) continue;
@@ -151,10 +160,57 @@ class PlayerArmy {
         }
       }
     }
+    if (json['shards'] case final Map<Object?, Object?> m) {
+      for (final h in data.heroes.where((h) => !h.starter)) {
+        final n = whole(m[h.id], 0);
+        if (n > 0) army._shards[h.id] = n;
+      }
+    }
+    army._emptyWins = max(0, whole(json['emptyWins'], 0));
+    if (json['joined'] case final List<Object?> l) {
+      army._joined.addAll(l.whereType<String>());
+    }
+    army._readLineup(json['lineup']);
     return army;
   }
 
+  /// Takes a saved line-up only if it fills every place with a different hero
+  /// the player has.
+  void _readLineup(Object? json) {
+    if (json is! List<Object?>) return;
+    final read = <StageSlot>[];
+    for (final place in _lineup) {
+      for (final m in json.whereType<Map<Object?, Object?>>()) {
+        if (m['slot'] != slotName(place.slot)) continue;
+        final def = data.unit('${m['unit']}');
+        if (def == null || !owns(def.id)) return;
+        if (read.any((s) => s.def.id == def.id)) return;
+        final binh = BinhChung.values.asNameMap()[m['binhChung']];
+        read.add(
+          StageSlot(
+            def,
+            place.slot,
+            binhChung: def.binhChung.contains(binh) ? binh : null,
+          ),
+        );
+        break;
+      }
+    }
+    if (read.length == _lineup.length) _lineup = read;
+  }
+
   Map<String, Object?> toJson() => {
+    'shards': {..._shards},
+    'emptyWins': _emptyWins,
+    'joined': [..._joined],
+    'lineup': [
+      for (final s in _lineup)
+        {
+          'unit': s.def.id,
+          'slot': slotName(s.slot),
+          'binhChung': ?s.binhChung?.name,
+        },
+    ],
     'purse': {for (final r in Resource.values) r.name: _purse[r]},
     'dropped': [...armory.dropped],
     'heroes': {
@@ -174,33 +230,62 @@ class PlayerArmy {
   final Armory armory;
   final Map<String, Loadout> _gear;
   final Map<String, HeroGrowth> _growth = {};
+  final Map<String, int> _shards = {};
+
+  /// Heroes whose [UnitDef.joins] has been met and paid out.
+  final Set<String> _joined = {};
+  List<StageSlot> _lineup;
+  int _emptyWins = 0;
   Purse _purse = Purse.empty;
 
   Purse get purse => _purse;
 
-  /// The player's heroes, in line-up order.
-  List<UnitDef> get heroes => [for (final l in data.lineup) l.def];
+  bool owns(String hero) => _gear.containsKey(hero);
+
+  /// Who fights, and where.
+  List<StageSlot> get lineup => List.unmodifiable(_lineup);
+  bool fights(String hero) => _lineup.any((s) => s.def.id == hero);
+
+  /// The player's heroes: those who fight first, then the rest.
+  List<UnitDef> get heroes => [
+    for (final s in _lineup) s.def,
+    for (final h in data.heroes)
+      if (owns(h.id) && !fights(h.id)) h,
+  ];
+
+  Iterable<Loadout> get _teamGear => _lineup.map((s) => gearOf(s.def.id));
 
   Loadout gearOf(String hero) => _gear[hero] ?? Loadout.none;
   HeroGrowth growthOf(String hero) => _growth[hero] ?? HeroGrowth.start;
 
   /// The team's usual gear level, rounded down.
   int get averageGearLevel {
-    final pieces = [for (final l in _gear.values) ...l.pieces];
+    final pieces = [for (final l in _teamGear) ...l.pieces];
     return pieces.isEmpty
         ? 0
         : pieces.fold(0, (a, g) => a + g.level) ~/ pieces.length;
   }
 
   /// The team's usual skill level, rounded down.
-  int get averageSkillLevel => _gear.isEmpty
-      ? 0
-      : _gear.keys.fold(0, (a, h) => a + growthOf(h).skillLevel) ~/
-            _gear.length;
+  int get averageSkillLevel =>
+      _lineup.fold(0, (a, s) => a + growthOf(s.def.id).skillLevel) ~/
+      _lineup.length;
 
   /// The line-up as it goes into battle.
   List<Unit> muster() =>
-      buildSide(data.starterLineup, Side.player, gear: _gear, growth: _growth);
+      buildSide(_lineup, Side.player, gear: _gear, growth: _growth);
+
+  /// [hero] with their gear and training, whether or not they fight. A hero
+  /// the player doesn't have comes as they are.
+  Unit unitOf(UnitDef hero) {
+    final at = _lineup.where((s) => s.def.id == hero.id).firstOrNull;
+    return buildSide(
+      [at ?? StageSlot(hero, _lineup.first.slot)],
+      Side.player,
+      gear: _gear,
+      growth: _growth,
+    ).single;
+  }
 
   bool _pay(Purse cost) {
     if (!_purse.covers(cost)) return false;
@@ -208,16 +293,134 @@ class PlayerArmy {
     return true;
   }
 
+  // ----------------------------------------------------------------- the team
+
+  /// Puts [hero] in [slot]. Whoever stood there takes the hero's old place, or
+  /// sits out if the hero wasn't fighting. False when the player doesn't have
+  /// the hero or there is no such place.
+  bool place(String hero, Slot slot) {
+    final to = _lineup.indexWhere((s) => s.slot == slot);
+    final def = data.unit(hero);
+    if (to < 0 || def == null || !owns(hero)) return false;
+    final from = _lineup.indexWhere((s) => s.def.id == hero);
+    final other = _lineup[to];
+    _lineup[to] = StageSlot(
+      def,
+      slot,
+      binhChung: from < 0 ? null : _lineup[from].binhChung,
+    );
+    if (from >= 0 && from != to) {
+      _lineup[from] = StageSlot(
+        other.def,
+        _lineup[from].slot,
+        binhChung: other.binhChung,
+      );
+    }
+    return true;
+  }
+
+  /// The binh chủng a fighting hero starts battles as.
+  BinhChung binhChungOf(String hero) {
+    final s = _lineup.firstWhere((s) => s.def.id == hero);
+    return s.binhChung ?? s.def.binhChung.first;
+  }
+
+  bool startAs(String hero, BinhChung binh) {
+    final i = _lineup.indexWhere((s) => s.def.id == hero);
+    if (i < 0 || !_lineup[i].def.binhChung.contains(binh)) return false;
+    _lineup[i] = StageSlot(_lineup[i].def, _lineup[i].slot, binhChung: binh);
+    return true;
+  }
+
+  // -------------------------------------------------------------- recruiting
+
+  int shardsOf(String hero) => _shards[hero] ?? 0;
+
+  /// Wins in a row without shards, on stages that drop them.
+  int get emptyWins => _emptyWins;
+
+  /// Heroes the player doesn't have yet.
+  List<UnitDef> get missing => [
+    for (final h in data.heroes)
+      if (!owns(h.id)) h,
+  ];
+
+  bool canRecruit(UnitDef hero) =>
+      !hero.starter &&
+      !owns(hero.id) &&
+      shardsOf(hero.id) >= shardsToRecruit(hero.tier);
+
+  /// Whether a hero is waiting to be recruited.
+  bool get canRecruitAny => missing.any(canRecruit);
+
+  /// Trades shards for [hero]; spare shards are kept.
+  bool recruit(UnitDef hero) {
+    if (!canRecruit(hero)) return false;
+    _addShards(hero.id, -shardsToRecruit(hero.tier));
+    _welcome(hero);
+    return true;
+  }
+
+  /// Brings in every hero whose condition [progress] now meets, once each. One
+  /// the player already recruited arrives as the shards they cost instead.
+  /// Returns the heroes, and whether each is new.
+  List<({UnitDef hero, bool isNew})> join(CampaignProgress progress) {
+    final out = <({UnitDef hero, bool isNew})>[];
+    for (final h in data.heroes) {
+      final how = h.joins;
+      if (how == null || _joined.contains(h.id) || !progress.meets(data, how)) {
+        continue;
+      }
+      _joined.add(h.id);
+      final isNew = !owns(h.id);
+      if (isNew) {
+        _welcome(h);
+      } else {
+        _addShards(h.id, shardsToRecruit(h.tier));
+      }
+      out.add((hero: h, isNew: isNew));
+    }
+    return out;
+  }
+
+  /// A recruit arrives as well trained as the team, so nobody has to start
+  /// over to use one.
+  void _welcome(UnitDef hero) {
+    final skill = averageSkillLevel;
+    _outfit(hero, averageGearLevel);
+    _growth[hero.id] = HeroGrowth(
+      skillLevel: skill.clamp(1, HeroStage.binhThuong.skillCap),
+    );
+  }
+
+  void _outfit(UnitDef hero, int level) {
+    final mount = hero.mount;
+    _gear[hero.id] = data.starterLoadout(
+      max(level, 1),
+      mount: mount == null ? null : data.gearById(mount),
+    );
+  }
+
+  void _addShards(String hero, int n) {
+    final left = shardsOf(hero) + n;
+    left > 0 ? _shards[hero] = left : _shards.remove(hero);
+  }
+
   // ----------------------------------------------------------------- rewards
 
   /// Takes in what a won battle on [stage] brought: [newStars] are the stars
-  /// it earned for the first time, [drop] the boss gear it dropped. Returns
-  /// the total paid, and whether [drop] is new.
+  /// it earned for the first time, [drop] and [shards] what the boss dropped.
+  /// Returns the total paid, and whether [drop] is new.
   ({Purse paid, bool newGear}) collect(
     StageDef stage,
     Set<StarGoal> newStars, {
     GearDef? drop,
+    ShardDrop? shards,
   }) {
+    if (stage.shards.isNotEmpty) {
+      _emptyWins = shards == null ? _emptyWins + 1 : 0;
+    }
+    if (shards != null) _addShards(shards.hero.id, shards.count);
     var paid = winReward(stage);
     for (var i = 0; i < newStars.length; i++) {
       paid += starReward;
@@ -253,7 +456,7 @@ class PlayerArmy {
   /// Bringing every piece of the whole team up to one level above the lowest:
   /// that level and the cost, or null when all are at the top.
   ({int level, Purse cost})? get teamGearUpgrade {
-    final pieces = [for (final l in _gear.values) ...l.pieces];
+    final pieces = [for (final l in _teamGear) ...l.pieces];
     if (pieces.isEmpty) return null;
     final lowest = pieces.map((g) => g.level).reduce(min);
     if (lowest >= maxGearLevel) return null;
@@ -264,7 +467,7 @@ class PlayerArmy {
   bool upgradeTeamGear() {
     final up = teamGearUpgrade;
     if (up == null || !_pay(up.cost)) return false;
-    for (final hero in _gear.keys.toList()) {
+    for (final hero in _lineup.map((s) => s.def.id)) {
       for (final g in gearOf(hero).pieces) {
         if (g.level < up.level) {
           _gear[hero] = gearOf(hero).put(g.def.slot, g.withLevel(up.level));
@@ -312,27 +515,53 @@ class PlayerArmy {
   bool promote(String hero) {
     final next = promotion(hero);
     if (next == null || !_pay(next.cost)) return false;
+    _raise(hero, next.stage);
+    return true;
+  }
+
+  /// The shards that raise [hero] a stage in place of hào khí; null at the top
+  /// and for starters, who have none.
+  int? promotionShards(String hero) {
+    final next = promotion(hero), def = data.unit(hero);
+    return next == null || def == null || def.starter
+        ? null
+        : stageShards(def.tier, next.stage);
+  }
+
+  bool promoteWithShards(String hero) {
+    final cost = promotionShards(hero);
+    if (cost == null || shardsOf(hero) < cost) return false;
+    _addShards(hero, -cost);
+    _raise(hero, promotion(hero)!.stage);
+    return true;
+  }
+
+  void _raise(String hero, HeroStage stage) {
     _growth[hero] = HeroGrowth(
-      stage: next.stage,
+      stage: stage,
       skillLevel: growthOf(hero).skillLevel,
     );
-    return true;
   }
 
   // -------------------------------------------------------------- the badges
 
+  // Only for heroes who fight, or the badges would never go away.
+
   /// Whether the smithy has something the player can pay for now.
-  bool get canForge => _gear.keys.any(
-    (h) => GearSlot.values.any((s) {
-      final cost = gearUpgrade(h, s);
+  bool get canForge => _lineup.any(
+    (l) => GearSlot.values.any((s) {
+      final cost = gearUpgrade(l.def.id, s);
       return cost != null && _purse.covers(cost);
     }),
   );
 
   /// Whether the martial hall has something the player can pay for now.
-  bool get canTrain => _gear.keys.any((h) {
+  bool get canTrain => _lineup.any((l) {
+    final h = l.def.id;
     final skill = skillUpgrade(h), next = promotion(h);
-    return skill != null && _purse.covers(skill) ||
+    final shards = promotionShards(h);
+    return shards != null && shardsOf(h) >= shards ||
+        skill != null && _purse.covers(skill) ||
         next != null && _purse.covers(next.cost);
   });
 }

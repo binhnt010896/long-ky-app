@@ -29,9 +29,11 @@ class ProgressStore extends ChangeNotifier {
     } catch (e) {
       debugPrint('Progress not read: $e');
     }
+    final progress = CampaignProgress.fromJson(stars);
     return ProgressStore(
-      CampaignProgress.fromJson(stars),
-      PlayerArmy.fromJson(content, army),
+      progress,
+      // Content may have changed since the last battle.
+      PlayerArmy.fromJson(content, army)..join(progress),
     );
   }
 
@@ -55,21 +57,40 @@ class ProgressStore extends ChangeNotifier {
         Resource.binhThu.name: 50000,
         Resource.haoKhi.name: 300,
       },
+      'shards': {
+        for (final h in content.heroes)
+          if (!h.starter && h.joins?.trial == null)
+            h.id: shardsToRecruit(h.tier) * 2 - 6,
+      },
     }),
     saves: false,
   );
 
-  /// Takes in a won battle: its [stars] and what it [drop]ped. Returns the
-  /// stars held for the first time, what was paid, and whether [drop] is new.
-  ({Set<StarGoal> newStars, Purse paid, bool newGear}) recordWin(
+  /// Takes in a won battle: its [stars] and what it [drop]ped, with any
+  /// [shards]. Returns the stars held for the first time, what was paid,
+  /// whether [drop] is new, and the heroes who joined for it.
+  ({
+    Set<StarGoal> newStars,
+    Purse paid,
+    bool newGear,
+    List<({UnitDef hero, bool isNew})> joined,
+  })
+  recordWin(
     StageDef stage,
     Set<StarGoal> stars,
     GearDef? drop,
+    ShardDrop? shards,
   ) {
     final newStars = progress.record(stage, stars);
-    final r = army.collect(stage, newStars, drop: drop);
+    final r = army.collect(stage, newStars, drop: drop, shards: shards);
+    final joined = army.join(progress);
     _changed();
-    return (newStars: newStars, paid: r.paid, newGear: r.newGear);
+    return (
+      newStars: newStars,
+      paid: r.paid,
+      newGear: r.newGear,
+      joined: joined,
+    );
   }
 
   /// Runs an [upgrade] on the army and keeps the result. False when the army

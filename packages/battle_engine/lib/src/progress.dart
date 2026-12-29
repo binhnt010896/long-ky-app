@@ -7,6 +7,7 @@ import 'codec.dart';
 import 'drops.dart';
 import 'stage.dart';
 import 'types.dart';
+import 'unit.dart';
 
 /// The three stars of a stage. Each is earned on its own and kept for good,
 /// but only a won battle earns any.
@@ -96,6 +97,18 @@ class CampaignProgress {
 
   int stagesWon(GameData data, int chapter) =>
       data.stages.where((s) => s.chapter == chapter && won(s)).length;
+
+  /// Stars over every chapter.
+  int totalStars(GameData data) =>
+      data.stages.fold(0, (sum, s) => sum + stars(s).length);
+
+  /// Whether the player has done what [how] asks.
+  bool meets(GameData data, Joining how) {
+    if (how.stars case final n?) return totalStars(data) >= n;
+    return data.stages.any(
+      (s) => s.chapter == how.chapter && s.number == how.stage && won(s),
+    );
+  }
 
   int starsIn(GameData data, int chapter) => data.stages
       .where((s) => s.chapter == chapter)

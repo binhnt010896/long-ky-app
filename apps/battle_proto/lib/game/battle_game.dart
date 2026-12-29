@@ -74,6 +74,10 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   /// What the last won battle dropped, for the result screen.
   GearDef? lastDrop;
   bool lastDropNew = false;
+  ShardDrop? lastShards;
+
+  /// Heroes the last won battle brought into the army.
+  List<({UnitDef hero, bool isNew})> joined = const [];
 
   /// What the last won battle paid.
   Purse lastPaid = Purse.empty;
@@ -301,9 +305,18 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       ..setQuiet(true)
       ..play(battle.winner == Side.player ? Sfx.win : Sfx.lose);
     lastDrop = null;
+    lastShards = null;
+    joined = const [];
     if (battle.winner == Side.player) {
       lastDrop = rollDrop(stage, _loot);
-      final got = store.recordWin(stage, starsFor(battle), lastDrop);
+      lastShards = rollShards(stage, _loot, emptyWins: store.army.emptyWins);
+      final got = store.recordWin(
+        stage,
+        starsFor(battle),
+        lastDrop,
+        lastShards,
+      );
+      joined = got.joined;
       newStars = got.newStars;
       lastPaid = got.paid;
       lastDropNew = got.newGear;
@@ -510,7 +523,9 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
           case StatusKind.stun || StatusKind.energyLock:
             _fx(vfxBind, e.target);
             audio.play(Sfx.bind);
-          case StatusKind.moraleUp || StatusKind.empowered:
+          case StatusKind.moraleUp ||
+              StatusKind.empowered ||
+              StatusKind.focused:
             _fx(vfxMorale, e.target);
             audio.play(Sfx.morale);
           default:
@@ -535,7 +550,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
           );
         }
       case TimelineMoved():
-        if (!e.toFront) {
+        if (!e.forward) {
           _float(
             'Lùi lượt',
             _above(views[e.unit]!) + Vector2(0, -24),

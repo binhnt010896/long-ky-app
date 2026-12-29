@@ -704,7 +704,7 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final won = game.battle.winner == Side.player;
     final army = game.store.army;
-    final canUpgrade = army.canForge || army.canTrain;
+    final canUpgrade = army.canForge || army.canTrain || army.canRecruitAny;
     final timedOut = game.battle.endReason == EndReason.outOfRounds;
     final fallen = game.battle.units.where(
       (u) => u.side == Side.player && !u.alive,
@@ -743,6 +743,21 @@ class _Result extends StatelessWidget {
                         ),
                         if (won) ...[
                           const SizedBox(height: 10),
+                          for (final j in game.joined)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                j.isNew
+                                    ? '${j.hero.name} gia nhập đội quân!'
+                                    : '${j.hero.name} đã có: nhận '
+                                          '${shardsToRecruit(j.hero.tier)} mảnh',
+                                style: const TextStyle(
+                                  color: _gold,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
                           StarGoals(
                             held: game.store.progress.stars(game.stage),
                             added: game.newStars,
@@ -764,7 +779,8 @@ class _Result extends StatelessWidget {
                             children: [
                               if (game.stage.history case final h?)
                                 HistoryPage(h),
-                              if (game.stage.drops.isNotEmpty)
+                              if (game.stage.drops.isNotEmpty ||
+                                  game.stage.shards.isNotEmpty)
                                 _Loot(game: game),
                             ],
                           ),
@@ -833,6 +849,12 @@ class _Loot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final drop = game.lastDrop;
+    final shards = game.lastShards, army = game.store.army;
+    Widget line(String text, Color color) => Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w800),
+    );
     return Container(
       width: 340,
       padding: const EdgeInsets.all(10),
@@ -842,27 +864,30 @@ class _Loot extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            drop == null
-                ? 'Lần này ${game.stage.drops.first.gear.droppedBy} '
-                      'không rơi gì'
-                : game.lastDropNew
-                ? 'Chiến lợi phẩm mới: ${drop.name}'
-                : 'Đã có ${drop.name}: đổi thành $spareGearIron sắt',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: drop == null ? _muted : _gold,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+          if (drop == null && shards == null)
+            line('Lần này không rơi gì', _muted),
+          if (drop != null)
+            line(
+              game.lastDropNew
+                  ? 'Chiến lợi phẩm mới: ${drop.name}'
+                  : 'Đã có ${drop.name}: đổi thành $spareGearIron sắt',
+              _gold,
             ),
-          ),
           if (drop != null)
             Text(
               describeGear(drop.at(1)),
               style: const TextStyle(color: _ink, fontSize: 11),
             ),
+          if (shards != null) ...[
+            line('+${shards.count} mảnh ${shards.hero.name}', _gold),
+            if (army.canRecruit(shards.hero))
+              const Text(
+                'Đủ mảnh để chiêu mộ ở Chiêu Hiền',
+                style: TextStyle(color: _ink, fontSize: 12),
+              ),
+          ],
           const SizedBox(height: 8),
-          DropList(stage: game.stage, armory: game.store.army.armory),
+          DropList(stage: game.stage, army: game.store.army),
         ],
       ),
     );

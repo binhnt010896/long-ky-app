@@ -11,7 +11,10 @@ enum StatusKind {
   moraleUp('Tăng sĩ khí', isBuff: true),
 
   /// Next damaging action deals double (Bóp nát quả cam).
-  empowered('Cường hoá', isBuff: true);
+  empowered('Cường hoá', isBuff: true),
+
+  /// Next damaging action is a sure crit (Đan sọt Phù Ủng).
+  focused('Tập trung', isBuff: true);
 
   const StatusKind(this.label, {required this.isBuff});
   final String label;
