@@ -436,5 +436,230 @@
         "count": 3
       }
     ]
+  },
+  {
+    "id": "tran-nguyen-11",
+    "chapter": 7,
+    "number": 11,
+    "name": "Màn 11 · Bãi Tân, 1284",
+    "intro": "Quân ta vừa thua, thuyền bè tan tác. Kỵ binh giặc đuổi theo Hưng Đạo Vương tới Bãi Tân. Hãy giữ bến cho ông lên thuyền.",
+    "history": {
+      "title": "Bãi Tân, cuối tháng Chạp âm lịch, năm Giáp Thân",
+      "result": "Quân Nguyên thắng",
+      "text": "Yết Kiêu giữ thuyền ở Bãi Tân, Dã Tượng theo Hưng Đạo Vương. Quân ta thua, thủy quân tan cả, Vương định rút theo chân núi. Dã Tượng nói: “Yết Kiêu chưa thấy Đại Vương thì tất không dời thuyền”. Ra tới bến, quả nhiên chỉ còn thuyền Yết Kiêu. Vương mừng, ví hai người như lông cánh của chim hồng hộc. Thuyền vừa đi, kỵ binh giặc đuổi tới thì không kịp nữa.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.35,
+    "level": 15,
+    "promoted": 1,
+    "enemies": [
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "front0"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-12",
+    "chapter": 7,
+    "number": 12,
+    "name": "Màn 12 · Đông Bộ Đầu, 1285",
+    "intro": "Giặc đã dựng cờ lớn ở Đông Bộ Đầu. Đỗ Khắc Chung vừa từ trại giặc trở về, quân Nguyên bám ngay phía sau. Hãy chặn chúng lại.",
+    "history": {
+      "title": "Đông Bộ Đầu, 12 và 13 tháng Giêng âm lịch, 1285",
+      "result": "Không chép rõ",
+      "text": "Vua muốn dò tình hình giặc, Đỗ Khắc Chung xin đi. Ô Mã Nhi trách quân ta xăm chữ “Sát Thát” để khinh nhờn. Ông đáp: chó nhà cắn người, đâu phải tại chủ; lòng trung phẫn thì họ tự xăm, ông cũng có. Rồi ông vén tay áo cho xem. Ô Mã Nhi bảo các tướng: nước ấy có người giỏi, chưa dễ lấy được. Giờ Mão ngày 13 ông về tới, giặc bám theo sau, đánh nhau với quân ta.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.36,
+    "level": 16,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-13",
+    "chapter": 7,
+    "number": 13,
+    "name": "Màn 13 · Trại Ma Lục, 1285",
+    "intro": "Giặc đưa Trần Kiện, kẻ đã ra hàng, về Yên Kinh. Hào kiệt Lạng Giang đang chờ ở trại Ma Lục. Hãy cùng họ đánh úp đoàn quân ấy.",
+    "history": {
+      "title": "Trại Ma Lục, tháng 2 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Chương Hiến hầu Trần Kiện cùng thuộc hạ là Lê Trắc đem cả nhà ra hàng. Toa Đô sai người đưa họ về Yên Kinh. Thổ hào Lạng Giang là Nguyễn Thế Lộc và Nguyễn Lĩnh đánh vào đoàn ấy ở trại Ma Lục; Nguyễn Địa Lô, gia nô của Hưng Đạo Vương, bắn chết Kiện. Lê Trắc đặt xác Kiện lên ngựa, đêm ấy trốn đi mấy chục dặm, tới Khâu Ôn thì chôn.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "forest",
+    "enemyPower": 2.71,
+    "level": 17,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-14",
+    "chapter": 7,
+    "number": 14,
+    "name": "Màn 14 · Bến Tây Kết, 1285",
+    "intro": "Vua cho rằng giặc đi xa nhiều năm, thế nào cũng mệt. Trần Quốc Toản được lệnh ra bến Tây Kết đón đánh. Hãy cùng ông xông lên trước.",
+    "history": {
+      "title": "Bến Tây Kết, tháng 4 âm lịch, 1285",
+      "result": "Không chép rõ",
+      "text": "Vua sai Chiêu Thành Vương, Hoài Văn hầu Trần Quốc Toản và Nguyễn Khoái đón đánh giặc ở bến Tây Kết; Toàn thư không chép trận ấy ra sao. Ba năm trước, Quốc Toản còn trẻ, không được dự bàn việc nước, tức quá bóp nát quả cam lúc nào không hay. Ông về gom hơn nghìn người, đề cờ “Phá cường địch, báo hoàng ân”. Ra trận ông luôn đi trước, giặc thấy là phải lui.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.36,
+    "level": 18,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-15",
+    "chapter": 7,
+    "number": 15,
+    "name": "Màn 15 · Vạn Kiếp, 1285",
+    "intro": "Thoát Hoan đang rút về phương Bắc. Hưng Đạo Vương chờ sẵn ở Vạn Kiếp. Đừng để ông ta đi thoát.",
+    "history": {
+      "title": "Vạn Kiếp, tháng 5 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Hưng Đạo Vương đánh bại Thoát Hoan và Lý Hằng ở Vạn Kiếp, giặc chết đuối rất nhiều. Lý Hằng hộ vệ Thoát Hoan chạy về Tư Minh, trúng tên tẩm thuốc vào gối trái mà chết. Tướng của ông ta là Lý Quán gom 5 vạn quân còn lại, giấu Thoát Hoan trong một đồ bằng đồng để trốn lên phía bắc. Tới Tư Minh, Hưng Vũ Vương đuổi kịp, bắn chết Lý Quán, quân Nguyên tan vỡ.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "enemyPower": 2.4,
+    "level": 19,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thoat-hoan",
+        "slot": "front1"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back2"
+      }
+    ],
+    "drops": [
+      {
+        "gear": "dao-cong-thoat-hoan",
+        "chance": 0.15
+      },
+      {
+        "gear": "mu-long-thoat-hoan",
+        "chance": 0.15
+      },
+      {
+        "gear": "giap-dong-van-kiep",
+        "chance": 0.08
+      }
+    ],
+    "shards": [
+      {
+        "hero": "da-tuong",
+        "chance": 0.25,
+        "count": 4
+      },
+      {
+        "hero": "tran-binh-trong",
+        "chance": 0.25,
+        "count": 4
+      },
+      {
+        "hero": "pham-ngu-lao",
+        "chance": 0.25,
+        "count": 4
+      }
+    ]
   }
 ]

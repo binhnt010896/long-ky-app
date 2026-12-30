@@ -345,6 +345,7 @@ Map<String, Object?> stageToJson(StageDef s) => {
   if (s.field != FieldKind.plain) 'field': s.field.name,
   'enemyPower': s.enemyPower,
   'level': s.level,
+  if (s.promoted != 0) 'promoted': s.promoted,
   'enemies': [
     for (final e in s.enemies)
       {
@@ -751,6 +752,10 @@ class _Reader {
     if (level < 1 || level > maxGearLevel) {
       throw const FormatException('stage level must be 1–$maxGearLevel');
     }
+    final promoted = (m['promoted'] as num?)?.toInt() ?? 0;
+    if (promoted < 0 || promoted > 5) {
+      throw const FormatException('promoted heroes must be 0–5');
+    }
 
     final enemies = <StageSlot>[];
     for (final e in _req<List<Object?>>(m, 'enemies')) {
@@ -832,6 +837,7 @@ class _Reader {
       number: number,
       enemyPower: power,
       level: level,
+      promoted: promoted,
       field: m['field'] == null
           ? FieldKind.plain
           : FieldKind.values.byName(_req(m, 'field')),

@@ -47,6 +47,7 @@ class StageDef {
     required this.number,
     this.enemyPower = 1.0,
     this.level = defaultLevel,
+    this.promoted = 0,
     this.field = FieldKind.plain,
     this.drops = const [],
     this.shards = const [],
@@ -74,6 +75,9 @@ class StageDef {
   /// advice.
   final int level;
   static const defaultLevel = 10;
+
+  /// How many of the team [enemyPower] expects at Chiến Tướng; also advice.
+  final int promoted;
 
   /// Where the battle is fought; decides its special rule.
   final FieldKind field;

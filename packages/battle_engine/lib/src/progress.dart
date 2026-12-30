@@ -27,7 +27,7 @@ enum StarGoal {
   String get label => switch (this) {
     win => 'Thắng trận',
     fast => 'Thắng trong $maxRounds lượt',
-    fewLosses => 'Ngã không quá $maxFallen tướng',
+    fewLosses => 'Mất không quá $maxFallen tướng',
   };
 }
 

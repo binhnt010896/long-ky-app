@@ -7,6 +7,7 @@ import 'codec.dart';
 import 'events.dart';
 import 'stage.dart';
 import 'types.dart';
+import 'unit.dart';
 
 class SimResult {
   const SimResult({
@@ -40,7 +41,7 @@ class SimResult {
 
 /// The starters' default line-up against [stage], [runs] times, with every
 /// starter's gear and skills at [level] (default: the one the stage is tuned
-/// for).
+/// for) and as many of them promoted as the stage expects.
 /// [enemyPower] overrides the stage's own.
 SimResult simulateStage(
   GameData data,
@@ -53,7 +54,11 @@ SimResult simulateStage(
   final at = level ?? stage.level;
   final gear = data.starterGear(at);
   final growth = {
-    for (final l in data.lineup) l.def.id: HeroGrowth(skillLevel: at),
+    for (final (i, l) in data.lineup.indexed)
+      l.def.id: HeroGrowth(
+        stage: i < stage.promoted ? HeroStage.chienTuong : HeroStage.binhThuong,
+        skillLevel: at,
+      ),
   };
   var wins = 0, timeouts = 0, rounds = 0;
   for (var seed = 0; seed < runs; seed++) {

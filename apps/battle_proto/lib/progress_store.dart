@@ -66,6 +66,37 @@ class ProgressStore extends ChangeNotifier {
     saves: false,
   );
 
+  /// A player who has just reached [stage], with the team it is tuned for, for
+  /// trying a later stage out. Leaves the real save alone.
+  factory ProgressStore.at(StageDef stage) {
+    final progress = CampaignProgress();
+    for (final s in content.stagesInOrder.takeWhile((s) => s != stage)) {
+      progress.record(s, {StarGoal.win, StarGoal.fast});
+    }
+    return ProgressStore(
+      progress,
+      PlayerArmy.fromJson(content, {
+        'heroes': {
+          for (final (i, l) in content.lineup.indexed)
+            l.def.id: {
+              'stage':
+                  (i < stage.promoted
+                          ? HeroStage.chienTuong
+                          : HeroStage.binhThuong)
+                      .name,
+              'skill': stage.level,
+              'gear': {
+                for (final g
+                    in content.starterGear(stage.level)[l.def.id]!.pieces)
+                  g.def.slot.name: {'id': g.def.id, 'level': g.level},
+              },
+            },
+        },
+      })..collectMilestones(progress),
+      saves: false,
+    );
+  }
+
   /// Takes in a won battle: its [stars] and what it [drop]ped, with any
   /// [shards]. Returns the stars held for the first time, what was paid,
   /// whether [drop] is new, and the heroes whose full shards it paid.

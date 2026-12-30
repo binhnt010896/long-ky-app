@@ -271,6 +271,11 @@ class PlayerArmy {
       _lineup.fold(0, (a, s) => a + growthOf(s.def.id).skillLevel) ~/
       _lineup.length;
 
+  /// How many of the team are at Chiến Tướng or above.
+  int get promotedCount => _lineup
+      .where((s) => growthOf(s.def.id).stage != HeroStage.binhThuong)
+      .length;
+
   /// The line-up as it goes into battle.
   List<Unit> muster() =>
       buildSide(_lineup, Side.player, gear: _gear, growth: _growth);

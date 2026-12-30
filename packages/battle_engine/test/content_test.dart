@@ -112,6 +112,9 @@ void main() {
               .isNotEmpty) {
             // Trains everyone until the Binh thư runs out.
           }
+          for (final h in army.heroes) {
+            army.promote(h.id);
+          }
         }
         before = stage;
       }
@@ -157,6 +160,13 @@ void main() {
         stages.add(copy);
       });
       expect(errors(f), contains(contains('already has a stage 1')));
+    });
+
+    test('more promoted heroes than a team holds is an error', () {
+      final f = edit((f) {
+        ((f['stages']! as List).first as Map)['promoted'] = 6;
+      });
+      expect(errors(f), contains(contains('promoted heroes must be 0–5')));
     });
 
     test('a history card without a source is an error', () {

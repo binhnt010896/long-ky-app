@@ -389,6 +389,7 @@ export const stages: Collection = {
     choice('field', 'Chiến trường', (c) => c.meta.fields.filter((f) => f.value !== 'plain'), { noneLabel: 'Trên bộ' }),
     num('enemyPower', 'Sức mạnh địch', { help: 'Nhân mọi chỉ số địch. Dùng Mô phỏng để chỉnh' }),
     num('level', 'Cấp nên có', { integer: true, help: 'Cấp trang bị và kỹ năng mà màn này được cân theo; người chơi thấy số này. Mô phỏng dùng cấp này' }),
+    num('promoted', 'Số tướng Chiến Tướng nên có', { integer: true, optional: true, help: '0–5, bỏ trống là 0. Người chơi và Mô phỏng đều dùng số này' }),
     {
       kind: 'list',
       key: 'enemies',

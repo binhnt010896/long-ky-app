@@ -2,11 +2,12 @@
 
 A citadel to grow the army in, a chapter map, and automatic 5v5 battles.
 
-**Playable:** chapter 7, stages 1–10 (Ải Nội Bàng, Vạn Kiếp, Cửa Hàm Tử, Chương
+**Playable:** chapter 7, stages 1–15 (Ải Nội Bàng, Vạn Kiếp, Cửa Hàm Tử, Chương
 Dương, Sông Bạch Đằng, Nghệ An, Bãi Đà Mạc, Phủ Trường Yên, Núi Trĩ Sơn, Tây
-Kết), with the five starter heroes: Trần Khánh Dư, Trần Quốc
+Kết, Bãi Tân, Đông Bộ Đầu, Trại Ma Lục, Bến Tây Kết, Vạn Kiếp), with the five starter heroes: Trần Khánh Dư, Trần Quốc
 Toản, Trần Nhật Duật, Trần Nhân Tông and Trần Quang Khải. Stage 5's boss is Ô Mã
-Nhi, stage 10's is Toa Đô.
+Nhi, stage 10's is Toa Đô, stage 15's is Thoát
+Hoan.
 
 **Content** (heroes, enemies, gear, stages, starter line-up) is read at
 start-up from `content/long_chien/*.json` (linked into `assets/long_chien`)
@@ -66,7 +67,8 @@ gear, training and resources are saved on the device.
   left and what each does.
 - **Boss gear drops.** Stages 5, 10, 15 and 20 of a chapter are boss stages.
   Each win on Bạch Đằng (chapter 7, stage 5) can drop one of Ô Mã Nhi's three
-  pieces, and each win on Tây Kết (stage 10) one of Toa Đô's (15% / 15% / 8%),
+  pieces, and each win on Tây Kết (stage 10) one of Toa Đô's, and on Vạn Kiếp
+  (stage 15) one of Thoát Hoan's (15% / 15% / 8%),
   shown on the result screen. Boss pieces stay locked
   in the smithy until they drop; a second copy turns into 200 iron.
 - **Hero shards.** Boss stages also drop shards of one hero per win at most.
@@ -99,6 +101,7 @@ URL switches for testing:
 - `?slow=0.25` plays everything at a quarter speed.
 - `?ult=1` starts every unit with its ultimate ready.
 - `?rich=1` starts a new player with plenty to spend, and saves nothing.
+- `?from=11` starts at stage 11 with the team it is tuned for, and saves nothing.
 
 ## What's placeholder
 

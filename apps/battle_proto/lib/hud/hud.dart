@@ -738,7 +738,7 @@ class _Result extends StatelessWidget {
                           timedOut
                               ? 'Hết ${Battle.maxRounds} lượt mà chưa phá được địch'
                               : 'Lượt ${game.battle.round}/${Battle.maxRounds}'
-                                    '${fallen.isEmpty ? ' · không ai ngã' : ' · ${fallen.length} tướng ngã'}',
+                                    '${fallen.isEmpty ? ' · không mất ai' : ' · mất ${fallen.length} tướng'}',
                           style: const TextStyle(color: _muted, fontSize: 13),
                         ),
                         if (won) ...[

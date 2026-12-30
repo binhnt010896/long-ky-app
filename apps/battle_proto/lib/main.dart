@@ -13,7 +13,8 @@ import 'progress_store.dart';
 /// Long Chiến — prototype: the citadel, where the army grows; the chapter map;
 /// and the battles fought from it with the five starter heroes.
 ///
-/// `?rich=1` in the URL starts with plenty to spend and saves nothing.
+/// `?rich=1` in the URL starts with plenty to spend and saves nothing;
+/// `?from=11` starts at stage 11 with a team to match, and saves nothing.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadContent();
@@ -21,9 +22,15 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
+  final from = int.tryParse(Uri.base.queryParameters['from'] ?? '');
+  final start = content.stagesInOrder
+      .where((s) => s.number == from)
+      .firstOrNull;
   runApp(
     BattleProtoApp(
-      Uri.base.queryParameters['rich'] == '1'
+      start != null
+          ? ProgressStore.at(start)
+          : Uri.base.queryParameters['rich'] == '1'
           ? ProgressStore.rich()
           : await ProgressStore.load(),
     ),

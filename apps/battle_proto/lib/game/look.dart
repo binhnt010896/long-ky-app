@@ -82,6 +82,13 @@ final nguyenSoldierArcher = SpriteSet(
   Vector2(112, 64),
 );
 
+/// Room on the right for the lowered banner.
+final nguyenSoldierOfficer = SpriteSet(
+  'soldier-nguyen-officer',
+  0.38,
+  Vector2(112, 64),
+);
+
 /// Heroes on foot with their own sheets, by hero id. Some frames are taller than
 /// the hero, for a raised weapon.
 final heroFootSets = {
@@ -121,6 +128,12 @@ final heroMountedSets = {
     Vector2(176, 96),
   ),
   'toa-do': SpriteSet('hero-toa-do-mounted', 0.45, Vector2(176, 128), tall: 96),
+  'thoat-hoan': SpriteSet(
+    'hero-thoat-hoan-mounted',
+    0.45,
+    Vector2(176, 128),
+    tall: 96,
+  ),
   // On his elephant.
   'da-tuong': SpriteSet(
     'hero-da-tuong-mounted',
@@ -140,12 +153,14 @@ final allSpriteSets = [
   nguyenSoldierSpear,
   nguyenSoldierMage,
   nguyenSoldierArcher,
+  nguyenSoldierOfficer,
   nguyenSoldierMounted,
 ];
 
 /// Sprite for a unit's soldiers.
 SpriteSet soldierSetFor(Unit u) {
   if (isArcher(u)) return nguyenSoldierArcher;
+  if (u.def.id == 'thien-ho-nguyen') return nguyenSoldierOfficer;
   if (isMounted(u)) {
     return u.side == Side.player ? soldierMounted : nguyenSoldierMounted;
   }
@@ -224,6 +239,7 @@ ColorFilter? soldierFilter(Unit u) {
       set == nguyenSoldierSpear ||
       set == nguyenSoldierMage ||
       set == nguyenSoldierArcher ||
+      set == nguyenSoldierOfficer ||
       set == nguyenSoldierMounted) {
     return null; // drawn as soldiers
   }

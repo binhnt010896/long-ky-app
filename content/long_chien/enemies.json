@@ -344,5 +344,106 @@
       ],
       "note": "Toa Đô tiến đóng Tây Kết, hẹn trong ba năm san phẳng nước ta."
     }
+  },
+  {
+    "id": "thien-ho-nguyen",
+    "name": "Thiên hộ Nguyên",
+    "named": false,
+    "class": "hoTro",
+    "binhChung": [
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 470,
+      "attack": 80,
+      "spirit": 50,
+      "armour": 50,
+      "resist": 36,
+      "speed": 104,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Cán cờ",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.9,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Phất cờ",
+      "target": "allyAll",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "status",
+          "status": "moraleUp",
+          "turns": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "thoat-hoan",
+    "name": "Thoát Hoan",
+    "origin": "Nguyên",
+    "named": true,
+    "class": "tuongQuan",
+    "binhChung": [
+      "kyBinh"
+    ],
+    "stats": {
+      "hp": 1060,
+      "attack": 124,
+      "spirit": 70,
+      "armour": 68,
+      "resist": 48,
+      "speed": 102,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Đao cong",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Lệnh Trấn Nam Vương",
+      "target": "allyAll",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "shield",
+          "power": 0.9,
+          "turns": 2
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Chia đường tiến quân",
+      "target": "enemyAll",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.8,
+          "damageType": "physical"
+        },
+        {
+          "type": "timeline",
+          "push": 0.2
+        }
+      ],
+      "note": "Vua Nguyên sai Thoát Hoan đem quân chia đường sang cướp nước ta."
+    }
   }
 ]

@@ -158,13 +158,21 @@ class _Advice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (gear, skill) = (army.averageGearLevel, army.averageSkillLevel);
-    final short = gear < stage.level || skill < stage.level;
+    final want = stage.promoted, have = army.promotedCount;
+    final short = gear < stage.level || skill < stage.level || have < want;
+    // Only spoken of on stages that count on it.
+    String promoted(int n) =>
+        want == 0 ? '' : ', $n tướng ${HeroStage.chienTuong.label}';
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: 'Trang bị và kỹ năng cấp ${stage.level}. '),
           TextSpan(
-            text: 'Đội đang có: trang bị cấp $gear, kỹ năng cấp $skill.',
+            text: 'Trang bị và kỹ năng cấp ${stage.level}${promoted(want)}. ',
+          ),
+          TextSpan(
+            text:
+                'Đội đang có: trang bị cấp $gear, kỹ năng cấp $skill'
+                '${promoted(have)}.',
             style: TextStyle(color: short ? const Color(0xFFFFB074) : _muted),
           ),
         ],
