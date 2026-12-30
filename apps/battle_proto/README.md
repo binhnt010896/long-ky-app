@@ -2,10 +2,11 @@
 
 A citadel to grow the army in, a chapter map, and automatic 5v5 battles.
 
-**Playable:** chapter 7, stages 1–5 (Ải Nội Bàng, Vạn Kiếp, Cửa Hàm Tử, Chương
-Dương, Sông Bạch Đằng), with the five starter heroes: Trần Khánh Dư, Trần Quốc
+**Playable:** chapter 7, stages 1–10 (Ải Nội Bàng, Vạn Kiếp, Cửa Hàm Tử, Chương
+Dương, Sông Bạch Đằng, Nghệ An, Bãi Đà Mạc, Phủ Trường Yên, Núi Trĩ Sơn, Tây
+Kết), with the five starter heroes: Trần Khánh Dư, Trần Quốc
 Toản, Trần Nhật Duật, Trần Nhân Tông and Trần Quang Khải. Stage 5's boss is Ô Mã
-Nhi.
+Nhi, stage 10's is Toa Đô.
 
 **Content** (heroes, enemies, gear, stages, starter line-up) is read at
 start-up from `content/long_chien/*.json` (linked into `assets/long_chien`)
@@ -29,8 +30,9 @@ prices and rewards are in `packages/battle_engine/lib/src/growth.dart`.
   hero to Chiến Tướng and Thần Thoại with Hào khí.
 - **Quốc Sử Viện** (history office): the history cards of the stages won.
 - **Chiêu Hiền** (recruiting): turns hero shards into heroes (D 10, C 20, B 40,
-  A 80, S 150, SS 300) and says where each hero's shards come from. Some heroes
-  also join by themselves for a first clear or a number of stars. A recruit
+  A 80, S 150, SS 300) and says where each hero's shards come from. Nobody joins
+  without shards: a first win on stage 10 or 20 pays one hero's full cost
+  once. A recruit
   arrives at the team's average gear and skill level; spare shards raise their
   stage.
 - **Đội hình** (team, top right, also on every stage's sheet): which five fight,
@@ -64,7 +66,8 @@ gear, training and resources are saved on the device.
   left and what each does.
 - **Boss gear drops.** Stages 5, 10, 15 and 20 of a chapter are boss stages.
   Each win on Bạch Đằng (chapter 7, stage 5) can drop one of Ô Mã Nhi's three
-  pieces (15% / 15% / 8%), shown on the result screen. Boss pieces stay locked
+  pieces, and each win on Tây Kết (stage 10) one of Toa Đô's (15% / 15% / 8%),
+  shown on the result screen. Boss pieces stay locked
   in the smithy until they drop; a second copy turns into 200 iron.
 - **Hero shards.** Boss stages also drop shards of one hero per win at most.
   After three wins in a row without any, the next win is sure to drop some.

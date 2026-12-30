@@ -6,6 +6,9 @@ import 'types.dart';
 enum FieldKind {
   plain('Trên bộ'),
 
+  /// Wooded hills: no special rule.
+  forest('Rừng núi'),
+
   /// Beside a river, out of the tide's reach: no special rule.
   bank('Bến sông'),
 

@@ -217,5 +217,224 @@
         "count": 2
       }
     ]
+  },
+  {
+    "id": "tran-nguyen-06",
+    "chapter": 7,
+    "number": 6,
+    "name": "Màn 6 · Nghệ An, 1285",
+    "intro": "Toa Đô kéo quân từ Chiêm Thành ra. Hãy chặn cánh quân ấy ở Nghệ An.",
+    "history": {
+      "title": "Nghệ An, cuối tháng Giêng âm lịch, 1285",
+      "result": "Không chép rõ",
+      "text": "Ngày 28 tháng Giêng, Hưng Đạo Vương xin để Thượng tướng Trần Quang Khải chặn quân Toa Đô ở Nghệ An. Cánh quân này từ Chiêm Thành ra cướp châu Hoan, châu Ái, rồi tiến đóng Tây Kết, hẹn trong ba năm san phẳng nước ta. Vua bảo: giặc đi xa nhiều năm, chở lương vạn dặm, thế nào cũng mệt. Toàn thư không chép rõ trận ở Nghệ An ra sao.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "enemyPower": 2.03,
+    "level": 10,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-07",
+    "chapter": 7,
+    "number": 7,
+    "name": "Màn 7 · Bãi Đà Mạc, 1285",
+    "intro": "Quân Nguyên dồn tới bãi Đà Mạc, nơi Trần Bình Trọng cầm quân. Lần này, hãy đánh lui chúng.",
+    "history": {
+      "title": "Bãi Đà Mạc (Thiên Mạc), tháng 2 âm lịch, 1285",
+      "result": "Quân Nguyên thắng",
+      "text": "Bảo Nghĩa Vương Trần Bình Trọng đánh nhau với giặc ở bãi Đà Mạc rồi bị bắt. Ông không chịu ăn, giặc hỏi việc nước cũng không đáp. Chúng hỏi có muốn làm vương đất Bắc không, ông quát: “Ta thà làm ma nước Nam, chứ không làm vương đất Bắc”, rồi bị giết. Giặc đuổi gấp, hai vua phải đi thuyền nhỏ, cho thuyền ngự ra ngả khác để đánh lừa chúng.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.05,
+    "level": 11,
+    "enemies": [
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-08",
+    "chapter": 7,
+    "number": 8,
+    "name": "Màn 8 · Phủ Trường Yên, 1285",
+    "intro": "Hai vua đem quân trở lại, gặp quân Nguyên ở phủ Trường Yên.",
+    "history": {
+      "title": "Phủ Trường Yên, mồng 3 tháng 5 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Hai vua đánh bại giặc ở phủ Trường Yên, chém đầu nhiều không kể xiết. Bốn hôm sau, quân do thám báo Toa Đô từ Thanh Hóa kéo ra. Mồng 10, có người trốn từ chỗ giặc về báo tin quân ta đã thắng ở kinh thành và Chương Dương. Ngày 15, hai vua về bái yết các lăng ở Long Hưng.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "enemyPower": 2.03,
+    "level": 12,
+    "enemies": [
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-09",
+    "chapter": 7,
+    "number": 9,
+    "name": "Màn 9 · Núi Trĩ Sơn, 1285",
+    "intro": "Toán quân đi trước của giặc tới huyện Phù Ninh. Hà Đặc đang cố giữ núi Trĩ Sơn. Hãy tới tiếp sức.",
+    "history": {
+      "title": "Huyện Phù Ninh, tháng 5 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Hà Đặc lên núi Trĩ Sơn cố giữ. Ông đan tre thành hình người lớn, mặc áo vào, tối đến dẫn ra dẫn vào; lại dùi cây to, cắm tên lớn vào lỗ, để giặc tưởng quân ta bắn xuyên cây. Giặc sợ, quân ta xông ra phá được. Đuổi tới A Lạp, ông tử trận. Em là Hà Chương bị bắt, lấy trộm cờ áo của giặc trốn về, hiến kế giả làm quân giặc vào tận trại, lại thắng lớn.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "forest",
+    "enemyPower": 2.25,
+    "level": 13,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-10",
+    "chapter": 7,
+    "number": 10,
+    "name": "Màn 10 · Tây Kết, 1285",
+    "intro": "Toa Đô từ biển kéo vào, muốn gặp cánh quân kia ở kinh thành. Hãy chặn ông ta ở Tây Kết.",
+    "history": {
+      "title": "Tây Kết, 20 tháng 5 âm lịch, 1285",
+      "result": "Đại Việt thắng",
+      "text": "Toa Đô và Ô Mã Nhi từ biển đánh vào sông Thiên Mạc, muốn hợp quân ở kinh thành. Ba hôm sau, quân ta thắng lớn ở Tây Kết, chém Toa Đô; Ô Mã Nhi trốn ra biển bằng một chiếc thuyền. Thấy đầu Toa Đô, vua thương xót nói: “Làm tôi phải nên như thế”, rồi cởi áo ngự, sai chôn cất. Nhưng vua vẫn ngầm cho lấy đầu ông ta tẩm dầu, để răn kẻ khác.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 1.9,
+    "level": 14,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "toa-do",
+        "slot": "front1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "back2"
+      }
+    ],
+    "drops": [
+      {
+        "gear": "giap-sat-toa-do",
+        "chance": 0.15
+      },
+      {
+        "gear": "chien-ma-toa-do",
+        "chance": 0.15
+      },
+      {
+        "gear": "ngu-bao",
+        "chance": 0.08
+      }
+    ],
+    "shards": [
+      {
+        "hero": "da-tuong",
+        "chance": 0.3,
+        "count": 3
+      },
+      {
+        "hero": "tran-binh-trong",
+        "chance": 0.2,
+        "count": 3
+      },
+      {
+        "hero": "pham-ngu-lao",
+        "chance": 0.2,
+        "count": 3
+      }
+    ]
   }
 ]

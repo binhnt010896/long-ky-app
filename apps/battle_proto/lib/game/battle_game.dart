@@ -77,7 +77,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
   ShardDrop? lastShards;
 
   /// Heroes the last won battle brought into the army.
-  List<({UnitDef hero, bool isNew})> joined = const [];
+  List<UnitDef> milestones = const [];
 
   /// What the last won battle paid.
   Purse lastPaid = Purse.empty;
@@ -306,7 +306,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
       ..play(battle.winner == Side.player ? Sfx.win : Sfx.lose);
     lastDrop = null;
     lastShards = null;
-    joined = const [];
+    milestones = const [];
     if (battle.winner == Side.player) {
       lastDrop = rollDrop(stage, _loot);
       lastShards = rollShards(stage, _loot, emptyWins: store.army.emptyWins);
@@ -316,7 +316,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
         lastDrop,
         lastShards,
       );
-      joined = got.joined;
+      milestones = got.milestones;
       newStars = got.newStars;
       lastPaid = got.paid;
       lastDropNew = got.newGear;
@@ -386,7 +386,10 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     }
 
     final hitsEnemies = skill.target.hitsEnemies;
-    final melee = hitsEnemies && a.actor.binhChung != BinhChung.thuatSi;
+    final melee =
+        hitsEnemies &&
+        !isArcher(a.actor) &&
+        a.actor.binhChung != BinhChung.thuatSi;
     if (melee && a.targets.isNotEmpty) {
       if (a.actor.binhChung == BinhChung.kyBinh) audio.play(Sfx.hooves);
       // Speeds up into contact; the hit-stop then holds it there.
@@ -398,6 +401,7 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     }
     final attack = actor.playAttack();
     await wait(0.2);
+    if (hitsEnemies && isArcher(a.actor)) await _shoot(a.actor, a.targets);
     await _showAll(effects);
     await attack;
     if (melee) await actor.moveTo(actor.home, 0.22);
@@ -411,11 +415,33 @@ class BattleGame extends FlameGame with HasTimeScale, TapCallbacks {
     await wait(0.15);
   }
 
+  /// Two arrows for each target, from about chest height on the front figures.
+  Future<void> _shoot(Unit actor, List<Unit> targets) async {
+    final dir = actor.side == Side.player ? 1 : -1;
+    final bow = views[actor]!.home + Vector2(dir * 24, -52);
+    for (final t in targets) {
+      final body = views[t]!.home - Vector2(0, views[t]!.figureHeight / 2);
+      final arc = targets.length > 1 ? 70.0 : 24.0;
+      world
+        ..add(Arrow(bow, body, arc: arc))
+        ..add(
+          Arrow(
+            bow + Vector2(-dir * 26, 18),
+            body + Vector2(-dir * 14, 12),
+            arc: arc,
+          ),
+        );
+    }
+    await wait(Arrow.flight);
+  }
+
   /// What a blow from [src] sounds like. Blades take turns, so a long fight
   /// doesn't repeat one sound.
   Sfx _hitSound(Unit src, bool spirit) {
     if (spirit) return Sfx.spirit;
-    if (src.binhChung == BinhChung.thuongBinh) return Sfx.spear;
+    if (src.binhChung == BinhChung.thuongBinh || isArcher(src)) {
+      return Sfx.spear;
+    }
     if (!_landed) _clash = !_clash;
     return _clash ? Sfx.clash : Sfx.slash;
   }

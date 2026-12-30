@@ -8,11 +8,13 @@ import 'package:flame/effects.dart';
 
 import 'look.dart';
 
-/// The scene behind a battle: a mountain pass on land, or the river at dusk.
+/// The scene behind a battle: a mountain pass, wooded hills, or the river at
+/// dusk.
 ///
 /// The river is drawn in tide steps: river-0 is low water with the stakes bare;
 /// from river-4 up they are hidden under it. Without a tide it stays high and
-/// empty. Built by build_pass.py and build_river.py in docs/battle/sprite-test.
+/// empty. Built by build_pass.py, build_forest.py and build_river.py in
+/// docs/battle/sprite-test.
 class Battlefield extends SpriteComponent with HasGameReference {
   Battlefield()
     : super(size: Vector2(worldWidth, worldHeight), priority: -1000) {
@@ -22,8 +24,10 @@ class Battlefield extends SpriteComponent with HasGameReference {
   static const _steps = 6;
   static const _stepTime = 0.14;
   static const _pass = 'backgrounds/pass.png';
+  static const _forest = 'backgrounds/forest.png';
   static final images = [
     _pass,
+    _forest,
     for (var i = 0; i <= _steps; i++) 'backgrounds/river-$i.png',
     RiverShip.afloat,
     RiverShip.wrecked,
@@ -35,7 +39,7 @@ class Battlefield extends SpriteComponent with HasGameReference {
     RiverShip(Vector2(800, 200)),
   ];
   late final List<Sprite> _water;
-  late final Sprite _land;
+  late final Sprite _land, _woods;
   int _step = _steps, _goal = _steps;
   double _t = 0;
 
@@ -46,6 +50,7 @@ class Battlefield extends SpriteComponent with HasGameReference {
         Sprite(game.images.fromCache('backgrounds/river-$i.png')),
     ];
     _land = Sprite(game.images.fromCache(_pass));
+    _woods = Sprite(game.images.fromCache(_forest));
     sprite = _land;
     await parent!.addAll(_ships);
   }
@@ -61,7 +66,11 @@ class Battlefield extends SpriteComponent with HasGameReference {
   /// the fleet afloat if it is a fleet that came.
   void reset(FieldKind field, Tide? tide) {
     _step = _goal = _stepFor(tide);
-    sprite = field == FieldKind.plain ? _land : _water[_step];
+    sprite = switch (field) {
+      FieldKind.plain => _land,
+      FieldKind.forest => _woods,
+      FieldKind.bank || FieldKind.river => _water[_step],
+    };
     for (final s in _ships) {
       s
         ..refloat()

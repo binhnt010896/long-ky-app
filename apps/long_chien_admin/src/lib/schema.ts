@@ -243,8 +243,8 @@ const stats: Field = {
 const joins: Field = {
   kind: 'object',
   key: 'joins',
-  label: 'Tự gia nhập (ngoài cách gom mảnh)',
-  help: 'Điền một cách: chương và màn, hoặc tổng số sao, hoặc thử thách. Tướng khởi đầu thì bỏ trống',
+  label: 'Thưởng đủ mảnh một lần (ngoài mảnh rơi)',
+  help: 'Người chơi nhận đủ mảnh để chiêu mộ tướng này. Điền một cách: chương và màn, hoặc tổng số sao, hoặc thử thách. Tướng khởi đầu thì bỏ trống',
   optional: true,
   template: () => ({ stars: 30 }),
   fields: [

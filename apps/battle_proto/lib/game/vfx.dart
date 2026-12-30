@@ -32,6 +32,43 @@ class VfxEffect extends SpriteAnimationComponent {
   }
 }
 
+/// One arrow in flight, on a low arc from bow to target.
+class Arrow extends PositionComponent {
+  Arrow(this.from, this.to, {this.arc = 24})
+    : super(position: from.clone(), priority: 1500);
+
+  /// Seconds from bow to target.
+  static const flight = 0.2;
+
+  final Vector2 from, to;
+
+  /// How far above the straight line the arrow rises.
+  final double arc;
+  double _t = 0;
+
+  static final _shaft = Paint()..color = const Color(0xFFB08A5A);
+  static final _head = Paint()..color = const Color(0xFFE6E9ED);
+  static final _fletching = Paint()..color = const Color(0xFFD8CDB4);
+
+  @override
+  void update(double dt) {
+    _t += dt / flight;
+    if (_t >= 1) return removeFromParent();
+    position = from + (to - from) * _t - Vector2(0, arc * sin(_t * pi));
+    final way = to - from;
+    angle = atan2(way.y - arc * pi * cos(_t * pi), way.x);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    // In 2 px steps, like the art.
+    canvas
+      ..drawRect(const Rect.fromLTWH(-20, -1, 18, 2), _shaft)
+      ..drawRect(const Rect.fromLTWH(-22, -2, 6, 4), _fletching)
+      ..drawRect(const Rect.fromLTWH(-4, -2, 4, 4), _head);
+  }
+}
+
 /// How hard a hit lands. The numbers follow Pixel VFX Codex's timing layer:
 /// freeze on contact, shake in whole pixels, flash, then let go.
 class HitPower {

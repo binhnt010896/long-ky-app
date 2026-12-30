@@ -139,6 +139,47 @@
     }
   },
   {
+    "id": "cung-thu-nguyen",
+    "name": "Cung thủ Nguyên",
+    "named": false,
+    "class": "tuongQuan",
+    "binhChung": [
+      "boBinh"
+    ],
+    "stats": {
+      "hp": 400,
+      "attack": 94,
+      "spirit": 40,
+      "armour": 32,
+      "resist": 26,
+      "speed": 100,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Bắn cung",
+      "target": "enemySingle",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.85,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Mưa tên",
+      "target": "enemyAll",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.4,
+          "damageType": "physical"
+        }
+      ]
+    }
+  },
+  {
     "id": "phap-su-mong-co",
     "name": "Pháp sư Mông Cổ",
     "named": false,
@@ -243,6 +284,65 @@
           "amount": 25
         }
       ]
+    }
+  },
+  {
+    "id": "toa-do",
+    "name": "Toa Đô",
+    "origin": "Nguyên",
+    "named": true,
+    "class": "tuongQuan",
+    "binhChung": [
+      "kyBinh"
+    ],
+    "stats": {
+      "hp": 980,
+      "attack": 126,
+      "spirit": 60,
+      "armour": 66,
+      "resist": 42,
+      "speed": 106,
+      "crit": 0.12
+    },
+    "basic": {
+      "name": "Đại đao",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Thúc quân",
+      "target": "allyAll",
+      "cooldown": 4,
+      "effects": [
+        {
+          "type": "timeline",
+          "push": -0.25
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Hẹn ba năm",
+      "target": "enemyAll",
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.8,
+          "damageType": "physical"
+        },
+        {
+          "type": "status",
+          "status": "moraleDown",
+          "turns": 2
+        }
+      ],
+      "note": "Toa Đô tiến đóng Tây Kết, hẹn trong ba năm san phẳng nước ta."
     }
   }
 ]

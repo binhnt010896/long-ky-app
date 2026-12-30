@@ -19,7 +19,7 @@ Future<void> showRecruiting(BuildContext context, BattleGame game) =>
       context,
       game.store,
       name: 'Chiêu Hiền',
-      purpose: 'Gom đủ mảnh tướng thì chiêu mộ được tướng mới.',
+      purpose: 'Thu thập mảnh từ chiến đấu để chiêu mộ tướng.',
       resources: const [],
       builder: (_) => _Recruiting(game),
     );
@@ -133,30 +133,26 @@ class _Recruiting extends StatelessWidget {
     );
   }
 
-  /// Every way to get [hero], or more of their shards.
+  /// Every way to get [hero]'s shards.
   List<String> _ways(UnitDef hero) {
-    final mine = army.owns(hero.id);
     String stage(int chapter, int number) =>
-        'màn $number'
+        'Màn $number'
         '${content.stages.every((s) => s.chapter == chapter) ? '' : ' chương $chapter'}';
     final how = hero.joins;
+    final all = '${shardsToRecruit(hero.tier)} mảnh';
     return [
       for (final s in content.shardSources(hero))
-        'Thắng ${stage(s.stage.chapter, s.stage.number)}: '
-            '${(s.drop.chance * 100).round()}% rơi ${s.drop.count} mảnh.',
-      if (how != null && !mine)
+        '${stage(s.stage.chapter, s.stage.number)}: '
+            '${s.drop.count} mảnh (${(s.drop.chance * 100).round()}%)',
+      if (how != null && !army.gotMilestone(hero))
         if (how.stars case final n?)
-          'Đạt $n sao thì ${hero.name} tự gia nhập, đang có '
-              '${game.store.progress.totalStars(content)} sao.'
+          '$n sao: $all (đang có '
+              '${game.store.progress.totalStars(content)} sao)'
         else if (how.trial case final name?)
-          'Vượt thử thách $name (sắp ra mắt).'
-        else if (content.stages.any(
-          (s) => s.chapter == how.chapter && s.number == how.stage,
-        ))
-          'Thắng ${stage(how.chapter!, how.stage!)} lần đầu thì ${hero.name} tự gia nhập.'
+          'Thử thách $name: $all (sắp ra mắt)'
         else
-          'Thắng màn ${how.stage} lần đầu thì ${hero.name} tự gia nhập '
-              '(màn này sắp ra mắt).',
+          '${stage(how.chapter!, how.stage!)}, thắng lần đầu: $all'
+              '${content.stages.any((s) => s.chapter == how.chapter && s.number == how.stage) ? '' : ' (sắp ra mắt)'}',
     ];
   }
 }

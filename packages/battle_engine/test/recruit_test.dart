@@ -88,8 +88,8 @@ void main() {
     });
   });
 
-  group('joining', () {
-    // The real stages stop at 5 for now, so this makes up the rest.
+  group('milestones', () {
+    // The real stages stop short of 20 for now, so this makes up the rest.
     final full = GameData(
       heroes: data.heroes,
       enemies: data.enemies,
@@ -109,28 +109,39 @@ void main() {
       ],
     );
 
-    test('stage wins and star totals bring heroes, once each', () {
+    test('stage wins pay the full shards, once each; nobody joins free', () {
       final army = PlayerArmy(full), progress = CampaignProgress();
       final when = <String, int>{};
       for (final s in full.stagesInOrder) {
         progress.record(s, {StarGoal.win, StarGoal.fast});
-        for (final j in army.join(progress)) {
-          expect(j.isNew, isTrue);
-          when[j.hero.id] = s.number;
+        for (final h in army.collectMilestones(progress)) {
+          expect(army.owns(h.id), isFalse);
+          expect(army.shardsOf(h.id), shardsToRecruit(h.tier));
+          when[h.id] = s.number;
         }
       }
-      expect(when, {daTuong.id: 10, nguLao.id: 15, binhTrong.id: 20});
-      expect(army.join(progress), isEmpty);
+      expect(when, {daTuong.id: 10, binhTrong.id: 20});
+      expect(army.collectMilestones(progress), isEmpty);
       final again = PlayerArmy.fromJson(
         full,
         jsonDecode(jsonEncode(army.toJson())),
       );
-      expect(again.join(progress), isEmpty);
-      expect(again.heroes, hasLength(8));
-      expect(again.owns('tran-hung-dao'), isFalse, reason: 'needs his trial');
+      expect(again.collectMilestones(progress), isEmpty);
+      expect(again.recruit(daTuong), isTrue);
+      expect(again.heroes, hasLength(6));
+      expect(again.shardsOf('tran-hung-dao'), 0, reason: 'needs his trial');
     });
 
-    test('a hero already recruited comes as shards', () {
+    test('a star total can be the condition too', () {
+      final progress = CampaignProgress();
+      const how = Joining.stars(4);
+      progress.record(full.stages[0], {StarGoal.win, StarGoal.fast});
+      expect(progress.meets(full, how), isFalse);
+      progress.record(full.stages[1], {StarGoal.win, StarGoal.fast});
+      expect(progress.meets(full, how), isTrue);
+    });
+
+    test('a hero already recruited gets the shards to spare', () {
       final army = PlayerArmy(full)
         ..collect(boss, const {}, shards: shards(daTuong, 10))
         ..recruit(daTuong);
@@ -138,7 +149,7 @@ void main() {
       for (final s in full.stagesInOrder.take(10)) {
         progress.record(s, {StarGoal.win});
       }
-      expect(army.join(progress).single.isNew, isFalse);
+      expect(army.collectMilestones(progress), [daTuong]);
       expect(army.shardsOf(daTuong.id), 10);
     });
 

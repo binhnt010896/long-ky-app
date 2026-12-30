@@ -564,9 +564,6 @@
     "origin": "Trần",
     "tier": "B",
     "starter": false,
-    "joins": {
-      "stars": 30
-    },
     "class": "tuongQuan",
     "binhChung": [
       "thuongBinh",

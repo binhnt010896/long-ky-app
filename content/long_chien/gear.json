@@ -128,5 +128,52 @@
     },
     "note": "Cắm cọc chờ nước triều rút: tích nộ nhanh hơn hẳn",
     "droppedBy": "Ô Mã Nhi"
+  },
+  {
+    "id": "giap-sat-toa-do",
+    "name": "Giáp sắt Toa Đô",
+    "slot": "armour",
+    "base": {
+      "hp": 42,
+      "armour": 8
+    },
+    "perLevel": {
+      "hp": 2.7,
+      "armour": 0.55
+    },
+    "note": "Nhiều máu và giáp hơn hẳn",
+    "droppedBy": "Toa Đô"
+  },
+  {
+    "id": "chien-ma-toa-do",
+    "name": "Chiến mã Toa Đô",
+    "slot": "mount",
+    "base": {
+      "attack": 4,
+      "speed": 4
+    },
+    "perLevel": {
+      "attack": 0.25,
+      "speed": 0.1
+    },
+    "note": "Tốc độ và sức đánh",
+    "droppedBy": "Toa Đô"
+  },
+  {
+    "id": "ngu-bao",
+    "name": "Ngự bào Nhân Tông",
+    "slot": "armour",
+    "base": {
+      "hp": 34,
+      "armour": 5,
+      "resist": 8
+    },
+    "perLevel": {
+      "hp": 2.2,
+      "armour": 0.4,
+      "resist": 0.55
+    },
+    "note": "Chiếc áo vua cởi ra, sai đem chôn cất Toa Đô: thêm kháng tinh thần",
+    "droppedBy": "Toa Đô"
   }
 ]

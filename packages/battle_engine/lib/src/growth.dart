@@ -345,6 +345,9 @@ class PlayerArmy {
       if (!owns(h.id)) h,
   ];
 
+  /// Whether [hero]'s [UnitDef.joins] has already paid its shards.
+  bool gotMilestone(UnitDef hero) => _joined.contains(hero.id);
+
   bool canRecruit(UnitDef hero) =>
       !hero.starter &&
       !owns(hero.id) &&
@@ -361,24 +364,19 @@ class PlayerArmy {
     return true;
   }
 
-  /// Brings in every hero whose condition [progress] now meets, once each. One
-  /// the player already recruited arrives as the shards they cost instead.
-  /// Returns the heroes, and whether each is new.
-  List<({UnitDef hero, bool isNew})> join(CampaignProgress progress) {
-    final out = <({UnitDef hero, bool isNew})>[];
+  /// Pays the full shard cost of every hero whose [UnitDef.joins] [progress]
+  /// now meets, once each, and returns those heroes. They are still recruited
+  /// with the shards.
+  List<UnitDef> collectMilestones(CampaignProgress progress) {
+    final out = <UnitDef>[];
     for (final h in data.heroes) {
       final how = h.joins;
       if (how == null || _joined.contains(h.id) || !progress.meets(data, how)) {
         continue;
       }
       _joined.add(h.id);
-      final isNew = !owns(h.id);
-      if (isNew) {
-        _welcome(h);
-      } else {
-        _addShards(h.id, shardsToRecruit(h.tier));
-      }
-      out.add((hero: h, isNew: isNew));
+      _addShards(h.id, shardsToRecruit(h.tier));
+      out.add(h);
     }
     return out;
   }

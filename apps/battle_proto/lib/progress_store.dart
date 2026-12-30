@@ -33,7 +33,7 @@ class ProgressStore extends ChangeNotifier {
     return ProgressStore(
       progress,
       // Content may have changed since the last battle.
-      PlayerArmy.fromJson(content, army)..join(progress),
+      PlayerArmy.fromJson(content, army)..collectMilestones(progress),
     );
   }
 
@@ -68,13 +68,8 @@ class ProgressStore extends ChangeNotifier {
 
   /// Takes in a won battle: its [stars] and what it [drop]ped, with any
   /// [shards]. Returns the stars held for the first time, what was paid,
-  /// whether [drop] is new, and the heroes who joined for it.
-  ({
-    Set<StarGoal> newStars,
-    Purse paid,
-    bool newGear,
-    List<({UnitDef hero, bool isNew})> joined,
-  })
+  /// whether [drop] is new, and the heroes whose full shards it paid.
+  ({Set<StarGoal> newStars, Purse paid, bool newGear, List<UnitDef> milestones})
   recordWin(
     StageDef stage,
     Set<StarGoal> stars,
@@ -83,13 +78,13 @@ class ProgressStore extends ChangeNotifier {
   ) {
     final newStars = progress.record(stage, stars);
     final r = army.collect(stage, newStars, drop: drop, shards: shards);
-    final joined = army.join(progress);
+    final milestones = army.collectMilestones(progress);
     _changed();
     return (
       newStars: newStars,
       paid: r.paid,
       newGear: r.newGear,
-      joined: joined,
+      milestones: milestones,
     );
   }
 

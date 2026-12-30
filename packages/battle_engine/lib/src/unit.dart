@@ -49,8 +49,9 @@ enum Passive {
   unfeltSpear,
 }
 
-/// How a hero who isn't a starter joins without shards: by winning a stage,
-/// by the campaign's star total, or in a trial of their own.
+/// What pays a hero's full shard cost once, besides boss drops: winning a
+/// stage, the campaign's star total, or a trial of their own. The player still
+/// recruits the hero with those shards.
 class Joining {
   const Joining.stage(int this.chapter, int this.stage)
     : stars = null,
@@ -68,7 +69,7 @@ class Joining {
   final int? stage;
   final int? stars;
 
-  /// The trial's name. Trials don't exist yet, so nobody joins this way.
+  /// The trial's name. Trials don't exist yet, so nothing pays this way.
   final String? trial;
 }
 
@@ -106,7 +107,7 @@ class UnitDef {
   /// One of the five heroes every player starts with.
   final bool starter;
 
-  /// How a hero who isn't a starter joins besides collecting shards.
+  /// What pays this hero's shards once, besides boss drops.
   final Joining? joins;
 
   /// The mount a recruit arrives on, by gear id; null for the starter mount.

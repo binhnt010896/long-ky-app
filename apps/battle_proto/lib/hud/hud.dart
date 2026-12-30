@@ -743,14 +743,11 @@ class _Result extends StatelessWidget {
                         ),
                         if (won) ...[
                           const SizedBox(height: 10),
-                          for (final j in game.joined)
+                          for (final h in game.milestones)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Text(
-                                j.isNew
-                                    ? '${j.hero.name} gia nhập đội quân!'
-                                    : '${j.hero.name} đã có: nhận '
-                                          '${shardsToRecruit(j.hero.tier)} mảnh',
+                                'Nhận ${shardsToRecruit(h.tier)} mảnh ${h.name}',
                                 style: const TextStyle(
                                   color: _gold,
                                   fontSize: 17,
