@@ -218,5 +218,51 @@
       "armour": 0.65
     },
     "droppedBy": "Thoát Hoan"
+  },
+  {
+    "id": "dai-dao-toa-do",
+    "name": "Đại đao Toa Đô",
+    "slot": "weapon",
+    "base": {
+      "attack": 18,
+      "crit": 0.03
+    },
+    "perLevel": {
+      "attack": 0.9,
+      "crit": 0.0007
+    },
+    "droppedBy": "Toa Đô"
+  },
+  {
+    "id": "ngua-da-chieu-lang",
+    "name": "Ngựa đá Chiêu Lăng",
+    "slot": "mount",
+    "base": {
+      "hp": 36,
+      "armour": 5,
+      "speed": 3
+    },
+    "perLevel": {
+      "hp": 2.2,
+      "armour": 0.3,
+      "speed": 0.06
+    },
+    "droppedBy": "Thoát Hoan"
+  },
+  {
+    "id": "tho-au-vang",
+    "name": "Thơ Âu vàng",
+    "slot": "book",
+    "base": {
+      "hp": 20,
+      "spirit": 13,
+      "energyGain": 0.1
+    },
+    "perLevel": {
+      "hp": 1.2,
+      "spirit": 0.7,
+      "energyGain": 0.0022
+    },
+    "droppedBy": "Ô Mã Nhi"
   }
 ]

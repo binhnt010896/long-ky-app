@@ -445,5 +445,52 @@
       ],
       "note": "Vua Nguyên sai Thoát Hoan đem quân chia đường sang cướp nước ta."
     }
+  },
+  {
+    "id": "thuy-binh-nguyen",
+    "name": "Thủy binh Nguyên",
+    "named": false,
+    "class": "tuongQuan",
+    "binhChung": [
+      "thuongBinh"
+    ],
+    "stats": {
+      "hp": 480,
+      "attack": 98,
+      "spirit": 40,
+      "armour": 42,
+      "resist": 30,
+      "speed": 107,
+      "crit": 0.1
+    },
+    "basic": {
+      "name": "Câu liêm",
+      "target": "enemySingle",
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 1,
+          "damageType": "physical"
+        }
+      ]
+    },
+    "skill": {
+      "name": "Móc thuyền",
+      "target": "enemySingle",
+      "cooldown": 3,
+      "respectsReach": true,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 0.8,
+          "damageType": "physical"
+        },
+        {
+          "type": "timeline",
+          "push": 0.3
+        }
+      ]
+    }
   }
 ]

@@ -661,5 +661,231 @@
         "count": 4
       }
     ]
+  },
+  {
+    "id": "tran-nguyen-16",
+    "chapter": 7,
+    "number": 16,
+    "name": "Màn 16 · Bạch Đằng: Cửa sông",
+    "intro": "Thủy quân Nguyên kéo tới cửa Bạch Đằng, ngóng thuyền lương. Trận lớn bắt đầu từ đây. Hãy đánh toán quân đi trước.",
+    "history": {
+      "title": "Vân Đồn, cuối năm Đinh Hợi",
+      "result": "Đại Việt thắng",
+      "text": "Vì sao giặc phải ngóng thuyền lương? Trần Khánh Dư giữ Vân Đồn, đánh thua, Thượng hoàng sai người bắt về hỏi tội. Ông xin khất vài ba ngày để lập công, vì đoán thuyền lương thế nào cũng đi sau. Quả nhiên chúng tới, ông đánh bại, lấy được lương thảo, khí giới không kể xiết. Mồng 8 tháng 3 năm sau, quân Nguyên họp ở sông Bạch Đằng để đón thuyền lương của Trương Văn Hổ, nhưng không gặp.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "coast",
+    "enemyPower": 2.59,
+    "level": 20,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-17",
+    "chapter": 7,
+    "number": 17,
+    "name": "Màn 17 · Bạch Đằng: Nhử giặc",
+    "intro": "Triều đang lên, che kín cọc dưới lòng sông. Hãy ra khiêu chiến, rồi giả thua cho thuyền giặc đuổi theo.",
+    "history": {
+      "title": "Sông Bạch Đằng, mồng 8 tháng 3 âm lịch, 1288",
+      "result": "Đại Việt thắng",
+      "text": "Năm trước, có người xin tuyển thêm nhiều lính. Hưng Đạo Vương nói: “Quân quý ở tinh nhuệ, không quý ở số đông”. Khi giặc phạm cửa ải, vua hỏi tình thế, ông đáp: “Năm nay giặc dễ đánh”. Ở Bạch Đằng, ông cho trồng cọc từ trước, phủ cỏ lên trên. Hôm ấy, nhân lúc triều lên, quân ta ra khiêu chiến rồi giả cách thua chạy. Giặc kéo cả đoàn đuổi theo.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.84,
+    "level": 21,
+    "promoted": 2,
+    "enemies": [
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-18",
+    "chapter": 7,
+    "number": 18,
+    "name": "Màn 18 · Bạch Đằng: Bãi cọc",
+    "intro": "Triều sắp rút, thuyền giặc sẽ mắc cọc. Nguyễn Khoái dẫn quân Thánh Dực xông ra. Hãy đánh cùng ông.",
+    "history": {
+      "title": "Sông Bạch Đằng, mồng 8 tháng 3 âm lịch, 1288",
+      "result": "Đại Việt thắng",
+      "text": "Nước rút, thuyền giặc mắc cạn hết. Nguyễn Khoái dẫn quân Thánh Dực dũng nghĩa đánh với giặc, bắt được Bình chương Áo Lỗ Xích. Quân của hai vua tiếp đến, tung ra đánh lớn. Quân Nguyên chết đuối không kể xiết, nước sông đỏ ngầu. Năm sau xét công, Nguyễn Khoái được phong Liệt hầu và ban cho một quận, gọi là lộ Khoái; về sau đổi thành Khoái Châu.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "river",
+    "enemyPower": 2.96,
+    "level": 22,
+    "promoted": 3,
+    "enemies": [
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuong-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-19",
+    "chapter": 7,
+    "number": 19,
+    "name": "Màn 19 · Bạch Đằng: Phục binh hai bờ",
+    "intro": "Trương Văn Hổ tới muộn, không biết quân mình đã vỡ. Phục binh nấp sẵn hai bên bờ. Hãy cùng xông ra.",
+    "history": {
+      "title": "Sông Bạch Đằng, mồng 8 tháng 3 âm lịch, 1288",
+      "result": "Đại Việt thắng",
+      "text": "Khi Trương Văn Hổ tới, phục binh hai bên bờ xông ra, đánh cho thua nữa. Triều rút rất gấp, thuyền lương vướng trên cọc, lật úp gần hết; quân ta lấy được hơn 400 chiếc thuyền tuần. Đỗ Hành bắt được Ô Mã Nhi và Tích Lệ Cơ Ngọc, đem dâng Thượng hoàng chứ không dâng vua. Vì thế, năm sau xét công, ông chỉ được phong Quan nội hầu.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "bank",
+    "enemyPower": 2.82,
+    "level": 23,
+    "promoted": 3,
+    "enemies": [
+      {
+        "unit": "bo-binh-nguyen",
+        "slot": "front0"
+      },
+      {
+        "unit": "thuy-binh-nguyen",
+        "slot": "front1"
+      },
+      {
+        "unit": "ky-binh-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back1"
+      },
+      {
+        "unit": "cung-thu-nguyen",
+        "slot": "back2"
+      }
+    ]
+  },
+  {
+    "id": "tran-nguyen-20",
+    "chapter": 7,
+    "number": 20,
+    "name": "Màn 20 · Bạch Đằng: Trận cuối",
+    "intro": "Ô Mã Nhi, Toa Đô và Thoát Hoan dồn hết quân về đây. Thắng trận này là hết giặc. Tất cả ra trận!",
+    "history": {
+      "title": "Chiêu Lăng, 17 tháng 3 âm lịch, 1288",
+      "result": "Đại Việt thắng",
+      "text": "Trong sử, Toa Đô đã chết từ năm 1285, còn Thoát Hoan dẫn quân trốn về. Chín ngày sau trận Bạch Đằng, hai vua dâng tù binh ở Chiêu Lăng. Giặc từng đào phá lăng này; khi chúng thua, chân ngựa đá ở lăng đều dính bùn, như có thần linh ngầm giúp. Vua làm thơ, ý rằng: đất nước hai lần làm nhọc ngựa đá, non sông nghìn thuở vững như âu vàng.",
+      "source": "Đại Việt sử ký toàn thư, Bản kỷ, quyển 5"
+    },
+    "field": "river",
+    "enemyPower": 2.36,
+    "level": 25,
+    "promoted": 3,
+    "enemies": [
+      {
+        "unit": "o-ma-nhi",
+        "slot": "front0"
+      },
+      {
+        "unit": "toa-do",
+        "slot": "front1"
+      },
+      {
+        "unit": "phap-su-mong-co",
+        "slot": "back0"
+      },
+      {
+        "unit": "thoat-hoan",
+        "slot": "back1"
+      },
+      {
+        "unit": "thien-ho-nguyen",
+        "slot": "back2"
+      }
+    ],
+    "drops": [
+      {
+        "gear": "dai-dao-toa-do",
+        "chance": 0.12
+      },
+      {
+        "gear": "ngua-da-chieu-lang",
+        "chance": 0.12
+      },
+      {
+        "gear": "tho-au-vang",
+        "chance": 0.12
+      }
+    ],
+    "shards": [
+      {
+        "hero": "da-tuong",
+        "chance": 0.25,
+        "count": 5
+      },
+      {
+        "hero": "tran-binh-trong",
+        "chance": 0.25,
+        "count": 5
+      },
+      {
+        "hero": "pham-ngu-lao",
+        "chance": 0.25,
+        "count": 5
+      }
+    ]
   }
 ]

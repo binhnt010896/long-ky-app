@@ -9,6 +9,9 @@ enum FieldKind {
   /// Wooded hills: no special rule.
   forest('Rừng núi'),
 
+  /// A shore among islets: no special rule.
+  coast('Bờ biển'),
+
   /// Beside a river, out of the tide's reach: no special rule.
   bank('Bến sông'),
 

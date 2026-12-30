@@ -89,6 +89,13 @@ final nguyenSoldierOfficer = SpriteSet(
   Vector2(112, 64),
 );
 
+/// Room on the right for the boarding hook.
+final nguyenSoldierMarine = SpriteSet(
+  'soldier-nguyen-marine',
+  0.38,
+  Vector2(112, 64),
+);
+
 /// Heroes on foot with their own sheets, by hero id. Some frames are taller than
 /// the hero, for a raised weapon.
 final heroFootSets = {
@@ -154,6 +161,7 @@ final allSpriteSets = [
   nguyenSoldierMage,
   nguyenSoldierArcher,
   nguyenSoldierOfficer,
+  nguyenSoldierMarine,
   nguyenSoldierMounted,
 ];
 
@@ -161,6 +169,7 @@ final allSpriteSets = [
 SpriteSet soldierSetFor(Unit u) {
   if (isArcher(u)) return nguyenSoldierArcher;
   if (u.def.id == 'thien-ho-nguyen') return nguyenSoldierOfficer;
+  if (u.def.id == 'thuy-binh-nguyen') return nguyenSoldierMarine;
   if (isMounted(u)) {
     return u.side == Side.player ? soldierMounted : nguyenSoldierMounted;
   }
@@ -240,6 +249,7 @@ ColorFilter? soldierFilter(Unit u) {
       set == nguyenSoldierMage ||
       set == nguyenSoldierArcher ||
       set == nguyenSoldierOfficer ||
+      set == nguyenSoldierMarine ||
       set == nguyenSoldierMounted) {
     return null; // drawn as soldiers
   }

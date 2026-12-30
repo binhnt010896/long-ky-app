@@ -8,13 +8,13 @@ import 'package:flame/effects.dart';
 
 import 'look.dart';
 
-/// The scene behind a battle: a mountain pass, wooded hills, or the river at
-/// dusk.
+/// The scene behind a battle: a mountain pass, wooded hills, a shore among
+/// islets, or the river at dusk.
 ///
 /// The river is drawn in tide steps: river-0 is low water with the stakes bare;
 /// from river-4 up they are hidden under it. Without a tide it stays high and
-/// empty. Built by build_pass.py, build_forest.py and build_river.py in
-/// docs/battle/sprite-test.
+/// empty. Built by build_pass.py, build_forest.py, build_coast.py and
+/// build_river.py in docs/battle/sprite-test.
 class Battlefield extends SpriteComponent with HasGameReference {
   Battlefield()
     : super(size: Vector2(worldWidth, worldHeight), priority: -1000) {
@@ -25,9 +25,11 @@ class Battlefield extends SpriteComponent with HasGameReference {
   static const _stepTime = 0.14;
   static const _pass = 'backgrounds/pass.png';
   static const _forest = 'backgrounds/forest.png';
+  static const _coast = 'backgrounds/coast.png';
   static final images = [
     _pass,
     _forest,
+    _coast,
     for (var i = 0; i <= _steps; i++) 'backgrounds/river-$i.png',
     RiverShip.afloat,
     RiverShip.wrecked,
@@ -39,7 +41,7 @@ class Battlefield extends SpriteComponent with HasGameReference {
     RiverShip(Vector2(800, 200)),
   ];
   late final List<Sprite> _water;
-  late final Sprite _land, _woods;
+  late final Sprite _land, _woods, _shore;
   int _step = _steps, _goal = _steps;
   double _t = 0;
 
@@ -51,6 +53,7 @@ class Battlefield extends SpriteComponent with HasGameReference {
     ];
     _land = Sprite(game.images.fromCache(_pass));
     _woods = Sprite(game.images.fromCache(_forest));
+    _shore = Sprite(game.images.fromCache(_coast));
     sprite = _land;
     await parent!.addAll(_ships);
   }
@@ -69,6 +72,7 @@ class Battlefield extends SpriteComponent with HasGameReference {
     sprite = switch (field) {
       FieldKind.plain => _land,
       FieldKind.forest => _woods,
+      FieldKind.coast => _shore,
       FieldKind.bank || FieldKind.river => _water[_step],
     };
     for (final s in _ships) {

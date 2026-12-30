@@ -109,6 +109,7 @@ void main() {
           while (army.upgradeTeamGear()) {}
           while (army.heroes
               .where((h) => army.upgradeSkills(h.id))
+              .toList() // everyone, not only the first who can
               .isNotEmpty) {
             // Trains everyone until the Binh thư runs out.
           }
